@@ -101,6 +101,11 @@ function raceInWeek(w,ctx){const s=parse(w[1]);return activeRaces(ctx).find(r=>{
    Semaine allégée : mer salle seule (allégée), ven repos. Durées des sorties de semaine selon le volume horaire h. */
 const WINTER_END="2027-03-01";
 const hm=m=>{const H=Math.floor(m/60),M=m%60;return H?H+" h"+(M?" "+String(M).padStart(2,"0"):""):M+" min"};
+/* Semaines de cours à Tarbes : longues journées, retour vers 19 h-20 h max. Le soir, une seule séance d'1 h 30 au plus :
+   le mercredi devient salle seule, le footing du mercredi passe au dimanche. Pendant les révisions et DS (jusqu'au 18 déc.), il n'est pas reporté et la salle du vendredi saute. */
+const REV_START="2026-11-30",REV_END="2026-12-18";
+const pm=t=>{const m=String(t).match(/(\d+) h(?: (\d+))?|(\d+) min/);return m?(m[3]?+m[3]:(+m[1])*60+(+(m[2]||0))):0};
+const dayIso=(mon,dow)=>new Date(Date.parse(mon+"T00:00:00Z")+dow*864e5).toISOString().slice(0,10);
 function weekDurs(h){return{q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:h<10?75:90}}
 function baseSession(w,dow,site){
   const [n,mon,phase,h,dp,tue,sat,sun]=w;
@@ -108,6 +113,7 @@ function baseSession(w,dow,site){
   const light=/Allégée|Récup|Course|Reprise/.test(phase);
   const P=site==="p";const D=weekDurs(h);const winter=mon<WINTER_END;
   const satRace=sat.startsWith("RACE:");
+  const school=site==="t"&&h>3;const rev=dayIso(mon,dow)>=REV_START&&dayIso(mon,dow)<=REV_END;
   if(dow===0) return S("rest","Repos","—","Repos. Option : 15 min de mobilité chevilles et hanches.");
   if(dow===1){
     if(tue.startsWith("EASY:")) {const d=durOf(tue.slice(5));return S("easy","Footing facile",d==="—"?"1 h":d,tue.slice(5))}
@@ -118,6 +124,7 @@ function baseSession(w,dow,site){
     if(h<=3) return S("rest","Repos","—","Repos ou marche.");
     /* salle A (jambes) toute l'année ; à partir de mars, une semaine sur deux full body coureur */
     const t=winter||n%2===0?"A":"C";
+    if(school&&!light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),"1 h","15 min de footing pour t'échauffer, puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+" : "+gymLines(t,taper)+". "+(rev?"Révisions : pas de footing en plus ce soir.":"Semaine de cours : le footing d'1 h du mercredi passe au dimanche, pour rentrer avant 20 h."),"","💪 Salle "+t+(rev?"":" · footing reporté dimanche"));g.gymType=t;return g}
     if(light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+" (allégée)","45 min",(t==="A"?"Jambes à 60 % de la charge : ":"Full body allégé : ")+gymLines(t,true)+". Pas de footing : semaine allégée.","","💪 Salle "+t+" allégée");g.gymType=t;return g}
     const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),hm(D.wed+(taper?35:45)),"Footing "+hm(D.wed)+" en Z2 (le matin, ou juste avant la salle), puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+" : "+gymLines(t,taper)+". "+(P?"Option : finis par 10 min de tapis incliné à 12-15 %.":""),"Le footing compte dans ton volume : ne le saute pas, même si la salle est courte.","💪 Footing "+hm(D.wed)+" + Salle "+t);g.gymType=t;g.withRun=true;return g;
   }
@@ -128,6 +135,7 @@ function baseSession(w,dow,site){
   }
   if(dow===4){
     if(satRace) return S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
+    if(school&&rev&&!light) return S("rest","Repos","—","Révisions et DS : pas de salle ce vendredi, garde la soirée pour réviser et dormir.");
     if(light||taper||h<=3||!winter) return S("rest","Repos","—",winter?"Repos (semaine allégée : une seule séance de salle).":"Repos : à partir de mars, une seule séance de salle par semaine pour laisser la place au volume de course.");
     /* rotation sur les vendredis réellement travaillés de l'hiver */
     const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;
@@ -143,6 +151,8 @@ function baseSession(w,dow,site){
     return S("easy",isSL?"Sortie longue":"Sortie",durOf(val),val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0?(P?"Parcours le plus vallonné, avec des répétitions de côtes, pour viser ~"+dplus+" m D+ sur la semaine.":"En montagne : vise ~"+dplus+" m D+ sur la semaine, marche dès que tu sors de Z2."):""),h>=8?"Mange dès la 1re heure : la cible est dans l'onglet Calcul nutrition.":"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
   }
   const enchain=/enchaînement/.test(val);
+  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const m=pm(durOf(val))+weekDurs(h).wed;const d=hm(m);
+    return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",d,"Sortie de "+d+" en Z2 : elle inclut le footing d'1 h du mercredi, reporté ici parce que tes soirs de cours sont trop courts."+(enchain?" Sur les jambes de la sortie longue de la veille.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"Tu peux aussi la couper en deux : une partie le matin, l'autre l'après-midi.","Sortie Z2 · "+d)}
   return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
 }
 function lookup(d,mode){
