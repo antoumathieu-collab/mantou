@@ -117,8 +117,9 @@ function baseSession(w,dow,site){
   if(dow===0) return S("rest","Repos","—","Repos. Option : 15 min de mobilité chevilles et hanches.");
   if(dow===1){
     if(tue.startsWith("EASY:")) {const d=durOf(tue.slice(5));return S("easy","Footing facile",d==="—"?"1 h":d,tue.slice(5))}
-    const dq=light?60:D.q;
-    return S("hard","Séance de qualité",hm(dq),"Échauffement 20 min Z1-Z2, puis "+tue+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+". "+(P?"Sur le plat ou sur ta plus longue côte de Périgueux.":"En montée si la séance le dit, sinon sur le plat."),"Si les jambes ne sont pas revenues de la sortie longue, fais 1 h Z2 à la place.","Qualité · "+tue);
+    const big=P&&!light&&!taper&&w[8];const qq=big?w[8]:tue;
+    const dq=light?60:D.q+(big?15:0);
+    return S("hard",big?"Grosse séance de qualité":"Séance de qualité",hm(dq),(big?"Semaine en entreprise : séance plus longue qu'à Tarbes. ":"")+"Échauffement 20 min Z1-Z2, puis "+qq+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+". "+(P?"Sur le plat ou sur ta plus longue côte de Périgueux.":"En montée si la séance le dit, sinon sur le plat."),"Si les jambes ne sont pas revenues de la sortie longue, fais 1 h Z2 à la place.","Qualité · "+qq);
   }
   if(dow===2){
     if(h<=3) return S("rest","Repos","—","Repos ou marche.");
