@@ -16,7 +16,7 @@ export default async (req) => {
     if (!r.ok) throw new Error("intervals.icu "+r.status);
     const out = []; let n = 0;
     for (const a of await r.json()) {
-      if (!a?.type || !(a.distance>0)) continue;
+      if (!a?.type || !((a.distance>0) || ((a.moving_time||a.elapsed_time||0)>=1200))) continue;
       const o = {id:a.id, name:a.name||a.type, type:a.type, date:a.start_date_local, dist:a.distance, time:a.moving_time||a.elapsed_time, dplus:a.total_elevation_gain||0, hr:a.average_heartrate||null, load:a.icu_training_load??null, laps:null};
       if (RUN.has(a.type) && o.time>=900 && n++<40) {
         const d = await fetch(`${API}/activity/${a.id}?intervals=true`, {headers:H});

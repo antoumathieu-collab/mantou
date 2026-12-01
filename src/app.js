@@ -16,6 +16,17 @@ if(store.get("seeded","")!=="2"){
   store.setJson("logs",logs);store.setJson("weights",weights);store.set("seeded","2");
 }
 const kd=k=>parse(k.slice(0,10));
+/* ---------- Jour off choisi par semaine (par défaut le lundi) : échange la séance de ce jour avec le repos du lundi ---------- */
+let restDays=store.json("restDays",{});
+const DOW_FR=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=null?restDays.def:0)};
+{const _sf=PLAN.sessionFor;PLAN.baseSessionFor=_sf;
+ PLAN.sessionFor=function(date,ctx){const dow=(date.getUTCDay()+6)%7;const mon=addDays(date,-dow);const r=restDowFor(iso(mon));
+   if(!r||(dow!==0&&dow!==r))return _sf(date,ctx);
+   const a=_sf(mon,ctx),b=_sf(addDays(mon,r),ctx);
+   if(!a||!b||a.kind!=="rest"||b.kind==="race"||b.kind==="rest"||(b.raceDate))return _sf(date,ctx);
+   if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
+   return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
 const RACE_INFO={"2027-01-31":{dist:25,dplus:700,terrain:"roulant",est:true,prio:"B"},
  "2027-02-28":{dist:36,dplus:850,terrain:"roulant",est:true,prio:"B"},
@@ -29,7 +40,7 @@ const saveRaces=()=>{store.setJson("raceEdits",raceEdits);store.setJson("userRac
 function raceInfo(date){const u=userRaces.find(r=>r.date===date);if(u)return Object.assign({user:true},u);
   const r=RACES.find(x=>x[0]===date);if(!r)return null;return Object.assign({date,name:r[1],est:false,url:r[5]||"",urlLabel:r[6]||""},RACE_INFO[date]||{dist:null,dplus:0,terrain:"roulant"},raceEdits[date]||{})}
 function allRaceInfos(){return RACES.map(r=>raceInfo(r[0])).concat(userRaces.map(u=>Object.assign({user:true},u))).sort((a,b)=>a.date<b.date?-1:1)}
-const saveLogs=()=>{store.setJson("logs",logs);_pmc=null};
+const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null};
 const saveWeights=()=>store.setJson("weights",weights);
 let checkins=store.json("checkins",{}),wellness=store.json("wellness",{}),blocks=store.json("blocks",[]),raceResults=store.json("raceResults",{});
 if(store.get("blocksSeed","")!=="enit2627"){const keep=blocks.filter(b=>b.from>"2027-08-29");blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b)).concat(keep);store.setJson("blocks",blocks);store.set("blocksSeed","enit2627")}
@@ -176,7 +187,8 @@ const RUN_T=new Set(["Run","TrailRun","VirtualRun"]),BIKE_T=new Set(["Ride","Vir
 const PLAN_START="2026-10-19";
 const HISTORY_START="2026-09-01"; /* 1re synchro : on récupère aussi l'historique récent */
 let garminMap=store.json("garminMap",{});
-function actSport(a){if(RUN_T.has(a.type)){const km=a.dist/1000;return a.type==="TrailRun"||(km>0&&(a.dplus||0)/km>=20)?"trail":"route"}if(BIKE_T.has(a.type))return"velo";if(SWIM_T.has(a.type))return"natation";return null}
+function actSport(a){if(RUN_T.has(a.type)){const km=a.dist/1000;return a.type==="TrailRun"||(km>0&&(a.dplus||0)/km>=20)?"trail":"route"}if(BIKE_T.has(a.type))return"velo";if(SWIM_T.has(a.type))return"natation";if(HIKE_T.has(a.type))return"rando";return (a.time||0)>=1200?"autre":null}
+const HIKE_T=new Set(["Hike","Walk"]);
 const isRunSport=s=>s==="route"||s==="trail";
 /* Allure de séance de fractionné : intervalles « work », sinon tours proches de l'allure prévue, sinon moyenne */
 function targetPaceOf(s){const m=(s.text||"").match(/(\d)'(\d{2})/);return m?(+m[1])*60+(+m[2]):null}
@@ -398,6 +410,42 @@ function extraBefore(date){
   }
   return best;
 }
+/* ---------- Jours off ajustés selon ce que tu as vraiment fait ---------- */
+let _dayIdx=null;
+function dayIdx(){if(_dayIdx)return _dayIdx;_dayIdx={};for(const[k,v]of Object.entries(logs)){if(!v||!v.done)continue;const d=k.slice(0,10);(_dayIdx[d]=_dayIdx[d]||[]).push([k,v])}return _dayIdx}
+function actSec(k,v){if(v.time)return v.time;if(v.pace&&v.dist)return v.pace*v.dist;if(v.dur)return v.dur*60;if(!k.includes("~")){const s=PLAN.sessionFor(parse(k),ctxFor(parse(k)));return s?(PRO.parseMin(s.dur)||45)*60:0}return 0}
+/* activité réelle un jour donné (séance du plan faite, ou activité hors plan d'au moins 30 min) */
+function didSomething(day){return (dayIdx()[day]||[]).some(([k,v])=>!k.includes("~")||actSec(k,v)>=1800)}
+const keyDay=s=>s&&(s.kind==="hard"||s.kind==="race"||/Sortie longue|Sortie Z2|Sortie$/.test(s.title));
+/* Grosse activité hors plan la veille (≥ 2 h 30 de sport, ou charge ≥ 150) */
+function bigBefore(date){const y=iso(addDays(date,-1));let best=null;
+  for(const[k,v]of (dayIdx()[y]||[])){if(!v.free)continue;const sec=actSec(k,v);if(sec>=9000||(v.load||0)>=150){if(!best||sec>best.sec)best={sec,name:v.title||"Activité"}}}return best}
+function restAdjust(s,date){
+  if(date<TODAY||s.kind==="race")return;
+  const k=iso(date);const base=d=>PLAN.sessionFor(d,ctxFor(d));
+  /* 1. Activité un jour de repos : le prochain footing ou la prochaine salle des 3 jours suivants devient le repos */
+  if(s.kind==="easy"&&!keyDay(s)||s.kind==="gym"){
+    for(let i=1;i<=3;i++){const r=addDays(date,-i);const br=base(r);
+      if(br&&br.kind==="rest"&&r<TODAY&&didSomething(iso(r))){
+        let first=null;for(let j=1;j<=3;j++){const c=addDays(r,j);const bc=base(c);if(bc&&bc.kind==="rest")break;if(bc&&(bc.kind==="gym"||(bc.kind==="easy"&&!keyDay(bc)))){first=c;break}}
+        if(first&&iso(first)===k){s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"rest",title:"Repos (décalé)",dur:"—",text:"Tu t'es entraîné "+DOW_FR[(r.getUTCDay()+6)%7].toLowerCase()+", ton jour de repos : il est décalé à aujourd'hui. Mobilité ou marche si tu veux bouger."});s.banners.push(["warn","Jour de repos décalé : tu as fait une activité "+DOW_FR[(r.getUTCDay()+6)%7].toLowerCase()])}
+        break}
+      if(br&&br.kind==="rest")break}
+  }
+  /* 2. Séance sautée : ce jour sans rien a servi de repos, le jour off qui suit reprend la séance sautée (jamais la qualité ni la sortie longue) */
+  if(s.kind==="rest"&&!s.planned){
+    for(let i=1;i<=3;i++){const d=addDays(date,-i);if(d>=TODAY)continue;const bd=base(d);if(!bd)continue;if(bd.kind==="rest")break;
+      if(!didSomething(iso(d))&&(bd.kind==="gym"||(bd.kind==="easy"&&!keyDay(bd)))){
+        Object.assign(s,{kind:bd.kind,title:bd.title+" (rattrapée)",dur:bd.dur,text:bd.text,gymType:bd.gymType,withRun:bd.withRun,run:bd.run});
+        s.banners.push(["warn","Séance de "+DOW_FR[(d.getUTCDay()+6)%7].toLowerCase()+" sautée : ce jour-là t'a servi de repos, elle est reprise aujourd'hui."]);break}}
+  }
+  /* 3. Grosse activité hors plan la veille : repos ou footing très facile */
+  const bb=bigBefore(date);
+  if(bb&&s.kind!=="rest"){
+    if(/Sortie longue/.test(s.title)){s.dur=PRO.scaleText(s.dur,0.7);s.text=PRO.scaleText(s.text,0.7);s.banners.push(["warn","Hier : « "+bb.name+" » ("+fmtDur(bb.sec)+") : sortie longue raccourcie de 30 %, en Z2 strict."])}
+    else{s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"easy",title:"Repos ou footing très facile",dur:"40 min",text:"Hier : « "+bb.name+" » ("+fmtDur(bb.sec)+"). Aujourd'hui repos, ou 30-40 min en Z1 si tu as envie de bouger. Pas de salle ni d'intensité."});
+      s.banners.push(["warn","Grosse activité hier ("+fmtDur(bb.sec)+") : repos ou footing très facile aujourd'hui"])}}
+}
 function weekFactor(w){
   const s0=parse(w[1]);const cur=addDays(TODAY,-((TODAY.getUTCDay()+6)%7));
   if(iso(s0)!==iso(cur))return{f:1,why:""};
@@ -434,11 +482,13 @@ function effSession(date,noReady){
     else if(s.kind==="easy")Object.assign(s,{dur:PRO.scaleText(s.dur,early?0.5:0.75),text:PRO.scaleText(s.text,early?0.5:0.75)+" En Z1-Z2 seulement."});
     s.banners.push(["warn","Récupération après "+rec.name+" : jour "+rec.i+"/"+rec.N+" (pas d'intensité)"+(rec.rp.delta?" · ⌚ "+(rec.rp.delta<0?"raccourcie de "+(-rec.rp.delta):"prolongée de "+rec.rp.delta)+" j d'après ta montre":"")]);
   }
-  const xb=date>=TODAY&&!rec?extraBefore(date):null;
+  const xb=date>=TODAY&&!rec&&!bigBefore(date)?extraBefore(date):null;
   if(xb&&s.kind==="hard"){s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"easy",title:"Footing facile",dur:"40 min",text:"Hier : « "+xb.name+" » ("+xb.why+") en plus du plan. La séance intense est remplacée par 40 min en Z1-Z2 pour ne pas empiler la fatigue. Elle n'est pas rattrapée : la suivante reprend normalement."});
     s.banners.push(["warn","Séance hors plan hier ("+xb.why+") : qualité remplacée par un footing facile"])}
   if(date>=TODAY&&(s.kind==="easy"||s.kind==="hard")&&s.dur!=="—"&&!rec){const wf=weekFactor(s.week);
     if(wf.f!==1){s.dur=PRO.scaleText(s.dur,wf.f);s.text=PRO.scaleText(s.text,wf.f);s.banners.push(["warn","Semaine allégée de "+Math.round((1-wf.f)*100)+" % : "+wf.why])}}
+  restAdjust(s,date);
+  if(s.movedFrom)s.banners.push(["good","Séance du "+s.movedFrom.toLowerCase()+", déplacée ici parce que ton jour off est le "+s.movedFrom.toLowerCase()+" cette semaine"]);
   if(date>=TODAY)weatherAdapt(s,date);
   examAdapt(s,date);
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
@@ -707,6 +757,10 @@ function renderWeekStrip(){
     b.onclick=()=>{selected=d;view={y:d.getUTCFullYear(),m:d.getUTCMonth()};location.hash="#planning"};row.append(b)}
   const w=PLAN.lookup(TODAY,mode);
   box.append(el("div",{class:"wkhead"},el("b",{text:"Cette semaine"}),el("span",{class:"small",text:w?w.w[2]+" · "+SITE[siteFor(TODAY)]:""})),row);
+  {const mk=(m,lab)=>{const sel=el("select",{class:"restsel","aria-label":"Jour off "+lab});DOW_FR.forEach((d,i)=>sel.append(el("option",{value:String(i),text:d})));sel.value=String(restDowFor(iso(m)));
+      sel.onchange=()=>{restDays[iso(m)]=+sel.value;store.setJson("restDays",restDays);uploadIcs();show()};return sel};
+    const nx=addDays(mon,7);const dflt=el("button",{type:"button",class:"linkbtn",text:"Garder ce jour off toutes les semaines",onclick:()=>{restDays={def:restDowFor(iso(mon))};store.setJson("restDays",restDays);uploadIcs();show()}});
+    box.append(el("div",{class:"restrow small"},el("span",{text:"Jour off : "}),mk(mon,"cette semaine"),el("span",{text:" · semaine prochaine "}),mk(nx,"semaine prochaine"),dflt))}
   if(w){const pl=plannedHours(w.w),dn=weekHours(mon);const pct=Math.min(100,Math.round(dn/pl*100));
     const W=PLAN.weeksFor("base");const peak=W.reduce((a,x)=>x[3]>a[3]?x:a,W[0]);const nxt=W.find(x=>parse(x[1])>mon&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2]));
     box.append(el("div",{class:"volbar",role:"img","aria-label":"Volume de course : "+fmtH(dn)+" sur "+fmtH(pl)+" prévues"},el("i",{style:"width:"+pct+"%"})),
@@ -993,7 +1047,9 @@ function initProgressForms(){
   const frpe=document.getElementById("f-rpe");frpe.append(el("option",{value:"",text:"—"}));for(let i=1;i<=10;i++)frpe.append(el("option",{value:String(i),text:String(i)}));
   document.getElementById("f-form").onsubmit=e=>{e.preventDefault();if(!fd.value)return;const k=fd.value+"~"+Date.now().toString(36);
     const dist=document.getElementById("f-dist").value,dp=document.getElementById("f-dplus").value,nm=document.getElementById("f-name").value.trim();
-    logs[k]={done:true,sport:fs.value,pace:(+fm.value)*60+(+fsec.value),dist:dist===""?null:+dist,dplus:dp===""?null:+dp,rpe:frpe.value?+frpe.value:null,title:nm||"Séance libre",free:true};
+    const du=document.getElementById("f-dur").value;const run=isRunSport(fs.value);
+    logs[k]={done:true,sport:fs.value,pace:run?(+fm.value)*60+(+fsec.value):null,dist:dist===""?null:+dist,dplus:dp===""?null:+dp,rpe:frpe.value?+frpe.value:null,title:nm||(run?"Séance libre":fs.options[fs.selectedIndex].text),free:true};
+    if(du!=="")logs[k].time=Math.round(+du*60);
     saveLogs();renderProgress();uploadIcs();document.getElementById("f-ok").textContent="Séance ajoutée";setTimeout(()=>document.getElementById("f-ok").textContent="",1800)};
   /* sauvegarde */
   const ta=document.getElementById("backup");

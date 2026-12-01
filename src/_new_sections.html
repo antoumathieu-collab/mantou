@@ -29,8 +29,9 @@
         <form id="f-form" class="fields">
           <label for="f-name"><span>Nom (facultatif)</span><input type="text" id="f-name" placeholder="ex. 10 km de Tarbes"></label>
           <label for="f-date"><span>Date</span><input type="date" id="f-date" required></label>
-          <label for="f-sport"><span>Terrain</span><select id="f-sport"><option value="route">Route</option><option value="trail">Trail</option></select></label>
+          <label for="f-sport"><span>Activité</span><select id="f-sport"><option value="route">Course sur route</option><option value="trail">Trail</option><option value="velo">Vélo</option><option value="rando">Rando / marche</option><option value="natation">Natation</option><option value="autre">Autre sport</option></select></label>
           <label><span>Allure (min/km)</span><span class="wheel"><select id="f-min" aria-label="Minutes"></select><span class="sep">'</span><select id="f-sec" aria-label="Secondes"></select><span class="unit">/km</span></span></label>
+          <label for="f-dur"><span>Durée (min)</span><input type="number" id="f-dur" inputmode="numeric" step="5" min="0" placeholder="ex. 90"></label>
           <label for="f-dist"><span>Distance (km)</span><input type="number" id="f-dist" inputmode="decimal" step="0.01" min="0"></label>
           <label for="f-dplus"><span>D+ (m)</span><input type="number" id="f-dplus" inputmode="numeric" step="10" min="0"></label>
           <label for="f-rpe"><span>Ressenti (1-10)</span><select id="f-rpe"></select></label>
