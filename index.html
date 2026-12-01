@@ -484,7 +484,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
   <!-- PROGRESSION -->
   <section class="view" id="v-progres" hidden>
     <div class="tiles" id="prog-tiles"></div>
-    <div class="panel"><h3>Montée de volume</h3><p class="small">Heures de course par semaine : le plan (de 5 h 30 à 13 h 30 en juin) et ce que tu as couru. Les semaines en creux sont les semaines allégées et de course.</p><p class="small" id="hours-note"></p><div id="ch-hours"></div></div>
+    <div class="panel"><h3>Montée de volume</h3><p class="small">Heures de course par semaine : le plan (de 5 h 30 à 13 h au printemps) et ce que tu as couru. Les semaines en creux sont les semaines allégées et de course.</p><p class="small" id="hours-note"></p><div id="ch-hours"></div></div>
     <div class="cols2">
       <div class="panel"><h3>Fractionné</h3><p class="small">Allure de tes répétitions, séance par séance, pour un même type (400 m, 1 km…). Plus haut = plus rapide.</p><label class="small" for="q-type">Type de séance</label><select id="q-type" class="strsel"></select><p class="small" id="q-note"></p><div id="ch-q"></div><div id="q-list" class="hlist"></div></div>
       <div class="panel"><h3>Allure sur route</h3><p class="small">Plus haut = plus rapide. Une séance validée avec sa vitesse = un point.</p><div id="ch-route"></div></div>
@@ -764,7 +764,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
   <section class="view" id="v-objectifs" hidden>
     <div class="panel">
       <h2>Le plan en bref</h2>
-      <p class="lead">4 saisons, une marche par an. En 2027 : passer de 5 h à 13 h de course par semaine sans se blesser, en validant chaque bloc par un dossard.</p>
+      <p class="lead">4 saisons, une marche par an. En 2027 : passer de 5 h 30 à 13 h de course par semaine sans se blesser, en validant chaque bloc par un dossard.</p>
       <div class="tbl"><table>
         <thead><tr><th>Quand</th><th>Étape</th><th>Rôle</th></tr></thead>
         <tbody>
@@ -833,7 +833,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
     </div>
     <div class="panel">
       <h2>Monter le volume sans se blesser</h2>
-      <p>De 5 h 30 par semaine aujourd'hui à 13 h 30 en juin : c'est le cœur de cette saison. Le volume monte de 5 à 10 % par semaine, par cycles de 3 semaines de charge et 1 semaine allégée (ou une semaine de checkpoint).</p>
+      <p>De 5 h 30 par semaine aujourd'hui à 13 h au printemps : c'est le cœur de cette saison. Le volume monte de 5 à 10 % par semaine, par cycles de 3 semaines de charge et 1 semaine allégée (ou une semaine de checkpoint).</p>
       <div class="tbl"><table>
         <thead><tr><th>Jour</th><th>Séance</th><th>Durée</th></tr></thead>
         <tbody>
@@ -841,13 +841,14 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
           <tr><td>Mardi</td><td>Qualité (côtes, seuil, fractionné)</td><td>1 h → 1 h 30</td></tr>
           <tr><td>Mercredi</td><td>Footing Z2 + salle A (jambes) ; une semaine sur deux full body à partir de mars</td><td>1 h → 1 h 15 de course</td></tr>
           <tr><td>Jeudi</td><td>Footing Z2 vallonné</td><td>1 h → 1 h 30</td></tr>
-          <tr><td>Vendredi</td><td>Salle (rotation) jusqu'à fin février, puis repos</td><td>45 min</td></tr>
+          <tr><td>Vendredi</td><td>À Périgueux : footing Z2 (+ salle jusqu'à fin février). À Tarbes : salle jusqu'à fin février, puis repos</td><td>45 min → 1 h de course</td></tr>
           <tr><td>Samedi</td><td>Sortie longue</td><td>1 h 45 → 6 h</td></tr>
           <tr><td>Dimanche</td><td>Sortie Z2, en enchaînement à partir de mars</td><td>1 h → 3 h 15</td></tr>
         </tbody>
       </table></div>
       <ul>
         <li>Aucun footing sous 1 h : en semaine allégée, on enlève une sortie plutôt que de raccourcir les autres.</li>
+        <li>Semaines en entreprise à Périgueux : une 6e sortie le vendredi, ce sont les semaines les plus chargées. Les semaines de cours à Tarbes montent moins, pour laisser la place aux cours et aux révisions.</li>
         <li>Semaines de cours à Tarbes : une seule séance par soir, rentrée avant 20 h. Le mercredi devient salle seule (1 h) et son footing passe au dimanche. Pendant les révisions et les DS, il n'est pas reporté et la salle du vendredi saute.</li>
         <li>Le volume monte par la sortie longue et la sortie du dimanche ; l'intensité reste à une séance par semaine.</li>
         <li>Si tu cours moins de 65 % du volume prévu sur 3 semaines, ou si la charge monte trop vite, l'appli allège la semaine suivante de 15 % : on ne rattrape jamais un retard.</li>
@@ -894,32 +895,32 @@ const BASE=[
 [7,"2026-11-30","Base (révisions)",5.5,800,"3 × 8 min seuil, récup 2'","SL 2 h 15","1 h 15 Z2"],
 [8,"2026-12-07","Base (révisions)",5.5,900,"6 × 3 min en côte, récup en descente","SL 2 h 15 tôt le matin","1 h 15 Z2 tôt le matin"],
 [9,"2026-12-14","Allégée (DS)",5,500,"8 × 30 s vifs en côte","SL 1 h 45","1 h 15 Z2"],
-[10,"2026-12-21","Base + volume",7,700,"10 × 400 m à 3'50, récup 1'","SL 2 h 15","1 h 15 Z2"],
-[11,"2026-12-28","Base + volume",7.5,800,"3 × 10 min seuil, récup 2'","SL 2 h 30","1 h 30 Z2"],
-[12,"2027-01-04","Base + volume",8,900,"5 × 1 km à 4'00, récup 1'30","SL 2 h 45","1 h 45 Z2"],
-[13,"2027-01-11","Allégée",5.5,600,"6 × 1 min vif","SL 2 h","1 h 30 Z2"],
-[14,"2027-01-18","Développement",8.5,1000,"4 × 8 min seuil, récup 2'","SL 3 h","2 h Z2"],
+[10,"2026-12-21","Base + volume",7.5,800,"10 × 400 m à 3'50, récup 1'","SL 2 h 15","1 h Z2"],
+[11,"2026-12-28","Base + volume",8,900,"3 × 10 min seuil, récup 2'","SL 2 h 30","1 h Z2"],
+[12,"2027-01-04","Base + volume",8.5,1000,"5 × 1 km à 4'00, récup 1'30","SL 2 h 45","1 h 15 Z2"],
+[13,"2027-01-11","Allégée",6,600,"6 × 1 min vif","SL 2 h 15","1 h 45 Z2"],
+[14,"2027-01-18","Développement",9.5,1100,"4 × 8 min seuil, récup 2'","SL 3 h 15","1 h 30 Z2"],
 [15,"2027-01-25","Allégée + course",5.5,900,"3 × 5 min à allure seuil bas","40 min Z1 + 4 lignes droites","RACE:Trail des Mouflons, 25 km|Checkpoint 1 · Cherveix-Cubas (24), 25 km, 700 m D+. Valide le bloc de base : départ en Z3, dernier tiers à fond si les jambes sont là. 30-40 g de glucides par heure."],
 [16,"2027-02-01","Récup",6.5,700,"EASY:Footing 1 h Z2, pas de qualité","SL 2 h 15","1 h 30 Z2"],
-[17,"2027-02-08","Développement",9,1100,"6 × 4 min en côte, récup en descente","SL 3 h 15","2 h Z2"],
-[18,"2027-02-15","Développement",9.5,1200,"3 × 12 min seuil, récup 3'","SL 3 h 30","2 h 15 Z2"],
+[17,"2027-02-08","Développement",10,1200,"6 × 4 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2"],
+[18,"2027-02-15","Développement",10.5,1300,"3 × 12 min seuil, récup 3'","SL 3 h 30","1 h 45 Z2"],
 [19,"2027-02-22","Allégée + course",6,1100,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Grand Trail des Couteliers, 36 km|Checkpoint 2 · Nontron (24), 36 km, 850 m D+. Valide le bloc développement : allure régulière, test de 50 g de glucides par heure."],
 [20,"2027-03-01","Récup",6.5,900,"EASY:Footing 1 h Z2 + 6 lignes droites","SL 2 h 30","1 h 30 Z2"],
 [21,"2027-03-08","Développement",10,1800,"6 × 5 min en côte, récup en descente","SL 3 h 45","2 h Z2"],
 [22,"2027-03-15","Développement",10.5,2000,"3 × 12 min seuil en montée","SL 4 h","2 h 15 Z2"],
-[23,"2027-03-22","Développement",11,2200,"2 × 20 min tempo en montée, récup 4'","SL 4 h 15","2 h 30 Z2 (enchaînement)"],
+[23,"2027-03-22","Développement",10.75,2200,"2 × 20 min tempo en montée, récup 4'","SL 4 h 15","2 h 30 Z2 (enchaînement)"],
 [24,"2027-03-29","Allégée",7,1200,"8 × 1 min en côte","SL 3 h","2 h Z2"],
-[25,"2027-04-05","Spécifique",11,1800,"5 × 6 min en côte","SL 4 h 15","2 h 30 Z2"],
-[26,"2027-04-12","Spécifique",11.5,2000,"3 × 15 min seuil, récup 3'","SL 4 h 30","2 h 45 Z2 (enchaînement)"],
-[27,"2027-04-19","Spécifique",12,2200,"8 × 3 min en côte + descente rapide contrôlée","SL 5 h","2 h 45 Z2 (enchaînement)"],
+[25,"2027-04-05","Spécifique",11.5,1900,"5 × 6 min en côte","SL 4 h 15","2 h Z2"],
+[26,"2027-04-12","Spécifique",12.5,2100,"3 × 15 min seuil, récup 3'","SL 4 h 45","2 h 30 Z2 (enchaînement)"],
+[27,"2027-04-19","Spécifique",13,2300,"8 × 3 min en côte + descente rapide contrôlée","SL 5 h","2 h 45 Z2 (enchaînement)"],
 [28,"2027-04-26","Allégée + course",6,1600,"3 × 5 min à allure course","RACE:Ultra Trail Causses et Vallées, L'Atypique 42 km|Checkpoint 3 · Cahors (46), 42 km, environ 1 800 m D+. Premier marathon trail : valide le bloc spécifique. Matériel complet, 60 g de glucides par heure.","Repos"],
-[29,"2027-05-03","Récup",7,900,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[30,"2027-05-10","Spécifique",12,2600,"4 × 10 min seuil en montée","SL 5 h","2 h 45 Z2 (enchaînement)"],
-[31,"2027-05-17","Spécifique (choc)",13,3200,"2 × 25 min tempo en montée","SL 5 h 30 en montagne","3 h 15 Z2 (enchaînement)"],
+[29,"2027-05-03","Récup",7.5,900,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h 30 Z2"],
+[30,"2027-05-10","Spécifique",11.5,2600,"4 × 10 min seuil en montée","SL 5 h","2 h 45 Z2 (enchaînement)"],
+[31,"2027-05-17","Spécifique (choc)",12,3200,"2 × 25 min tempo en montée","SL 5 h 30 en montagne","3 h 15 Z2 (enchaînement)"],
 [32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 4 · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
 [33,"2027-05-31","Récup",7.5,1200,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[34,"2027-06-07","Spécifique (choc)",13.5,3800,"5 × 6 min en côte","SL 6 h en montagne avec tout le matériel et la nutrition de course","3 h 15 Z2 (enchaînement)"],
-[35,"2027-06-14","Spécifique (choc)",13.5,4000,"3 × 15 min seuil en montée","SL 6 h, départ à 2 h du matin comme au RT100K","3 h 15 Z2 (enchaînement)"],
+[34,"2027-06-07","Spécifique (choc)",12.5,3800,"5 × 6 min en côte","SL 6 h en montagne avec tout le matériel et la nutrition de course","3 h 15 Z2 (enchaînement)"],
+[35,"2027-06-14","Spécifique (choc)",12.5,4000,"3 × 15 min seuil en montée","SL 6 h, départ à 2 h du matin comme au RT100K","3 h 15 Z2 (enchaînement)"],
 [36,"2027-06-21","Affûtage",9.5,2000,"3 × 8 min seuil","SL 3 h 30","2 h 15 Z2"],
 [37,"2027-06-28","Affûtage",6.5,1000,"4 × 4 min à allure course","SL 2 h 30","1 h 30 Z2"],
 [38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min de rappel (court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
@@ -1107,6 +1108,11 @@ function baseSession(w,dow,site){
   if(dow===4){
     if(satRace) return S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
     if(school&&rev&&!light) return S("rest","Repos","—","Révisions et DS : pas de salle ce vendredi, garde la soirée pour réviser et dormir.");
+    /* Semaines en entreprise à Périgueux : soirées plus libres, une 6e sortie le vendredi pour charger ces semaines */
+    if(P&&!light&&!taper&&h>3){const df=h<8?45:60;
+      if(winter){const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;const t=["C","D","E","B"][k%4];
+        const g=S("gym","Footing + Salle · "+GYM_NAMES[t],hm(df+45),"Footing "+hm(df)+" en Z2, puis "+GYM_NAMES[t].toLowerCase()+" : "+gymLines(t,false)+". Semaine en entreprise : ce footing en plus charge la semaine, en restant facile.","","💪 Footing "+hm(df)+" + Salle");g.gymType=t;g.withRun=true;return g}
+      return S("easy","Footing Z2",hm(df),"Z2, "+hm(df)+". Semaine en entreprise : 6e sortie pour charger la semaine, toujours facile, la veille de la sortie longue.","Si les jambes sont lourdes, saute-le : la sortie longue passe avant.","Footing Z2 · "+hm(df))}
     if(light||taper||h<=3||!winter) return S("rest","Repos","—",winter?"Repos (semaine allégée : une seule séance de salle).":"Repos : à partir de mars, une seule séance de salle par semaine pour laisser la place au volume de course.");
     /* rotation sur les vendredis réellement travaillés de l'hiver */
     const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;
@@ -1122,7 +1128,7 @@ function baseSession(w,dow,site){
     return S("easy",isSL?"Sortie longue":"Sortie",durOf(val),val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0?(P?"Parcours le plus vallonné, avec des répétitions de côtes, pour viser ~"+dplus+" m D+ sur la semaine.":"En montagne : vise ~"+dplus+" m D+ sur la semaine, marche dès que tu sors de Z2."):""),h>=8?"Mange dès la 1re heure : la cible est dans l'onglet Calcul nutrition.":"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
   }
   const enchain=/enchaînement/.test(val);
-  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const m=pm(durOf(val))+weekDurs(h).wed;const d=hm(m);
+  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const o=pm(durOf(val));const m=Math.min(o+weekDurs(h).wed,Math.max(o,210));const d=hm(m);
     return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",d,"Sortie de "+d+" en Z2 : elle inclut le footing d'1 h du mercredi, reporté ici parce que tes soirs de cours sont trop courts."+(enchain?" Sur les jambes de la sortie longue de la veille.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"Tu peux aussi la couper en deux : une partie le matin, l'autre l'après-midi.","Sortie Z2 · "+d)}
   return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
 }
@@ -2340,7 +2346,7 @@ function renderWeekStrip(){
   if(w){const pl=plannedHours(w.w),dn=weekHours(mon);const pct=Math.min(100,Math.round(dn/pl*100));
     const W=PLAN.weeksFor("base");const peak=W.reduce((a,x)=>x[3]>a[3]?x:a,W[0]);const nxt=W.find(x=>parse(x[1])>mon&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2]));
     box.append(el("div",{class:"volbar",role:"img","aria-label":"Volume de course : "+fmtH(dn)+" sur "+fmtH(pl)+" prévues"},el("i",{style:"width:"+pct+"%"})),
-      el("p",{class:"small",text:"Course : "+fmtH(dn)+" / "+fmtH(pl)+" prévues"+(nxt?" · semaine pleine suivante : "+fmtH(nxt[3]):"")+" · pic : "+fmtH(peak[3])+" en juin"}))}
+      el("p",{class:"small",text:"Course : "+fmtH(dn)+" / "+fmtH(pl)+" prévues"+(nxt?" · semaine pleine suivante : "+fmtH(nxt[3]):"")+" · pic : "+fmtH(peak[3])+" en "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][parse(peak[1]).getUTCMonth()]}))}
 }
 /* ---------- Courses, matériel, checklist ---------- */
 function renderCourses(){

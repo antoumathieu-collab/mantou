@@ -136,6 +136,11 @@ function baseSession(w,dow,site){
   if(dow===4){
     if(satRace) return S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
     if(school&&rev&&!light) return S("rest","Repos","—","Révisions et DS : pas de salle ce vendredi, garde la soirée pour réviser et dormir.");
+    /* Semaines en entreprise à Périgueux : soirées plus libres, une 6e sortie le vendredi pour charger ces semaines */
+    if(P&&!light&&!taper&&h>3){const df=h<8?45:60;
+      if(winter){const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;const t=["C","D","E","B"][k%4];
+        const g=S("gym","Footing + Salle · "+GYM_NAMES[t],hm(df+45),"Footing "+hm(df)+" en Z2, puis "+GYM_NAMES[t].toLowerCase()+" : "+gymLines(t,false)+". Semaine en entreprise : ce footing en plus charge la semaine, en restant facile.","","💪 Footing "+hm(df)+" + Salle");g.gymType=t;g.withRun=true;return g}
+      return S("easy","Footing Z2",hm(df),"Z2, "+hm(df)+". Semaine en entreprise : 6e sortie pour charger la semaine, toujours facile, la veille de la sortie longue.","Si les jambes sont lourdes, saute-le : la sortie longue passe avant.","Footing Z2 · "+hm(df))}
     if(light||taper||h<=3||!winter) return S("rest","Repos","—",winter?"Repos (semaine allégée : une seule séance de salle).":"Repos : à partir de mars, une seule séance de salle par semaine pour laisser la place au volume de course.");
     /* rotation sur les vendredis réellement travaillés de l'hiver */
     const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;
@@ -151,7 +156,7 @@ function baseSession(w,dow,site){
     return S("easy",isSL?"Sortie longue":"Sortie",durOf(val),val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0?(P?"Parcours le plus vallonné, avec des répétitions de côtes, pour viser ~"+dplus+" m D+ sur la semaine.":"En montagne : vise ~"+dplus+" m D+ sur la semaine, marche dès que tu sors de Z2."):""),h>=8?"Mange dès la 1re heure : la cible est dans l'onglet Calcul nutrition.":"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
   }
   const enchain=/enchaînement/.test(val);
-  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const m=pm(durOf(val))+weekDurs(h).wed;const d=hm(m);
+  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const o=pm(durOf(val));const m=Math.min(o+weekDurs(h).wed,Math.max(o,210));const d=hm(m);
     return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",d,"Sortie de "+d+" en Z2 : elle inclut le footing d'1 h du mercredi, reporté ici parce que tes soirs de cours sont trop courts."+(enchain?" Sur les jambes de la sortie longue de la veille.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"Tu peux aussi la couper en deux : une partie le matin, l'autre l'après-midi.","Sortie Z2 · "+d)}
   return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
 }
