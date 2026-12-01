@@ -440,6 +440,7 @@ function effSession(date,noReady){
   if(date>=TODAY&&(s.kind==="easy"||s.kind==="hard")&&s.dur!=="—"&&!rec){const wf=weekFactor(s.week);
     if(wf.f!==1){s.dur=PRO.scaleText(s.dur,wf.f);s.text=PRO.scaleText(s.text,wf.f);s.banners.push(["warn","Semaine allégée de "+Math.round((1-wf.f)*100)+" % : "+wf.why])}}
   if(date>=TODAY)weatherAdapt(s,date);
+  examAdapt(s,date);
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
       if(ad){s.planned={title:s.title,dur:s.dur};if(s.home&&ad.title)ad.title=ad.title.replace("Salle sans les jambes","Renfo maison sans les jambes");Object.assign(s,ad);s.adapted=r.level;s.banners.push([r.level==="rouge"||r.pain>=2?"bad":"warn",ad.flag+" · forme "+r.score+"/100"])}}}
@@ -666,6 +667,20 @@ function renderHome(){
 
 
 /* ---------- Bande de la semaine (accueil) ---------- */
+/* ---------- DS de l'ENIT (S5APP, décembre 2026) : le sport s'organise autour des révisions ---------- */
+const EXAMS={"2026-12-14":"DS Maths 2 (8 h) et Statique (13 h)","2026-12-15":"DS RdM (10 h)","2026-12-17":"DS Méthodes de fabrication (8 h)","2026-12-18":"DS Automatismes (8 h), Info BDD (10 h) et Fabrication (14 h)"};
+const REVISION_DAYS={"2026-12-12":"Révisions : simulations de DS de Maths et de Statique de 11 h à 17 h 30","2026-12-13":"Révisions : RdM le matin, Méthodes de fabrication l'après-midi","2026-12-07":"Révisions : gros bloc Info BDD de 16 h à 19 h","2026-12-08":"Révisions : gros bloc RdM de 16 h à 19 h"};
+function examAdapt(s,date){
+  const k=iso(date),nx=iso(addDays(date,1));
+  if(EXAMS[k]){
+    if(s.kind==="hard")s.banners.push(["warn","📚 "+EXAMS[k]+" : séance en fin de journée, une fois le DS passé. Si tu es vidé, remplace-la par 1 h Z2."]);
+    else if(s.kind==="easy")s.banners.push(["warn","📚 "+EXAMS[k]+" : sors après le DS, 1 h Z2 tranquille pour décompresser."]);
+    else if(s.kind==="gym")s.banners.push(["warn","📚 "+EXAMS[k]+" : salle légère après le DS, ou rien."]);
+    else s.banners.push(["warn","📚 "+EXAMS[k]+" : jour de repos."]);
+  }
+  if(EXAMS[nx]&&s.kind!=="rest")s.banners.push(["warn","📚 Veille de DS ("+EXAMS[nx]+") : séance avant 19 h, pas d'intensité ajoutée, au lit avant 23 h."]);
+  if(REVISION_DAYS[k]&&s.kind!=="rest")s.banners.push(["warn","📚 "+REVISION_DAYS[k]+(s.kind==="easy"&&/Sortie longue|Sortie Z2/.test(s.title)?" : pars à 8 h pour avoir fini avant.":" : cale la séance en dehors de ce créneau.")]);
+}
 /* ---------- Montée de volume : heures de course prévues / faites par semaine ---------- */
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
 function runSecOf(k,v){
