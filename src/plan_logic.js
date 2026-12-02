@@ -88,7 +88,7 @@ const GYM_NAMES={A:"Jambes et force",B:"Gainage et haut du corps",C:"Full body c
 const LIGHT_A=["squat","stepup","mollets"];
 function gymLines(type,light){let ex=GYM[type];if(light&&type==="A")ex=ex.filter(e=>LIGHT_A.includes(e.id));
   return ex.map(e=>e.name+" "+(light?Math.max(2,e.sets-1):e.sets)+" × "+(e.lo===e.hi?e.lo:e.lo+"-"+e.hi)+" "+e.unit).join(" · ")}
-/* Objectif de la saison : RT100K, samedi 10 juillet 2027. Le plan de base garde les 4 checkpoints et l'objectif. */
+/* Objectif de la saison : RT100K, samedi 10 juillet 2027. Le plan de base garde les checkpoints et l'objectif. */
 const OBJ_DATE="2027-07-10";
 function weeksFor(mode){return mode==="race"?BASE.concat(EXT):BASE}
 /* Courses actives : conseillées (mode « avec courses », sauf masquées) + courses ajoutées par l'utilisateur (tous modes) */

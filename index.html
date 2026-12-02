@@ -433,12 +433,13 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
   <!-- COURSES -->
   <section class="view" id="v-courses" hidden>
     <div class="panel">
-      <h2>4 checkpoints, puis le RT100K</h2>
-      <p>Chaque dossard valide (ou non) le bloc d'entraînement qui le précède. Les distances montent avec le volume : 25, 36, 42 puis 45 km, avant les 69 km de Corte le 10 juillet. Ce sont les mêmes courses que dans le planning. Les dates suivies d'un astérisque ne sont pas encore confirmées par l'organisateur.</p>
+      <h2>3 checkpoints UTMB Index, puis le RT100K</h2>
+      <p>Chaque dossard valide (ou non) le bloc d'entraînement qui le précède, et compte pour ton UTMB Index. Les distances montent avec le volume : 25, 40 puis 45 km, avant les 69 km de Corte le 10 juillet. Ce sont les mêmes courses que dans le planning. Les dates suivies d'un astérisque ne sont pas encore confirmées par l'organisateur.</p>
       <ul>
         <li><b>Checkpoint réussi</b> : tu finis en gardant une allure régulière (dernier tiers pas plus de 10 % plus lent que le premier) et tu récupères en moins d'une semaine. Le bloc suivant monte comme prévu.</li>
         <li><b>Checkpoint raté</b> (grosse défaillance, douleur, plus de 10 jours pour récupérer) : le bloc suivant reprend le volume du bloc précédent au lieu de monter.</li>
-        <li><b>Running Stones</b> : seulement les courses « by UTMB ». Dans ton plan : le RT100K (catégorie 100K, 3 Stones). Il te donne aussi ton UTMB Index.</li>
+        <li><b>UTMB Index</b> : ta note de niveau, calculée sur tes courses indexées des 24 derniers mois. Les Mathes (20K) te la donne dès janvier, puis les Citadelles et le Hautacam (50K), puis le RT100K (100K).</li>
+        <li><b>Running Stones</b> : seulement les courses « by UTMB ». Dans ton plan : le RT100K (3 Stones).</li>
         <li><b>Points Grand Raid</b> : km + D+/100. Les qualificatives de la Diag se courront en 2029 : aucune course de 2027 ne compte pour l'inscription.</li>
       </ul>
       <h3>Les règles</h3>
@@ -446,6 +447,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
         <li>Une course remplace la sortie longue de la semaine ; le lendemain se fait en Z1 ou repos.</li>
         <li>Semaine de course allégée (environ 40 % de volume en moins), semaine d'après en récupération.</li>
         <li>Aucune course dans les 6 semaines avant le RT100K (la dernière est le Hautacam, le 29 mai), ni dans les 4 semaines après.</li>
+        <li>Pas de course entre les checkpoints, même pour « faire des points » : 9 à 11 semaines de bloc entre deux dossards, c'est ce qui fait monter le volume.</li>
         <li>Les checkpoints de l'hiver se courent en contrôle : départ en Z3, accélération seulement sur le dernier tiers.</li>
       </ol>
     </div>
@@ -453,7 +455,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
       <thead><tr><th>Date</th><th>Course retenue</th><th>Alternative</th><th>UTMB Index</th><th>Stones</th><th>Points GR</th><th>Inscription</th></tr></thead>
       <tbody id="course-rows"></tbody>
     </table></div>
-    <p class="small">Sources, relevées le 17 novembre 2026 : <a href="https://fr.milesrepublic.com/event/trail-des-mouflons-912" target="_blank" rel="noopener">Trail des Mouflons</a>, <a href="https://www.athle.fr/competitions/406846631846617837896834960849108852" target="_blank" rel="noopener">Grands Couteliers (édition 2026)</a>, <a href="https://fr.milesrepublic.com/event/ultra-trail-causses-et-vallees-lot-dordogne-2761" target="_blank" rel="noopener">Causses et Vallées</a>, <a href="https://www.tourisme-occitanie.com/fr/fiche/fete-et-manifestation/trail-du-hautacam-beaucens_TFOFMAMIP065V500APC/" target="_blank" rel="noopener">Trail du Hautacam</a>, <a href="https://restonica.utmb.world/races/RT100K" target="_blank" rel="noopener">RT100K</a>. Vérifie la date officielle avant de t'inscrire.</p>
+    <p class="small">Sources, relevées le 2 décembre 2026 : <a href="https://finishers.com/course/trail-les-mathes-la-palmyre" target="_blank" rel="noopener">Trail Les Mathes - La Palmyre</a> (25 et 50 km indexés UTMB), <a href="https://www.ariegepyrenees.com/agenda/trail-des-citadelles/" target="_blank" rel="noopener">Trail des Citadelles</a> et <a href="https://utmb.world/utmb-index/races/2753.traildescitadelles40km.2019" target="_blank" rel="noopener">son 40 km sur l'UTMB Index</a>, <a href="https://www.trails-hautacam.com/inscriptions/trail-du-hautacam" target="_blank" rel="noopener">Trail du Hautacam</a>, <a href="https://restonica.utmb.world/races/RT100K" target="_blank" rel="noopener">RT100K</a>. Vérifie la date officielle avant de t'inscrire.</p>
   </section>
 
   <!-- MATERIEL -->
@@ -739,8 +741,8 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
     <div class="tbl"><table>
       <thead><tr><th>Période</th><th>Courses</th><th>Glucides/h</th><th>Eau/h</th><th>Sodium/h</th><th>Ce qu'on travaille</th></tr></thead>
       <tbody>
-        <tr><td>Janv.-févr.</td><td>Mouflons 25 km, Couteliers 36 km</td><td>30-50 g</td><td>400-500 ml</td><td>200-300 mg</td><td>Trouver les produits qui passent</td></tr>
-        <tr><td>Mai</td><td>Cahors 42 km, Hautacam 45 km</td><td>60-70 g</td><td>500-600 ml</td><td>300-500 mg</td><td>Manger en courant, en montée, avec le sac de Corte</td></tr>
+        <tr><td>Janv.-mars</td><td>Les Mathes 25 km, Citadelles 40 km</td><td>30-50 g</td><td>400-500 ml</td><td>200-300 mg</td><td>Trouver les produits qui passent</td></tr>
+        <tr><td>Mai</td><td>Hautacam 45 km</td><td>60-70 g</td><td>500-600 ml</td><td>300-500 mg</td><td>Manger en courant, en montée, avec le sac de Corte</td></tr>
         <tr><td>Juil. 2027</td><td>RT100K 69 km</td><td>60-80 g</td><td>500-750 ml</td><td>400-700 mg</td><td>Tenir 12-15 h en partant de nuit, salé aux ravitos, caféine dosée en fin de nuit</td></tr>
         <tr><td>Sept. 2027</td><td>X-Trail 56 km</td><td>80-90 g</td><td>500-750 ml</td><td>400-700 mg</td><td>Haut de la fourchette</td></tr>
         <tr><td>2028-2030</td><td>Bourbon, GRP, Diag</td><td>80-90 g</td><td>500-750 ml</td><td>500-800 mg</td><td>Nuit, caféine, vraie nourriture</td></tr>
@@ -773,7 +775,7 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
       <div class="tbl"><table>
         <thead><tr><th>Quand</th><th>Étape</th><th>Rôle</th></tr></thead>
         <tbody>
-          <tr><td>Janv.-mai 2027</td><td>4 checkpoints : Mouflons 25 km, Couteliers 36 km, Cahors 42 km, Hautacam 45 km</td><td>Chaque dossard valide le bloc précédent ; volume de 5 h à 13 h par semaine</td></tr>
+          <tr><td>Janv.-mai 2027</td><td>3 checkpoints UTMB Index : Les Mathes 25 km, Citadelles 40 km, Hautacam 45 km</td><td>Chaque dossard valide le bloc précédent ; volume de 5 h à 13 h par semaine</td></tr>
           <tr><td>Juil. 2027</td><td>Restonica Trail by UTMB, RT100K (69 km, 3 950 m D+)</td><td>Objectif de la saison, visé en performance ; premier UTMB Index et 3 Stones</td></tr>
           <tr><td>2028</td><td>Premier 100-110 km de montagne</td><td>Le grand saut de distance, avec une saison de volume en plus</td></tr>
           <tr><td>Sept. 2027</td><td>X-Trail Corrèze Dordogne (56 km, ou 81 km)</td><td>Deuxième course longue, test nutrition à 80-90 g/h</td></tr>
@@ -791,9 +793,8 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
     <div class="tbl"><table>
       <thead><tr><th>Course</th><th>Format</th><th>km-effort</th><th>Objectif réaliste</th><th>Niveau top 100 Diag</th></tr></thead>
       <tbody>
-        <tr><td>Mouflons, janv. 2027</td><td>25 km, 700 m</td><td>32</td><td>2 h 45-3 h 05</td><td>2 h 15</td></tr>
-        <tr><td>Couteliers, févr. 2027</td><td>36 km, 850 m</td><td>45</td><td>3 h 50-4 h 20</td><td>3 h 15</td></tr>
-        <tr><td>Cahors, mai 2027</td><td>42 km, ≈ 1 800 m</td><td>60</td><td>5 h 15-6 h</td><td>4 h 30</td></tr>
+        <tr><td>Les Mathes, janv. 2027</td><td>25 km, 250 m</td><td>28</td><td>2 h 05-2 h 20</td><td>1 h 50</td></tr>
+        <tr><td>Citadelles, mars 2027</td><td>40 km, ≈ 1 400-2 000 m</td><td>≈ 55</td><td>5 h-5 h 45</td><td>4 h 10</td></tr>
         <tr><td>Hautacam, mai 2027</td><td>45 km, ≈ 2 700 m</td><td>72</td><td>7 h 15-8 h 15</td><td>6 h</td></tr>
         <tr class="key"><td>RT100K, juil. 2027</td><td>69 km, 3 950 m</td><td>108</td><td>12 h 30-14 h 30</td><td>10 h 30</td></tr>
         <tr><td>X-Trail, sept. 2027</td><td>56 km, 2 800 m</td><td>84</td><td>9-10 h</td><td>7 h 30</td></tr>
@@ -903,27 +904,27 @@ const BASE=[
 [9,"2026-12-14","Allégée (DS)",5,500,"8 × 30 s vifs en côte","SL 1 h 45","1 h 15 Z2"],
 [10,"2026-12-21","Base + volume",7.75,800,"10 × 400 m à 3'50, récup 1'","SL 2 h 15","1 h Z2","14 × 400 m à 3'50, récup 1'"],
 [11,"2026-12-28","Base + volume",8.25,900,"3 × 10 min seuil, récup 2'","SL 2 h 30","1 h Z2","4 × 10 min seuil, récup 2'"],
-[12,"2027-01-04","Base + volume",8.75,1000,"5 × 1 km à 4'00, récup 1'30","SL 2 h 45","1 h 15 Z2","7 × 1 km à 4'00, récup 1'30"],
-[13,"2027-01-11","Allégée",6,600,"6 × 1 min vif","SL 2 h 15","1 h 45 Z2"],
-[14,"2027-01-18","Développement",9.75,1100,"4 × 8 min seuil, récup 2'","SL 3 h 15","1 h 30 Z2","5 × 8 min seuil, récup 2'"],
-[15,"2027-01-25","Allégée + course",5.5,900,"3 × 5 min à allure seuil bas","40 min Z1 + 4 lignes droites","RACE:Trail des Mouflons, 25 km|Checkpoint 1 · Cherveix-Cubas (24), 25 km, 700 m D+. Valide le bloc de base : départ en Z3, dernier tiers à fond si les jambes sont là. 30-40 g de glucides par heure."],
-[16,"2027-02-01","Récup",6.5,700,"EASY:Footing 1 h Z2, pas de qualité","SL 2 h 15","1 h 30 Z2"],
+[12,"2027-01-04","Allégée + course",6,500,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Trail Les Mathes - La Palmyre, 25 km|Checkpoint 1 · Les Mathes (17), 25 km, 250 m D+, départ 9 h 30. Course UTMB Index (20K) : ton premier UTMB Index. Plat et roulant (dunes, forêt, côte) : départ en Z3, dernier tiers à fond si les jambes sont là. 30-40 g de glucides par heure."],
+[13,"2027-01-11","Récup",6,600,"EASY:Footing 1 h Z2, pas de qualité","SL 2 h 30","1 h 30 Z2"],
+[14,"2027-01-18","Développement",9.25,1100,"4 × 8 min seuil, récup 2'","SL 3 h","1 h 15 Z2","5 × 8 min seuil, récup 2'"],
+[15,"2027-01-25","Développement",10,1200,"6 × 1 km à 3'55, récup 1'30","SL 3 h 15","1 h 15 Z2","8 × 1 km à 3'55, récup 1'30"],
+[16,"2027-02-01","Allégée",7,700,"8 × 1 min vif","SL 2 h 45","2 h 15 Z2"],
 [17,"2027-02-08","Développement",10.25,1200,"6 × 4 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2","8 × 4 min en côte, récup en descente"],
 [18,"2027-02-15","Développement",10.75,1300,"3 × 12 min seuil, récup 3'","SL 3 h 30","1 h 45 Z2","4 × 12 min seuil, récup 3'"],
-[19,"2027-02-22","Allégée + course",6,1100,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Grand Trail des Couteliers, 36 km|Checkpoint 2 · Nontron (24), 36 km, 850 m D+. Valide le bloc développement : allure régulière, test de 50 g de glucides par heure."],
-[20,"2027-03-01","Récup",6.5,900,"EASY:Footing 1 h Z2 + 6 lignes droites","SL 2 h 30","1 h 30 Z2"],
+[19,"2027-02-22","Développement",9,1500,"3 × 12 min seuil en montée","SL 3 h 30","1 h 45 Z2"],
+[20,"2027-03-01","Allégée",7,1000,"8 × 1 min en côte","SL 3 h","2 h Z2"],
 [21,"2027-03-08","Développement",10,1800,"6 × 5 min en côte, récup en descente","SL 3 h 45","2 h Z2"],
 [22,"2027-03-15","Développement",10.5,2000,"3 × 12 min seuil en montée","SL 4 h","2 h 15 Z2"],
-[23,"2027-03-22","Développement",10.75,2200,"2 × 20 min tempo en montée, récup 4'","SL 4 h 15","2 h 30 Z2 (enchaînement)"],
-[24,"2027-03-29","Allégée",7,1200,"8 × 1 min en côte","SL 3 h","2 h Z2"],
+[23,"2027-03-22","Allégée + course",6.5,2000,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Trail des Citadelles, 40 km|Checkpoint 2 · Lavelanet (09), 40 km, environ 1 400 à 2 000 m D+ selon les sources, départ 8 h. Course UTMB Index (50K) : valide le bloc développement. Première vraie course de montagne : marche dans les raidards, 50 g de glucides par heure."],
+[24,"2027-03-29","Récup",7,1000,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
 [25,"2027-04-05","Spécifique",11.75,1900,"5 × 6 min en côte","SL 4 h 15","2 h Z2","7 × 6 min en côte, récup en descente"],
 [26,"2027-04-12","Spécifique",12.75,2100,"3 × 15 min seuil, récup 3'","SL 4 h 45","2 h 30 Z2 (enchaînement)","3 × 15 min seuil, récup 3', puis 6 × 30 s vifs"],
 [27,"2027-04-19","Spécifique",13.25,2300,"8 × 3 min en côte + descente rapide contrôlée","SL 5 h","2 h 45 Z2 (enchaînement)","10 × 3 min en côte + descente rapide contrôlée"],
-[28,"2027-04-26","Allégée + course",6,1600,"3 × 5 min à allure course","RACE:Ultra Trail Causses et Vallées, L'Atypique 42 km|Checkpoint 3 · Cahors (46), 42 km, environ 1 800 m D+. Premier marathon trail : valide le bloc spécifique. Matériel complet, 60 g de glucides par heure.","Repos"],
-[29,"2027-05-03","Récup",7.5,900,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h 30 Z2"],
+[28,"2027-04-26","Allégée",7.5,1200,"8 × 1 min en côte","SL 3 h","2 h 30 Z2"],
+[29,"2027-05-03","Spécifique",13,1800,"4 × 10 min seuil, récup 3'","SL 5 h","2 h 30 Z2 (enchaînement)","4 × 12 min seuil, récup 3'"],
 [30,"2027-05-10","Spécifique",11.5,2600,"4 × 10 min seuil en montée","SL 5 h","2 h 45 Z2 (enchaînement)"],
 [31,"2027-05-17","Spécifique (choc)",12,3200,"2 × 25 min tempo en montée","SL 5 h 30 en montagne","3 h 15 Z2 (enchaînement)"],
-[32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 4 · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
+[32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 3 · Course UTMB Index (50K) · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
 [33,"2027-05-31","Récup",7.5,1200,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
 [34,"2027-06-07","Spécifique (choc)",12.5,3800,"5 × 6 min en côte","SL 6 h en montagne avec tout le matériel et la nutrition de course","3 h 15 Z2 (enchaînement)"],
 [35,"2027-06-14","Spécifique (choc)",12.5,4000,"3 × 15 min seuil en montée","SL 6 h, départ à 2 h du matin comme au RT100K","3 h 15 Z2 (enchaînement)"],
@@ -950,20 +951,18 @@ const EXT=[
 /* Courses du plan « avec courses » : date ISO, nom, détail, longue (>= 30 km), date estimée, lien d'inscription (ou futur lien), libellé du lien.
    Calendrier revu le 17 novembre 2026 (4 checkpoints + RT100K). */
 const RACES=[
-["2027-01-31","Trail des Mouflons, 25 km","Checkpoint 1 · Cherveix-Cubas (24), Le petit mouflon : 25 km, 700 m D+, départ 9 h. Valide le bloc de base : départ en Z3, dernier tiers à fond si les jambes sont là. Date estimée (fin janvier, parfois le 1er février) : à confirmer.",false,true,"https://fr.milesrepublic.com/event/trail-des-mouflons-912","Fiche Miles Republic"],
-["2027-02-28","Grand Trail des Couteliers, 36 km","Checkpoint 2 · Nontron (24), 36 km, 850 m D+, départ 8 h 30. Valide le bloc développement, test à 50 g de glucides par heure. Date estimée (28 févr.-1er mars en 2026, certaines sources annoncent les 6-7 mars) : à confirmer.",true,true,"https://fr.milesrepublic.com/event/trail-des-grands-couteliers-15742","Fiche Miles Republic"],
-["2027-05-01","Ultra Trail Causses et Vallées, 42 km","Checkpoint 3 · Cahors (46), L'Atypique : 42 km, environ 1 800 m D+ (à confirmer). Premier marathon trail, matériel complet, 60 g/h. Date estimée (mai 2027, jour pas encore publié).",true,true,"https://fr.milesrepublic.com/event/ultra-trail-causses-et-vallees-lot-dordogne-2761","Fiche Miles Republic"],
-["2027-05-29","Trail du Hautacam, 45 km","Checkpoint 4 · Beaucens (65), samedi 29 mai : 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons.",true,false,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions"],
-["2027-07-10","Restonica Trail by UTMB (RT100K), 69 km","Objectif de la saison · Corte (Corse), 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h, cours Paoli, limite 19 h. Visé en performance.",true,false,"https://restonica.utmb.world/races/RT100K","Page de la course"],
+["2027-01-10","Trail Les Mathes - La Palmyre, 25 km","Checkpoint 1 · Les Mathes (17), dimanche 10 janvier (date confirmée) : 25 km, 250 m D+, départ 9 h 30. Course UTMB Index (20K) : ton premier UTMB Index. Plat et roulant : départ en Z3, dernier tiers à fond si les jambes sont là.",false,false,"https://finishers.com/course/trail-les-mathes-la-palmyre","Fiche Finishers"],
+["2027-03-28","Trail des Citadelles, 40 km","Checkpoint 2 · Lavelanet (09), dimanche 28 mars : 40 km, environ 1 400 à 2 000 m D+ selon les sources. Course UTMB Index (50K) les années passées : vérifie sur utmb.world que l'édition 2027 l'est toujours. Première vraie course de montagne, 50 g/h.",true,true,"https://www.ariegepyrenees.com/agenda/trail-des-citadelles/","Fiche de l'office de tourisme"],
+["2027-05-29","Trail du Hautacam, 45 km","Checkpoint 3 · Beaucens (65), samedi 29 mai : 45 km, environ 2 700 m D+. Course UTMB Index (50K). Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons.",true,false,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions"],
+["2027-07-10","Restonica Trail by UTMB (RT100K), 69 km","Objectif de la saison · Corte (Corse), 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h, cours Paoli, limite 19 h. Course by UTMB : UTMB Index (100K) et Running Stones. Visé en performance.",true,false,"https://restonica.utmb.world/races/RT100K","Page de la course"],
 ["2027-08-22","Trail de Peyrignac, 21,8 km","Peyrignac (24), 21,8 km, 530 m D+. Reprise en douceur après le RT100K, sans objectif de temps. Date à confirmer (23 août en 2026).",false,true,"https://fr.milesrepublic.com/event/trail-de-peyrignac-7394","Fiche Miles Republic"],
 ["2027-09-25","X-Trail Corrèze Dordogne, Grand Trail des Tours 56 km","Argentat (19). 56 km, 2 800 m D+, UTMB Index. Le 81 km si l'été s'est bien passé, le 29 km sinon : à décider en août. Date estimée (26 sept. en 2026).",true,true,"https://www.xtrail-correze-dordogne.com/x-trail-correze-dordogne/","Site officiel"]
 ];
 /* Calendrier « un trail par mois » : date, course retenue, alternative, UTMB Index, Stones, points Grand Raid, surlignée, lien, libellé */
 const COURSES=[
-["31 janv. 2027 *","<b>Trail des Mouflons, Cherveix-Cubas (24), 25 km, 700 m D+</b> · checkpoint 1","Le grand mouflon 44 km, même jour (trop long à ce stade)","À vérifier","Non","32",1,"https://fr.milesrepublic.com/event/trail-des-mouflons-912","Fiche"],
-["28 févr. 2027 *","<b>Grand Trail des Couteliers, Nontron (24), 36 km, 850 m D+</b> · checkpoint 2","Trail 24 km, même jour","À vérifier","Non","44",1,"https://fr.milesrepublic.com/event/trail-des-grands-couteliers-15742","Fiche"],
-["1er mai 2027 *","<b>Ultra Trail Causses et Vallées, Cahors (46), 42 km</b> · checkpoint 3","—","À vérifier","Non","≈ 60",1,"https://fr.milesrepublic.com/event/ultra-trail-causses-et-vallees-lot-dordogne-2761","Fiche"],
-["29 mai 2027","<b>Trail du Hautacam, Beaucens (65), 45 km, ≈ 2 700 m D+</b> · checkpoint 4","Trail 24 km (1 600 m D+), même jour","À vérifier","Non","≈ 72",1,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions"],
+["10 janv. 2027","<b>Trail Les Mathes - La Palmyre (17), 25 km, 250 m D+</b> · checkpoint 1","Le 50 km est complet","Oui (20K)","Non","28",1,"https://finishers.com/course/trail-les-mathes-la-palmyre","Fiche"],
+["28 mars 2027","<b>Trail des Citadelles, Lavelanet (09), 40 km, ≈ 1 400-2 000 m D+</b> · checkpoint 2","24-26 km ou 58 km, même week-end","Oui (50K), à revérifier pour 2027","Non","≈ 55",1,"https://www.ariegepyrenees.com/agenda/trail-des-citadelles/","Fiche"],
+["29 mai 2027","<b>Trail du Hautacam, Beaucens (65), 45 km, ≈ 2 700 m D+</b> · checkpoint 3","Trail 24 km (1 600 m D+), même jour","Oui (50K)","Non","≈ 72",1,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions"],
 ["10 juil. 2027","<b>Restonica Trail by UTMB (RT100K), Corte, 69 km, 3 950 m D+</b> · objectif de la saison","—","Oui (100K)","3","108",1,"https://restonica.utmb.world/races/RT100K","Page de la course"],
 ["22 août 2027 *","<b>Trail de Peyrignac (24), 21,8 km, 530 m D+</b>","—","À vérifier","Non","&lt; 75",0,"https://fr.milesrepublic.com/event/trail-de-peyrignac-7394","Fiche"],
 ["25 sept. 2027 *","<b>X-Trail Corrèze Dordogne, Argentat (19), 56 km, 2 800 m D+</b> (ou 29 km / 81 km)","—","Oui","Non","84 (117 sur le 81 km)",0,"https://www.xtrail-correze-dordogne.com/x-trail-correze-dordogne/","Site officiel"]
@@ -1066,7 +1065,7 @@ const GYM_NAMES={A:"Jambes et force",B:"Gainage et haut du corps",C:"Full body c
 const LIGHT_A=["squat","stepup","mollets"];
 function gymLines(type,light){let ex=GYM[type];if(light&&type==="A")ex=ex.filter(e=>LIGHT_A.includes(e.id));
   return ex.map(e=>e.name+" "+(light?Math.max(2,e.sets-1):e.sets)+" × "+(e.lo===e.hi?e.lo:e.lo+"-"+e.hi)+" "+e.unit).join(" · ")}
-/* Objectif de la saison : RT100K, samedi 10 juillet 2027. Le plan de base garde les 4 checkpoints et l'objectif. */
+/* Objectif de la saison : RT100K, samedi 10 juillet 2027. Le plan de base garde les checkpoints et l'objectif. */
 const OBJ_DATE="2027-07-10";
 function weeksFor(mode){return mode==="race"?BASE.concat(EXT):BASE}
 /* Courses actives : conseillées (mode « avec courses », sauf masquées) + courses ajoutées par l'utilisateur (tous modes) */
@@ -1671,9 +1670,8 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-31":{dist:25,dplus:700,terrain:"roulant",est:true,prio:"B"},
- "2027-02-28":{dist:36,dplus:850,terrain:"roulant",est:true,prio:"B"},
- "2027-05-01":{dist:42,dplus:1800,terrain:"roulant",est:true,prio:"B"},
+const RACE_INFO={"2027-01-10":{dist:25,dplus:250,terrain:"roulant",prio:"B"},
+ "2027-03-28":{dist:40,dplus:1700,terrain:"montagne",est:true,prio:"B"},
  "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
  "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
@@ -2290,8 +2288,8 @@ function renderPlanning(){
   document.getElementById("site-t").setAttribute("aria-pressed",site==="t");
   document.getElementById("site-p").setAttribute("aria-pressed",site==="p");
   document.getElementById("mode-desc").textContent=mode==="race"
-    ?"Avec mes courses : les 4 checkpoints et le RT100K, puis l'été jusqu'au X-Trail Corrèze Dordogne (fin sept. 2027)."
-    :"Plan de base : les 4 checkpoints et le RT100K. Il s'arrête fin juillet 2027.";
+    ?"Avec mes courses : les 3 checkpoints UTMB Index et le RT100K, puis l'été jusqu'au X-Trail Corrèze Dordogne (fin sept. 2027)."
+    :"Plan de base : les 3 checkpoints UTMB Index et le RT100K. Il s'arrête fin juillet 2027.";
   document.getElementById("month").textContent=MONTHS[view.m]+" "+view.y;
   const g=document.getElementById("grid");g.innerHTML="";
   ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(x=>g.append(el("div",{class:"dow",text:x})));
@@ -2445,8 +2443,8 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-31":{sport:"trail",dist:25,dplus:700,pace:390},"2027-02-28":{sport:"trail",dist:36,dplus:850,pace:400},
- "2027-05-01":{sport:"trail",dist:42,dplus:1800,pace:470},"2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
+const RACE_PRESET={"2027-01-10":{sport:"trail",dist:25,dplus:250,pace:320},"2027-03-28":{sport:"trail",dist:40,dplus:1700,pace:490},
+ "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
   Object.assign(NI,{sport:ri.terrain==="route"?"route":"trail",dist:ri.dist,dplus:ri.dplus||0,pace:pr?pr.pace:(RACE_PRESET[k]||{}).pace||420,effort:"competition",context:"course",unit:"minkm"});store.setJson("nutri",NI)}

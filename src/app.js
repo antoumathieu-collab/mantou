@@ -28,9 +28,8 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-31":{dist:25,dplus:700,terrain:"roulant",est:true,prio:"B"},
- "2027-02-28":{dist:36,dplus:850,terrain:"roulant",est:true,prio:"B"},
- "2027-05-01":{dist:42,dplus:1800,terrain:"roulant",est:true,prio:"B"},
+const RACE_INFO={"2027-01-10":{dist:25,dplus:250,terrain:"roulant",prio:"B"},
+ "2027-03-28":{dist:40,dplus:1700,terrain:"montagne",est:true,prio:"B"},
  "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
  "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
@@ -647,8 +646,8 @@ function renderPlanning(){
   document.getElementById("site-t").setAttribute("aria-pressed",site==="t");
   document.getElementById("site-p").setAttribute("aria-pressed",site==="p");
   document.getElementById("mode-desc").textContent=mode==="race"
-    ?"Avec mes courses : les 4 checkpoints et le RT100K, puis l'été jusqu'au X-Trail Corrèze Dordogne (fin sept. 2027)."
-    :"Plan de base : les 4 checkpoints et le RT100K. Il s'arrête fin juillet 2027.";
+    ?"Avec mes courses : les 3 checkpoints UTMB Index et le RT100K, puis l'été jusqu'au X-Trail Corrèze Dordogne (fin sept. 2027)."
+    :"Plan de base : les 3 checkpoints UTMB Index et le RT100K. Il s'arrête fin juillet 2027.";
   document.getElementById("month").textContent=MONTHS[view.m]+" "+view.y;
   const g=document.getElementById("grid");g.innerHTML="";
   ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(x=>g.append(el("div",{class:"dow",text:x})));
@@ -802,8 +801,8 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-31":{sport:"trail",dist:25,dplus:700,pace:390},"2027-02-28":{sport:"trail",dist:36,dplus:850,pace:400},
- "2027-05-01":{sport:"trail",dist:42,dplus:1800,pace:470},"2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
+const RACE_PRESET={"2027-01-10":{sport:"trail",dist:25,dplus:250,pace:320},"2027-03-28":{sport:"trail",dist:40,dplus:1700,pace:490},
+ "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
   Object.assign(NI,{sport:ri.terrain==="route"?"route":"trail",dist:ri.dist,dplus:ri.dplus||0,pace:pr?pr.pace:(RACE_PRESET[k]||{}).pace||420,effort:"competition",context:"course",unit:"minkm"});store.setJson("nutri",NI)}
