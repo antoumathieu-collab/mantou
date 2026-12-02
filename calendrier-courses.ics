@@ -9,7 +9,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
 UID:20261020-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261020
 DTEND;VALUE=DATE:20261021
 SUMMARY:Qualité · 5 × 1 km à 4'20\, récup 1'30 (1 h 15)
@@ -24,7 +24,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261021-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261021
 DTEND;VALUE=DATE:20261022
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -41,7 +41,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261022-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261022
 DTEND;VALUE=DATE:20261023
 SUMMARY:Footing Z2 · 1 h 15
@@ -55,7 +55,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261023-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261023
 DTEND;VALUE=DATE:20261024
 SUMMARY:💪 Salle · Full body coureur (50 min)
@@ -72,7 +72,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261024-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:SL · 1 h 45
@@ -85,7 +85,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261025-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261025
 DTEND;VALUE=DATE:20261026
 SUMMARY:Sortie Z2 · 2 h
@@ -100,7 +100,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261027-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261027
 DTEND;VALUE=DATE:20261028
 SUMMARY:Qualité · 10 × 400 m à 3'50\, récup 1' (1 h 15)
@@ -115,7 +115,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261028-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261028
 DTEND;VALUE=DATE:20261029
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -133,7 +133,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261029-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261029
 DTEND;VALUE=DATE:20261030
 SUMMARY:Footing Z2 · 1 h 15
@@ -147,7 +147,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261030-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261030
 DTEND;VALUE=DATE:20261031
 SUMMARY:💪 Footing 45 min + Salle (1 h 30)
@@ -164,7 +164,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261031-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261031
 DTEND;VALUE=DATE:20261101
 SUMMARY:SL · 2 h
@@ -177,7 +177,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261101-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -189,7 +189,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261103-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Qualité · 3 × 2 km à 4'15-4'20\, récup 2' (1 h 15)
@@ -204,7 +204,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261104-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261104
 DTEND;VALUE=DATE:20261105
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -222,7 +222,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261105-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261105
 DTEND;VALUE=DATE:20261106
 SUMMARY:Footing Z2 · 1 h 15
@@ -236,7 +236,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261106-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261106
 DTEND;VALUE=DATE:20261107
 SUMMARY:💪 Footing 1 h + Salle (1 h 45)
@@ -253,7 +253,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261107-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261107
 DTEND;VALUE=DATE:20261108
 SUMMARY:SL · 2 h
@@ -267,7 +267,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261108-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261108
 DTEND;VALUE=DATE:20261109
 SUMMARY:Sortie Z2 · 1 h 15 Z2
@@ -279,7 +279,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261110-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261110
 DTEND;VALUE=DATE:20261111
 SUMMARY:Qualité · 8 × 300 m vifs\, récup 1' (1 h)
@@ -294,7 +294,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261111-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261111
 DTEND;VALUE=DATE:20261112
 SUMMARY:💪 Salle A allégée (45 min)
@@ -308,7 +308,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261112-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261112
 DTEND;VALUE=DATE:20261113
 SUMMARY:Footing Z2 · 1 h
@@ -322,7 +322,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261114-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261114
 DTEND;VALUE=DATE:20261115
 SUMMARY:SL · 1 h 30
@@ -335,7 +335,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261115-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261115
 DTEND;VALUE=DATE:20261116
 SUMMARY:Sortie Z2 · 45 min Z2
@@ -347,7 +347,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261117-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261117
 DTEND;VALUE=DATE:20261118
 SUMMARY:Qualité · 3 × 3 km à 4'20\, récup 2' (1 h)
@@ -362,7 +362,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261118-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261118
 DTEND;VALUE=DATE:20261119
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -380,7 +380,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261119-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261119
 DTEND;VALUE=DATE:20261120
 SUMMARY:Footing Z2 · 1 h
@@ -394,7 +394,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261120-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261120
 DTEND;VALUE=DATE:20261121
 SUMMARY:💪 Footing 45 min + Salle (1 h 30)
@@ -411,7 +411,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261121-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261121
 DTEND;VALUE=DATE:20261122
 SUMMARY:SL · 1 h 45
@@ -424,7 +424,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261122-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261122
 DTEND;VALUE=DATE:20261123
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -436,7 +436,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261124-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261124
 DTEND;VALUE=DATE:20261125
 SUMMARY:Qualité · 8 × 2 min en côte\, récup en descente (1 h)
@@ -451,7 +451,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261125-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261125
 DTEND;VALUE=DATE:20261126
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -468,7 +468,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261126-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
 SUMMARY:Footing Z2 · 1 h
@@ -482,7 +482,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261127-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261128
 SUMMARY:💪 Salle · Full body coureur (50 min)
@@ -499,7 +499,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261128-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261128
 DTEND;VALUE=DATE:20261129
 SUMMARY:SL · 2 h
@@ -512,7 +512,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261129-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:Sortie Z2 · 2 h
@@ -527,7 +527,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261201-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Qualité · 3 × 8 min seuil\, récup 2' (1 h)
@@ -542,7 +542,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261202-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:💪 Salle A (1 h)
@@ -559,7 +559,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261203-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:Footing Z2 · 1 h
@@ -573,7 +573,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261205-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261206
 SUMMARY:SL · 2 h 15
@@ -586,7 +586,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261206-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261206
 DTEND;VALUE=DATE:20261207
 SUMMARY:Sortie Z2 · 1 h 15 Z2
@@ -598,7 +598,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261208-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 SUMMARY:Qualité · 6 × 3 min en côte\, récup en descente (1 h)
@@ -613,7 +613,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261209-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261209
 DTEND;VALUE=DATE:20261210
 SUMMARY:💪 Salle A (1 h)
@@ -630,7 +630,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261210-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261210
 DTEND;VALUE=DATE:20261211
 SUMMARY:Footing Z2 · 1 h
@@ -644,7 +644,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261212-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261213
 SUMMARY:SL · 2 h 15 tôt le matin
@@ -657,7 +657,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261213-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Sortie Z2 · 1 h 15 Z2 tôt le matin
@@ -669,7 +669,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261215-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:Qualité · 8 × 30 s vifs en côte (1 h)
@@ -684,7 +684,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261216-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:💪 Salle A allégée (45 min)
@@ -698,7 +698,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261217-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:Footing Z2 · 1 h
@@ -712,7 +712,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261219-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261219
 DTEND;VALUE=DATE:20261220
 SUMMARY:SL · 1 h 45
@@ -725,7 +725,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261220-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261220
 DTEND;VALUE=DATE:20261221
 SUMMARY:Sortie Z2 · 1 h 15 Z2
@@ -737,7 +737,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261222-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:Qualité · 14 × 400 m à 3'50\, récup 1' (1 h 30)
@@ -753,7 +753,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -771,7 +771,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261224-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Footing Z2 · 1 h 15
@@ -785,7 +785,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261225-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 SUMMARY:💪 Footing 45 min + Salle (1 h 30)
@@ -802,7 +802,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261226-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261227
 SUMMARY:SL · 2 h 15
@@ -815,7 +815,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261227-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261227
 DTEND;VALUE=DATE:20261228
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -827,7 +827,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261229-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20261230
 SUMMARY:Qualité · 4 × 10 min seuil\, récup 2' (1 h 30)
@@ -843,7 +843,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261230-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261230
 DTEND;VALUE=DATE:20261231
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -861,7 +861,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261231-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Footing Z2 · 1 h 15
@@ -875,7 +875,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270101-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:💪 Footing 1 h + Salle (1 h 45)
@@ -893,7 +893,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270102-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270102
 DTEND;VALUE=DATE:20270103
 SUMMARY:SL · 2 h 30
@@ -907,7 +907,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270103-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270103
 DTEND;VALUE=DATE:20270104
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -919,149 +919,166 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270105-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
-SUMMARY:Qualité · 3 × 5 min à allure course (1 h)
-DESCRIPTION:À Périgueux (semaine entreprise) : Échauffement 20 min Z1-Z
- 2\, puis 3 × 5 min à allure course\, retour au calme 10-15 min. Sur le 
- plat ou sur ta plus longue côte de Périgueux.\n\nSi les jambes ne sont 
- pas revenues de la sortie longue\, fais 1 h Z2 à la place.\n\nSemaine 12
-  · Allégée + course · 6 h · D+ 300 m\nRoutine course : onglet Routin
- e course de l'appli.\nValide la séance et ta vitesse dans l'appli Prépa
-  Diag.
+SUMMARY:Qualité · 7 × 1 km à 4'00\, récup 1'30 (1 h 30)
+DESCRIPTION:À Périgueux (semaine entreprise) : Semaine en entreprise : s
+ éance plus longue qu'à Tarbes. Échauffement 20 min Z1-Z2\, puis 7 × 1
+  km à 4'00\, récup 1'30\, retour au calme 10-15 min (complète en Z2 ju
+ squ'à 1 h 30). Sur le plat ou sur ta plus longue côte de Périgueux.\n\
+ nSi les jambes ne sont pas revenues de la sortie longue\, fais 1 h Z2 à 
+ la place.\n\nSemaine 12 · Base + volume · 8 h 30 · D+ 500 m\nValide la
+  séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Qualité
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270106-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
-SUMMARY:💪 Salle A allégée (45 min)
-DESCRIPTION:À Périgueux (semaine entreprise) : Jambes à 60 % de la char
- ge : Squat (barre ou goblet) 3 × 6-8 rép · Step-up lesté 2 × 10 rép
- /jambe · Mollets à une jambe (tendue + fléchie) 2 × 12-15 rép/jambe.
-  Pas de footing : semaine allégée.\n\nSemaine 12 · Allégée + course 
- · 6 h · D+ 300 m\nRoutine course : onglet Routine course de l'appli.\nV
- alide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
+DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2 (le mat
+ in\, ou juste avant la salle)\, puis jambes et force : Squat (barre ou go
+ blet) 4 × 6-8 rép · Fente bulgare 3 × 8 rép/jambe · Step-up lesté 
+ 3 × 10 rép/jambe · Soulevé de terre roumain 3 × 8 rép · Descente d
+ e marche excentrique 3 × 10 rép/jambe · Mollets à une jambe (tendue +
+  fléchie) 3 × 12-15 rép/jambe. Option : finis par 10 min de tapis incl
+ iné à 12-15 %.\n\nLe footing compte dans ton volume : ne le saute pas\,
+  même si la salle est courte.\n\nSemaine 12 · Base + volume · 8 h 30 
+ · D+ 500 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270107-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
-SUMMARY:Footing Z2 · 1 h
+SUMMARY:Footing Z2 · 1 h 15
 DESCRIPTION:À Périgueux (semaine entreprise) : Z2\, aisance respiratoire
- \, 1 h minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s à l
- a fin.\n\nToujours facile\, même si tu te sens bien : c'est le volume qu
- i construit l'endurance.\n\nSemaine 12 · Allégée + course · 6 h · D+
-  300 m\nRoutine course : onglet Routine course de l'appli.\nValide la sé
- ance et ta vitesse dans l'appli Prépa Diag.
+ \, 1 h 15 minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s 
+ à la fin.\n\nToujours facile\, même si tu te sens bien : c'est le volum
+ e qui construit l'endurance.\n\nSemaine 12 · Base + volume · 8 h 30 · 
+ D+ 500 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:20270108-race@prepa-diag-2030
+DTSTAMP:20261202T121426Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:💪 Footing 1 h + Salle (1 h 45)
+DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2\, puis 
+ dos et posture : Tirage vertical (ou tractions) 4 × 6-10 rép · Rowing 
+ barre 3 × 8-10 rép · Face pull (poulie ou élastique) 3 × 15 rép · 
+ Rowing haltère 3 × 10-12 rép/bras · Extension lombaire 3 × 12-15 ré
+ p · Y-T-W allongé 2 × 8 rép par lettre · Planche latérale 3 × 30-4
+ 5 s/côté. Semaine en entreprise : ce footing en plus charge la semaine\
+ , en restant facile.\n\nSemaine 12 · Base + volume · 8 h 30 · D+ 500 m
+ \nValide la séance et ta vitesse dans l'appli Prépa Diag.
+CATEGORIES:Salle
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:20270109-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270109
 DTEND;VALUE=DATE:20270110
-SUMMARY:Veille de course · 40 min Z1
-DESCRIPTION:À Périgueux (semaine entreprise) : 40 min Z1 + 4 lignes droi
- tes de 20 s. Prépare ton sac et ta nutrition.\n\nSemaine 12 · Allégée
-  + course · 6 h · D+ 300 m\nRoutine course : onglet Routine course de l
- 'appli.\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:SL · 2 h 45
+DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 2 h 45. 
+ Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
+ r ~500 m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dan
+ s l'onglet Calcul nutrition.\n\nSemaine 12 · Base + volume · 8 h 30 · 
+ D+ 500 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270110-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270110
 DTEND;VALUE=DATE:20270111
-SUMMARY:COURSE · Trail Les Mathes - La Palmyre\, 25 km
-DESCRIPTION:À Périgueux (semaine entreprise) : Checkpoint 1 · Les Mathe
- s (17)\, dimanche 10 janvier (date confirmée) : 25 km\, 250 m D+\, dépa
- rt 9 h 30. Course UTMB Index (20K) : ton premier UTMB Index. Plat et roul
- ant : départ en Z3\, dernier tiers à fond si les jambes sont là.\n\nLa
-  veille : repas riche en glucides. Le lendemain : Z1 ou repos.\n\nInscrip
- tion (Fiche Finishers) : https://finishers.com/course/trail-les-mathes-la
- -palmyre\n\nSemaine 12 · Allégée + course · 6 h · D+ 300 m\nRoutine 
- course : onglet Routine course de l'appli.\nValide la séance et ta vites
- se dans l'appli Prépa Diag.
-CATEGORIES:Course
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20270112-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
-DTSTART;VALUE=DATE:20270112
-DTEND;VALUE=DATE:20270113
-SUMMARY:Footing facile (1 h)
-DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h Z2\, pas de q
- ualité\n\nSemaine 13 · Récup · 6 h · D+ 300 m\nValide la séance et 
- ta vitesse dans l'appli Prépa Diag.
+SUMMARY:Sortie Z2 · 1 h 15 Z2
+DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 15 Z2 Parcours vallon
+ né.\n\nSemaine 12 · Base + volume · 8 h 30 · D+ 500 m\nValide la séa
+ nce et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:20270112-race@prepa-diag-2030
+DTSTAMP:20261202T121426Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Qualité · 6 × 1 min vif (1 h)
+DESCRIPTION:À Périgueux (semaine entreprise) : Échauffement 20 min Z1-Z
+ 2\, puis 6 × 1 min vif\, retour au calme 10-15 min. Sur le plat ou sur t
+ a plus longue côte de Périgueux.\n\nSi les jambes ne sont pas revenues 
+ de la sortie longue\, fais 1 h Z2 à la place.\n\nSemaine 13 · Allégée
+  · 6 h · D+ 300 m\nValide la séance et ta vitesse dans l'appli Prépa 
+ Diag.
+CATEGORIES:Qualité
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:20270113-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:💪 Salle A allégée (45 min)
 DESCRIPTION:À Périgueux (semaine entreprise) : Jambes à 60 % de la char
  ge : Squat (barre ou goblet) 3 × 6-8 rép · Step-up lesté 2 × 10 rép
  /jambe · Mollets à une jambe (tendue + fléchie) 2 × 12-15 rép/jambe.
-  Pas de footing : semaine allégée.\n\nSemaine 13 · Récup · 6 h · D+
-  300 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+  Pas de footing : semaine allégée.\n\nSemaine 13 · Allégée · 6 h ·
+  D+ 300 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270114-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Footing Z2 · 1 h
 DESCRIPTION:À Périgueux (semaine entreprise) : Z2\, aisance respiratoire
  \, 1 h minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s à l
  a fin.\n\nToujours facile\, même si tu te sens bien : c'est le volume qu
- i construit l'endurance.\n\nSemaine 13 · Récup · 6 h · D+ 300 m\nVali
- de la séance et ta vitesse dans l'appli Prépa Diag.
-CATEGORIES:Endurance
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20270116-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
-DTSTART;VALUE=DATE:20270116
-DTEND;VALUE=DATE:20270117
-SUMMARY:SL · 2 h 30
-DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 2 h 30. 
- Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
- r ~300 m D+ sur la semaine.\n\nSemaine 13 · Récup · 6 h · D+ 300 m\nV
+ i construit l'endurance.\n\nSemaine 13 · Allégée · 6 h · D+ 300 m\nV
  alide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:20270116-race@prepa-diag-2030
+DTSTAMP:20261202T121426Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:SL · 2 h 15
+DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 2 h 15. 
+ Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
+ r ~300 m D+ sur la semaine.\n\nSemaine 13 · Allégée · 6 h · D+ 300 m
+ \nValide la séance et ta vitesse dans l'appli Prépa Diag.
+CATEGORIES:Endurance
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:20270117-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270117
 DTEND;VALUE=DATE:20270118
-SUMMARY:Sortie Z2 · 1 h 30 Z2
-DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 30 Z2 Parcours vallon
- né.\n\nSemaine 13 · Récup · 6 h · D+ 300 m\nValide la séance et ta 
- vitesse dans l'appli Prépa Diag.
+SUMMARY:Sortie Z2 · 1 h 45 Z2
+DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 45 Z2 Parcours vallon
+ né.\n\nSemaine 13 · Allégée · 6 h · D+ 300 m\nValide la séance et 
+ ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270119-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:Qualité · 5 × 8 min seuil\, récup 2' (1 h 30)
@@ -1077,7 +1094,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270120-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:💪 Footing 1 h 15 + Salle A (2 h)
@@ -1095,7 +1112,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270121-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270121
 DTEND;VALUE=DATE:20270122
 SUMMARY:Footing Z2 · 1 h 15
@@ -1109,42 +1126,42 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270122-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270123
 SUMMARY:💪 Footing 1 h + Salle (1 h 45)
 DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2\, puis 
- dos et posture : Tirage vertical (ou tractions) 4 × 6-10 rép · Rowing 
- barre 3 × 8-10 rép · Face pull (poulie ou élastique) 3 × 15 rép · 
- Rowing haltère 3 × 10-12 rép/bras · Extension lombaire 3 × 12-15 ré
- p · Y-T-W allongé 2 × 8 rép par lettre · Planche latérale 3 × 30-4
- 5 s/côté. Semaine en entreprise : ce footing en plus charge la semaine\
- , en restant facile.\n\nSemaine 14 · Développement · 9 h 30 · D+ 600 
- m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+ pecs et épaules : Développé couché haltères 4 × 8-10 rép · Dével
+ oppé militaire haltères 3 × 8-10 rép · Pompes 3 × 8-20 rép · Dips
+  (assistés si besoin) 3 × 8-12 rép · Élévations latérales 3 × 12-
+ 15 rép · Dead bug 3 × 10 rép/côté. Semaine en entreprise : ce footi
+ ng en plus charge la semaine\, en restant facile.\n\nSemaine 14 · Dével
+ oppement · 9 h 30 · D+ 600 m\nValide la séance et ta vitesse dans l'ap
+ pli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270123-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
-SUMMARY:SL · 3 h
-DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 3 h. Par
- cours le plus vallonné\, avec des répétitions de côtes\, pour viser ~
- 600 m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dans l
- 'onglet Calcul nutrition.\n\nSemaine 14 · Développement · 9 h 30 · D+
-  600 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:SL · 3 h 15
+DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 3 h 15. 
+ Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
+ r ~600 m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dan
+ s l'onglet Calcul nutrition.\n\nSemaine 14 · Développement · 9 h 30 ·
+  D+ 600 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270124-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270124
 DTEND;VALUE=DATE:20270125
-SUMMARY:Sortie Z2 · 1 h 15 Z2
-DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 15 Z2 Parcours vallon
+SUMMARY:Sortie Z2 · 1 h 30 Z2
+DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 30 Z2 Parcours vallon
  né.\n\nSemaine 14 · Développement · 9 h 30 · D+ 600 m\nValide la sé
  ance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
@@ -1152,166 +1169,149 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270126-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270126
 DTEND;VALUE=DATE:20270127
-SUMMARY:Qualité · 8 × 1 km à 3'55\, récup 1'30 (1 h 45)
-DESCRIPTION:À Périgueux (semaine entreprise) : Semaine en entreprise : s
- éance plus longue qu'à Tarbes. Échauffement 20 min Z1-Z2\, puis 8 × 1
-  km à 3'55\, récup 1'30\, retour au calme 10-15 min (complète en Z2 ju
- squ'à 1 h 45). Sur le plat ou sur ta plus longue côte de Périgueux.\n\
- nSi les jambes ne sont pas revenues de la sortie longue\, fais 1 h Z2 à 
- la place.\n\nSemaine 15 · Développement · 10 h · D+ 600 m\nValide la 
- séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:Qualité · 3 × 5 min à allure course (1 h)
+DESCRIPTION:À Périgueux (semaine entreprise) : Échauffement 20 min Z1-Z
+ 2\, puis 3 × 5 min à allure course\, retour au calme 10-15 min. Sur le 
+ plat ou sur ta plus longue côte de Périgueux.\n\nSi les jambes ne sont 
+ pas revenues de la sortie longue\, fais 1 h Z2 à la place.\n\nSemaine 15
+  · Allégée + course · 5 h 30 · D+ 500 m\nRoutine course : onglet Rou
+ tine course de l'appli.\nValide la séance et ta vitesse dans l'appli Pr
+ épa Diag.
 CATEGORIES:Qualité
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270127-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
-SUMMARY:💪 Footing 1 h 15 + Salle A (2 h)
-DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h 15 en Z2 (le 
- matin\, ou juste avant la salle)\, puis jambes et force : Squat (barre ou
-  goblet) 4 × 6-8 rép · Fente bulgare 3 × 8 rép/jambe · Step-up lest
- é 3 × 10 rép/jambe · Soulevé de terre roumain 3 × 8 rép · Descent
- e de marche excentrique 3 × 10 rép/jambe · Mollets à une jambe (tendu
- e + fléchie) 3 × 12-15 rép/jambe. Option : finis par 10 min de tapis i
- ncliné à 12-15 %.\n\nLe footing compte dans ton volume : ne le saute pa
- s\, même si la salle est courte.\n\nSemaine 15 · Développement · 10 h
-  · D+ 600 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:💪 Salle A allégée (45 min)
+DESCRIPTION:À Périgueux (semaine entreprise) : Jambes à 60 % de la char
+ ge : Squat (barre ou goblet) 3 × 6-8 rép · Step-up lesté 2 × 10 rép
+ /jambe · Mollets à une jambe (tendue + fléchie) 2 × 12-15 rép/jambe.
+  Pas de footing : semaine allégée.\n\nSemaine 15 · Allégée + course 
+ · 5 h 30 · D+ 500 m\nRoutine course : onglet Routine course de l'appli.
+ \nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270128-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
-SUMMARY:Footing Z2 · 1 h 30
+SUMMARY:Footing Z2 · 1 h
 DESCRIPTION:À Périgueux (semaine entreprise) : Z2\, aisance respiratoire
- \, 1 h 30 minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s 
- à la fin.\n\nToujours facile\, même si tu te sens bien : c'est le volum
- e qui construit l'endurance.\n\nSemaine 15 · Développement · 10 h · D
- + 600 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+ \, 1 h minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s à l
+ a fin.\n\nToujours facile\, même si tu te sens bien : c'est le volume qu
+ i construit l'endurance.\n\nSemaine 15 · Allégée + course · 5 h 30 ·
+  D+ 500 m\nRoutine course : onglet Routine course de l'appli.\nValide la 
+ séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20270129-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
-DTSTART;VALUE=DATE:20270129
-DTEND;VALUE=DATE:20270130
-SUMMARY:💪 Footing 1 h + Salle (1 h 45)
-DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2\, puis 
- pecs et épaules : Développé couché haltères 4 × 8-10 rép · Dével
- oppé militaire haltères 3 × 8-10 rép · Pompes 3 × 8-20 rép · Dips
-  (assistés si besoin) 3 × 8-12 rép · Élévations latérales 3 × 12-
- 15 rép · Dead bug 3 × 10 rép/côté. Semaine en entreprise : ce footi
- ng en plus charge la semaine\, en restant facile.\n\nSemaine 15 · Dével
- oppement · 10 h · D+ 600 m\nValide la séance et ta vitesse dans l'appl
- i Prépa Diag.
-CATEGORIES:Salle
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:20270130-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270131
-SUMMARY:SL · 3 h 15
-DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 3 h 15. 
- Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
- r ~600 m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dan
- s l'onglet Calcul nutrition.\n\nSemaine 15 · Développement · 10 h · D
- + 600 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:Sortie · 40 min Z1 + 4 lignes droites
+DESCRIPTION:À Périgueux (semaine entreprise) : 40 min Z1 + 4 lignes droi
+ tes. Parcours le plus vallonné\, avec des répétitions de côtes\, pour
+  viser ~500 m D+ sur la semaine.\n\nSemaine 15 · Allégée + course · 5
+  h 30 · D+ 500 m\nRoutine course : onglet Routine course de l'appli.\nVa
+ lide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270131-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270131
 DTEND;VALUE=DATE:20270201
-SUMMARY:Sortie Z2 · 1 h 15 Z2
-DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 15 Z2 Parcours vallon
- né.\n\nSemaine 15 · Développement · 10 h · D+ 600 m\nValide la séan
- ce et ta vitesse dans l'appli Prépa Diag.
-CATEGORIES:Endurance
+SUMMARY:COURSE · La Romagnatoise\, Assaut de Gergovie 26\,5 km
+DESCRIPTION:À Périgueux (semaine entreprise) : Checkpoint 1 · Romagnat 
+ (63)\, près de Clermont-Ferrand\, dimanche 31 janvier : 26\,5 km\, 960 m
+  D+\, départ 9 h 30. Course UTMB Index (20K). Objectif A 2 h 40\, B 2 h 
+ 50 \; Index visé ≈ 600-650.\n\nLa veille : repas riche en glucides. Le
+  lendemain : Z1 ou repos.\n\nInscription (Fiche et inscription) : https:/
+ /fr.milesrepublic.com/event/la-romagnatoise-4716\n\nSemaine 15 · Allég
+ ée + course · 5 h 30 · D+ 500 m\nRoutine course : onglet Routine cours
+ e de l'appli.\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+CATEGORIES:Course
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270202-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Qualité · 8 × 1 min vif (1 h)
-DESCRIPTION:À Périgueux (semaine entreprise) : Échauffement 20 min Z1-Z
- 2\, puis 8 × 1 min vif\, retour au calme 10-15 min. Sur le plat ou sur t
- a plus longue côte de Périgueux.\n\nSi les jambes ne sont pas revenues 
- de la sortie longue\, fais 1 h Z2 à la place.\n\nSemaine 16 · Allégée
-  · 7 h · D+ 400 m\nValide la séance et ta vitesse dans l'appli Prépa 
- Diag.
-CATEGORIES:Qualité
+SUMMARY:Footing facile (1 h)
+DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h Z2\, pas de q
+ ualité\n\nSemaine 16 · Récup · 6 h 30 · D+ 400 m\nValide la séance 
+ et ta vitesse dans l'appli Prépa Diag.
+CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270203-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270203
 DTEND;VALUE=DATE:20270204
 SUMMARY:💪 Salle A allégée (45 min)
 DESCRIPTION:À Périgueux (semaine entreprise) : Jambes à 60 % de la char
  ge : Squat (barre ou goblet) 3 × 6-8 rép · Step-up lesté 2 × 10 rép
  /jambe · Mollets à une jambe (tendue + fléchie) 2 × 12-15 rép/jambe.
-  Pas de footing : semaine allégée.\n\nSemaine 16 · Allégée · 7 h ·
+  Pas de footing : semaine allégée.\n\nSemaine 16 · Récup · 6 h 30 ·
   D+ 400 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270204-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270204
 DTEND;VALUE=DATE:20270205
 SUMMARY:Footing Z2 · 1 h
 DESCRIPTION:À Périgueux (semaine entreprise) : Z2\, aisance respiratoire
  \, 1 h minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s à l
  a fin.\n\nToujours facile\, même si tu te sens bien : c'est le volume qu
- i construit l'endurance.\n\nSemaine 16 · Allégée · 7 h · D+ 400 m\nV
+ i construit l'endurance.\n\nSemaine 16 · Récup · 6 h 30 · D+ 400 m\nV
  alide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270206-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270206
 DTEND;VALUE=DATE:20270207
-SUMMARY:SL · 2 h 45
-DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 2 h 45. 
+SUMMARY:SL · 2 h 15
+DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 2 h 15. 
  Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
- r ~400 m D+ sur la semaine.\n\nSemaine 16 · Allégée · 7 h · D+ 400 m
+ r ~400 m D+ sur la semaine.\n\nSemaine 16 · Récup · 6 h 30 · D+ 400 m
  \nValide la séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270207-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270207
 DTEND;VALUE=DATE:20270208
-SUMMARY:Sortie Z2 · 2 h 15 Z2
-DESCRIPTION:À Périgueux (semaine entreprise) : 2 h 15 Z2 Parcours vallon
- né.\n\nSemaine 16 · Allégée · 7 h · D+ 400 m\nValide la séance et 
+SUMMARY:Sortie Z2 · 1 h 30 Z2
+DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 30 Z2 Parcours vallon
+ né.\n\nSemaine 16 · Récup · 6 h 30 · D+ 400 m\nValide la séance et 
  ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270209-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270209
 DTEND;VALUE=DATE:20270210
 SUMMARY:Qualité · 8 × 4 min en côte\, récup en descente (1 h 45)
@@ -1327,7 +1327,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270210-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270210
 DTEND;VALUE=DATE:20270211
 SUMMARY:💪 Footing 1 h 15 + Salle A (2 h)
@@ -1346,7 +1346,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270211-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270211
 DTEND;VALUE=DATE:20270212
 SUMMARY:Footing Z2 · 1 h 30
@@ -1360,7 +1360,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270212-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270212
 DTEND;VALUE=DATE:20270213
 SUMMARY:💪 Footing 1 h + Salle (1 h 45)
@@ -1377,7 +1377,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270213-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270213
 DTEND;VALUE=DATE:20270214
 SUMMARY:SL · 3 h 15
@@ -1391,7 +1391,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270214-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270214
 DTEND;VALUE=DATE:20270215
 SUMMARY:Sortie Z2 · 1 h 30 Z2
@@ -1403,56 +1403,58 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270216-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
-SUMMARY:Qualité · 4 × 12 min seuil\, récup 3' (1 h 45)
+SUMMARY:Qualité · 4 × 12 min seuil\, récup 3' (1 h 30)
 DESCRIPTION:À Périgueux (semaine entreprise) : Semaine en entreprise : s
  éance plus longue qu'à Tarbes. Échauffement 20 min Z1-Z2\, puis 4 × 1
  2 min seuil\, récup 3'\, retour au calme 10-15 min (complète en Z2 jusq
- u'à 1 h 45). Sur le plat ou sur ta plus longue côte de Périgueux.\n\nS
+ u'à 1 h 30). Sur le plat ou sur ta plus longue côte de Périgueux.\n\nS
  i les jambes ne sont pas revenues de la sortie longue\, fais 1 h Z2 à la
-  place.\n\nSemaine 18 · Développement · 10 h 30 · D+ 700 m\nValide la
-  séance et ta vitesse dans l'appli Prépa Diag.
+  place.\n\nSemaine 18 · Développement · 8 h 30 · D+ 600 m\nRoutine co
+ urse : onglet Routine course de l'appli.\nValide la séance et ta vitesse
+  dans l'appli Prépa Diag.
 CATEGORIES:Qualité
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270217-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
-SUMMARY:💪 Footing 1 h 15 + Salle A (2 h)
-DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h 15 en Z2 (le 
- matin\, ou juste avant la salle)\, puis jambes et force : Squat (barre ou
-  goblet) 4 × 6-8 rép · Fente bulgare 3 × 8 rép/jambe · Step-up lest
- é 3 × 10 rép/jambe · Soulevé de terre roumain 3 × 8 rép · Descent
- e de marche excentrique 3 × 10 rép/jambe · Mollets à une jambe (tendu
- e + fléchie) 3 × 12-15 rép/jambe. Option : finis par 10 min de tapis i
- ncliné à 12-15 %.\n\nLe footing compte dans ton volume : ne le saute pa
- s\, même si la salle est courte.\n\nSemaine 18 · Développement · 10 h
-  30 · D+ 700 m\nValide la séance et ta vitesse dans l'appli Prépa Diag
- .
+SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
+DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2 (le mat
+ in\, ou juste avant la salle)\, puis jambes et force : Squat (barre ou go
+ blet) 4 × 6-8 rép · Fente bulgare 3 × 8 rép/jambe · Step-up lesté 
+ 3 × 10 rép/jambe · Soulevé de terre roumain 3 × 8 rép · Descente d
+ e marche excentrique 3 × 10 rép/jambe · Mollets à une jambe (tendue +
+  fléchie) 3 × 12-15 rép/jambe. Option : finis par 10 min de tapis incl
+ iné à 12-15 %.\n\nLe footing compte dans ton volume : ne le saute pas\,
+  même si la salle est courte.\n\nSemaine 18 · Développement · 8 h 30 
+ · D+ 600 m\nRoutine course : onglet Routine course de l'appli.\nValide l
+ a séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270218-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270218
 DTEND;VALUE=DATE:20270219
-SUMMARY:Footing Z2 · 1 h 30
+SUMMARY:Footing Z2 · 1 h 15
 DESCRIPTION:À Périgueux (semaine entreprise) : Z2\, aisance respiratoire
- \, 1 h 30 minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s 
+ \, 1 h 15 minimum. Parcours vallonné\, avec 6-8 lignes droites de 20 s 
  à la fin.\n\nToujours facile\, même si tu te sens bien : c'est le volum
- e qui construit l'endurance.\n\nSemaine 18 · Développement · 10 h 30 
- · D+ 700 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+ e qui construit l'endurance.\n\nSemaine 18 · Développement · 8 h 30 ·
+  D+ 600 m\nRoutine course : onglet Routine course de l'appli.\nValide la 
+ séance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270219-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270219
 DTEND;VALUE=DATE:20270220
 SUMMARY:💪 Footing 1 h + Salle (1 h 45)
@@ -1463,40 +1465,47 @@ DESCRIPTION:À Périgueux (semaine entreprise) : Footing 1 h en Z2\, puis
  ères 3 × 8-10 rép · Pallof press (élastique ou poulie) 3 × 12 rép/
  côté · Mollets à une jambe (tendue + fléchie) 3 × 12-15 rép/jambe.
   Semaine en entreprise : ce footing en plus charge la semaine\, en restan
- t facile.\n\nSemaine 18 · Développement · 10 h 30 · D+ 700 m\nValide 
- la séance et ta vitesse dans l'appli Prépa Diag.
+ t facile.\n\nSemaine 18 · Développement · 8 h 30 · D+ 600 m\nRoutine 
+ course : onglet Routine course de l'appli.\nValide la séance et ta vites
+ se dans l'appli Prépa Diag.
 CATEGORIES:Salle
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270220-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
-SUMMARY:SL · 3 h 30
-DESCRIPTION:À Périgueux (semaine entreprise) : Sortie longue de 3 h 30. 
- Parcours le plus vallonné\, avec des répétitions de côtes\, pour vise
- r ~700 m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dan
- s l'onglet Calcul nutrition.\n\nSemaine 18 · Développement · 10 h 30 
- · D+ 700 m\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:Sortie · Sortie 1 h 15 Z2
+DESCRIPTION:À Périgueux (semaine entreprise) : Sortie 1 h 15 Z2. Parcour
+ s le plus vallonné\, avec des répétitions de côtes\, pour viser ~600 
+ m D+ sur la semaine.\n\nMange dès la 1re heure : la cible est dans l'ong
+ let Calcul nutrition.\n\nSemaine 18 · Développement · 8 h 30 · D+ 600
+  m\nRoutine course : onglet Routine course de l'appli.\nValide la séance
+  et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270221-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270221
 DTEND;VALUE=DATE:20270222
-SUMMARY:Sortie Z2 · 1 h 45 Z2
-DESCRIPTION:À Périgueux (semaine entreprise) : 1 h 45 Z2 Parcours vallon
- né.\n\nSemaine 18 · Développement · 10 h 30 · D+ 700 m\nValide la s
- éance et ta vitesse dans l'appli Prépa Diag.
-CATEGORIES:Endurance
+SUMMARY:COURSE · Hivernal Trail de Grand Brassac\, 20 km
+DESCRIPTION:À Périgueux (semaine entreprise) : Course de préparation ·
+  Grand Brassac (24)\, 20 km\, 495 m D+ (date probable\, à confirmer). No
+ n indexée UTMB : en contrôle\, sans objectif de temps.\n\nLa veille : r
+ epas riche en glucides. Le lendemain : Z1 ou repos.\n\nInscription (Fiche
+  Miles Republic) : https://fr.milesrepublic.com/event/hivernal-trail-gran
+ d-brassac-htgb-15725\n\nSemaine 18 · Développement · 8 h 30 · D+ 600 
+ m\nRoutine course : onglet Routine course de l'appli.\nValide la séance 
+ et ta vitesse dans l'appli Prépa Diag.
+CATEGORIES:Course
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270223-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270223
 DTEND;VALUE=DATE:20270224
 SUMMARY:Qualité · 3 × 12 min seuil en montée (1 h 15)
@@ -1511,7 +1520,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270224-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270224
 DTEND;VALUE=DATE:20270225
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -1528,7 +1537,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270225-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270225
 DTEND;VALUE=DATE:20270226
 SUMMARY:Footing Z2 · 1 h 15
@@ -1542,7 +1551,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270226-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270226
 DTEND;VALUE=DATE:20270227
 SUMMARY:💪 Salle · Dos et posture (45 min)
@@ -1558,7 +1567,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270227-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270228
 SUMMARY:SL · 3 h 30
@@ -1572,7 +1581,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270228-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:Sortie Z2 · 3 h
@@ -1587,7 +1596,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270302-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270302
 DTEND;VALUE=DATE:20270303
 SUMMARY:Qualité · 8 × 1 min en côte (1 h)
@@ -1602,7 +1611,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270303-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270303
 DTEND;VALUE=DATE:20270304
 SUMMARY:💪 Salle A allégée (45 min)
@@ -1616,7 +1625,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270304-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270304
 DTEND;VALUE=DATE:20270305
 SUMMARY:Footing Z2 · 1 h
@@ -1630,7 +1639,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270306-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270306
 DTEND;VALUE=DATE:20270307
 SUMMARY:SL · 3 h
@@ -1643,7 +1652,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270307-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270307
 DTEND;VALUE=DATE:20270308
 SUMMARY:Sortie Z2 · 2 h Z2
@@ -1655,7 +1664,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270309-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270309
 DTEND;VALUE=DATE:20270310
 SUMMARY:Qualité · 6 × 5 min en côte\, récup en descente (1 h 30)
@@ -1670,7 +1679,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270310-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
 SUMMARY:💪 Salle C · footing reporté dimanche (1 h)
@@ -1688,7 +1697,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270311-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270311
 DTEND;VALUE=DATE:20270312
 SUMMARY:Footing Z2 · 1 h 30
@@ -1702,7 +1711,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270313-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270313
 DTEND;VALUE=DATE:20270314
 SUMMARY:SL · 3 h 45
@@ -1716,7 +1725,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270314-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270314
 DTEND;VALUE=DATE:20270315
 SUMMARY:Sortie Z2 · 3 h 15
@@ -1731,7 +1740,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270316-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 SUMMARY:Qualité · 3 × 12 min seuil en montée (1 h 30)
@@ -1746,7 +1755,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270317-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270317
 DTEND;VALUE=DATE:20270318
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -1763,7 +1772,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270318-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270318
 DTEND;VALUE=DATE:20270319
 SUMMARY:Footing Z2 · 1 h 30
@@ -1777,7 +1786,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270320-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270320
 DTEND;VALUE=DATE:20270321
 SUMMARY:SL · 4 h
@@ -1791,7 +1800,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270321-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270321
 DTEND;VALUE=DATE:20270322
 SUMMARY:Sortie Z2 · 3 h 30
@@ -1806,7 +1815,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270323-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270323
 DTEND;VALUE=DATE:20270324
 SUMMARY:Qualité · 3 × 5 min à allure course (1 h)
@@ -1821,7 +1830,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270324-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270324
 DTEND;VALUE=DATE:20270325
 SUMMARY:💪 Salle C allégée (45 min)
@@ -1839,7 +1848,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270325-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
 SUMMARY:Footing Z2 · 1 h
@@ -1854,38 +1863,40 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270327-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270327
 DTEND;VALUE=DATE:20270328
-SUMMARY:Veille de course · 40 min Z1
-DESCRIPTION:À Tarbes (semaine école) : 40 min Z1 + 4 lignes droites de 2
- 0 s. Prépare ton sac et ta nutrition.\n\nSemaine 23 · Allégée + cours
- e · 6 h 30 · D+ 2000 m\nRoutine course : onglet Routine course de l'app
- li.\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+SUMMARY:Sortie · 40 min Z1 + 4 lignes droites
+DESCRIPTION:À Tarbes (semaine école) : 40 min Z1 + 4 lignes droites. En 
+ montagne : vise ~2000 m D+ sur la semaine\, marche dès que tu sors de Z2
+ .\n\nSemaine 23 · Allégée + course · 6 h 30 · D+ 2000 m\nRoutine cou
+ rse : onglet Routine course de l'appli.\nValide la séance et ta vitesse 
+ dans l'appli Prépa Diag.
 CATEGORIES:Endurance
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270328-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270328
 DTEND;VALUE=DATE:20270329
 SUMMARY:COURSE · Trail des Citadelles\, 40 km
 DESCRIPTION:À Tarbes (semaine école) : Checkpoint 2 · Lavelanet (09)\, 
  dimanche 28 mars : 40 km\, environ 1 400 à 2 000 m D+ selon les sources.
   Course UTMB Index (50K) les années passées : vérifie sur utmb.world q
- ue l'édition 2027 l'est toujours. Première vraie course de montagne\, 5
- 0 g/h.\n\nLa veille : repas riche en glucides. Le lendemain : Z1 ou repos
- .\n\nInscription (Fiche de l'office de tourisme) : https://www.ariegepyre
- nees.com/agenda/trail-des-citadelles/\n\nSemaine 23 · Allégée + course
-  · 6 h 30 · D+ 2000 m\nRoutine course : onglet Routine course de l'appl
- i.\nValide la séance et ta vitesse dans l'appli Prépa Diag.
+ ue l'édition 2027 l'est toujours. Objectif A 5 h 00\, B 5 h 15 \; Index 
+ visé ≈ 540-590. Première vraie course de montagne\, 50 g/h.\n\nLa vei
+ lle : repas riche en glucides. Le lendemain : Z1 ou repos.\n\nInscription
+  (Fiche de l'office de tourisme) : https://www.ariegepyrenees.com/agenda/
+ trail-des-citadelles/\n\nSemaine 23 · Allégée + course · 6 h 30 · D+
+  2000 m\nRoutine course : onglet Routine course de l'appli.\nValide la s
+ éance et ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Course
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270330-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270330
 DTEND;VALUE=DATE:20270331
 SUMMARY:Récup · footing 1 h
@@ -1899,7 +1910,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270331-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:💪 Salle A allégée (45 min)
@@ -1913,7 +1924,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270401-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Footing Z2 · 1 h
@@ -1927,7 +1938,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270403-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270403
 DTEND;VALUE=DATE:20270404
 SUMMARY:SL · 3 h
@@ -1940,7 +1951,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270404-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270404
 DTEND;VALUE=DATE:20270405
 SUMMARY:Sortie Z2 · 2 h Z2
@@ -1952,7 +1963,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270406-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270406
 DTEND;VALUE=DATE:20270407
 SUMMARY:Qualité · 7 × 6 min en côte\, récup en descente (1 h 45)
@@ -1968,7 +1979,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270407-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270407
 DTEND;VALUE=DATE:20270408
 SUMMARY:💪 Footing 1 h 15 + Salle C (2 h)
@@ -1988,7 +1999,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270408-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270408
 DTEND;VALUE=DATE:20270409
 SUMMARY:Footing Z2 · 1 h 30
@@ -2002,7 +2013,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270410-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270411
 SUMMARY:SL · 4 h 15
@@ -2016,7 +2027,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270411-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270411
 DTEND;VALUE=DATE:20270412
 SUMMARY:Sortie Z2 · 2 h Z2
@@ -2028,7 +2039,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270413-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270413
 DTEND;VALUE=DATE:20270414
 SUMMARY:Qualité · 3 × 15 min seuil\, récup 3'\, puis 6 × 30 s vifs (1
@@ -2045,7 +2056,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270414-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270414
 DTEND;VALUE=DATE:20270415
 SUMMARY:💪 Footing 1 h 15 + Salle A (2 h)
@@ -2063,7 +2074,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270415-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270415
 DTEND;VALUE=DATE:20270416
 SUMMARY:Footing Z2 · 1 h 30
@@ -2077,7 +2088,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270417-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270417
 DTEND;VALUE=DATE:20270418
 SUMMARY:SL · 4 h 45
@@ -2091,7 +2102,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270418-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270418
 DTEND;VALUE=DATE:20270419
 SUMMARY:Sortie Z2 · 2 h 30 Z2
@@ -2104,7 +2115,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270420-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270420
 DTEND;VALUE=DATE:20270421
 SUMMARY:Qualité · 10 × 3 min en côte + descente rapide contrôlée (1 
@@ -2121,7 +2132,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270421-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270421
 DTEND;VALUE=DATE:20270422
 SUMMARY:💪 Footing 1 h 15 + Salle C (2 h)
@@ -2141,7 +2152,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270422-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270422
 DTEND;VALUE=DATE:20270423
 SUMMARY:Footing Z2 · 1 h 30
@@ -2155,7 +2166,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270424-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270424
 DTEND;VALUE=DATE:20270425
 SUMMARY:SL · 5 h
@@ -2169,7 +2180,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270425-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270425
 DTEND;VALUE=DATE:20270426
 SUMMARY:Sortie Z2 · 2 h 45 Z2
@@ -2182,7 +2193,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270427-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270427
 DTEND;VALUE=DATE:20270428
 SUMMARY:Qualité · 8 × 1 min en côte (1 h)
@@ -2197,7 +2208,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270428-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270428
 DTEND;VALUE=DATE:20270429
 SUMMARY:💪 Salle A allégée (45 min)
@@ -2211,7 +2222,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270429-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270429
 DTEND;VALUE=DATE:20270430
 SUMMARY:Footing Z2 · 1 h
@@ -2225,7 +2236,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270501-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270501
 DTEND;VALUE=DATE:20270502
 SUMMARY:SL · 3 h
@@ -2238,7 +2249,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270502-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270502
 DTEND;VALUE=DATE:20270503
 SUMMARY:Sortie Z2 · 2 h 30 Z2
@@ -2250,7 +2261,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270504-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270504
 DTEND;VALUE=DATE:20270505
 SUMMARY:Qualité · 4 × 12 min seuil\, récup 3' (1 h 45)
@@ -2266,7 +2277,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270505-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270505
 DTEND;VALUE=DATE:20270506
 SUMMARY:💪 Footing 1 h 15 + Salle C (2 h)
@@ -2285,7 +2296,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270506-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270506
 DTEND;VALUE=DATE:20270507
 SUMMARY:Footing Z2 · 1 h 30
@@ -2299,7 +2310,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270508-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270508
 DTEND;VALUE=DATE:20270509
 SUMMARY:SL · 5 h
@@ -2313,7 +2324,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270509-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270509
 DTEND;VALUE=DATE:20270510
 SUMMARY:Sortie Z2 · 2 h 30 Z2
@@ -2326,7 +2337,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270511-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270511
 DTEND;VALUE=DATE:20270512
 SUMMARY:Qualité · 4 × 10 min seuil en montée (1 h 30)
@@ -2341,7 +2352,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270512-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270512
 DTEND;VALUE=DATE:20270513
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -2358,7 +2369,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270513-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270513
 DTEND;VALUE=DATE:20270514
 SUMMARY:Footing Z2 · 1 h 30
@@ -2372,7 +2383,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270515-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270516
 SUMMARY:SL · 5 h
@@ -2386,7 +2397,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270516-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270516
 DTEND;VALUE=DATE:20270517
 SUMMARY:Sortie Z2 · 3 h 30
@@ -2401,7 +2412,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270518-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270518
 DTEND;VALUE=DATE:20270519
 SUMMARY:Qualité · 2 × 25 min tempo en montée (1 h 30)
@@ -2416,7 +2427,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270519-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270519
 DTEND;VALUE=DATE:20270520
 SUMMARY:💪 Salle C · footing reporté dimanche (1 h)
@@ -2435,7 +2446,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270520-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270520
 DTEND;VALUE=DATE:20270521
 SUMMARY:Footing Z2 · 1 h 30
@@ -2449,7 +2460,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270522-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270522
 DTEND;VALUE=DATE:20270523
 SUMMARY:SL · 5 h 30 en montagne
@@ -2463,7 +2474,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270523-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270523
 DTEND;VALUE=DATE:20270524
 SUMMARY:Sortie Z2 · 3 h 30
@@ -2479,7 +2490,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270525-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270525
 DTEND;VALUE=DATE:20270526
 SUMMARY:Qualité · 3 × 4 min à allure course (1 h)
@@ -2494,7 +2505,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270526-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270526
 DTEND;VALUE=DATE:20270527
 SUMMARY:💪 Salle A allégée (45 min)
@@ -2509,7 +2520,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270527-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270527
 DTEND;VALUE=DATE:20270528
 SUMMARY:Footing Z2 · 1 h
@@ -2524,7 +2535,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270528-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270528
 DTEND;VALUE=DATE:20270529
 SUMMARY:Veille de course · 40 min Z1
@@ -2537,24 +2548,25 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270529-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270529
 DTEND;VALUE=DATE:20270530
 SUMMARY:COURSE · Trail du Hautacam\, 45 km
 DESCRIPTION:À Tarbes (semaine école) : Checkpoint 3 · Beaucens (65)\, s
- amedi 29 mai : 45 km\, environ 2 700 m D+. Course UTMB Index (50K). Rép
- étition générale du RT100K : même sac\, mêmes produits (60-70 g/h)\,
-  bâtons.\n\nLa veille : repas riche en glucides. Le lendemain : Z1 ou re
- pos.\n\nInscription (Inscriptions) : https://www.trails-hautacam.com/insc
- riptions/trail-du-hautacam\n\nSemaine 32 · Allégée + course · 7 h · 
- D+ 3000 m\nRoutine course : onglet Routine course de l'appli.\nValide la 
- séance et ta vitesse dans l'appli Prépa Diag.
+ amedi 29 mai : 45 km\, environ 2 700 m D+. Course UTMB Index (50K). Objec
+ tif A 7 h 15\, B 7 h 30 \; Index visé ≈ 520-570. Répétition généra
+ le du RT100K : même sac\, mêmes produits (60-70 g/h)\, bâtons.\n\nLa v
+ eille : repas riche en glucides. Le lendemain : Z1 ou repos.\n\nInscripti
+ on (Inscriptions) : https://www.trails-hautacam.com/inscriptions/trail-du
+ -hautacam\n\nSemaine 32 · Allégée + course · 7 h · D+ 3000 m\nRoutin
+ e course : onglet Routine course de l'appli.\nValide la séance et ta vit
+ esse dans l'appli Prépa Diag.
 CATEGORIES:Course
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270601-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Récup · footing 1 h
@@ -2568,7 +2580,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270602-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
 SUMMARY:💪 Salle C allégée (45 min)
@@ -2585,7 +2597,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270603-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270603
 DTEND;VALUE=DATE:20270604
 SUMMARY:Footing Z2 · 1 h
@@ -2599,7 +2611,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270605-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270605
 DTEND;VALUE=DATE:20270606
 SUMMARY:SL · 3 h
@@ -2612,7 +2624,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270606-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270606
 DTEND;VALUE=DATE:20270607
 SUMMARY:Sortie Z2 · 2 h Z2
@@ -2624,7 +2636,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270608-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270608
 DTEND;VALUE=DATE:20270609
 SUMMARY:Qualité · 5 × 6 min en côte (1 h 30)
@@ -2639,7 +2651,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270609-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -2656,7 +2668,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270610-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270610
 DTEND;VALUE=DATE:20270611
 SUMMARY:Footing Z2 · 1 h 30
@@ -2670,7 +2682,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270612-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270612
 DTEND;VALUE=DATE:20270613
 SUMMARY:SL · 6 h en montagne avec tout le matériel et la nutrition de co
@@ -2686,7 +2698,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270613-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270613
 DTEND;VALUE=DATE:20270614
 SUMMARY:Sortie Z2 · 3 h 30
@@ -2702,7 +2714,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270615-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270615
 DTEND;VALUE=DATE:20270616
 SUMMARY:Qualité · 3 × 15 min seuil en montée (1 h 30)
@@ -2717,7 +2729,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270616-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270616
 DTEND;VALUE=DATE:20270617
 SUMMARY:💪 Salle C · footing reporté dimanche (1 h)
@@ -2736,7 +2748,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270617-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270617
 DTEND;VALUE=DATE:20270618
 SUMMARY:Footing Z2 · 1 h 30
@@ -2750,7 +2762,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270619-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270619
 DTEND;VALUE=DATE:20270620
 SUMMARY:SL · 6 h\, départ à 2 h du matin comme au RT100K
@@ -2765,7 +2777,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270620-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270620
 DTEND;VALUE=DATE:20270621
 SUMMARY:Sortie Z2 · 3 h 30
@@ -2781,7 +2793,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270622-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270622
 DTEND;VALUE=DATE:20270623
 SUMMARY:Qualité · 3 × 8 min seuil (1 h 15)
@@ -2797,7 +2809,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270623-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270623
 DTEND;VALUE=DATE:20270624
 SUMMARY:💪 Footing 1 h 15 + Salle A (1 h 50)
@@ -2815,7 +2827,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270624-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270624
 DTEND;VALUE=DATE:20270625
 SUMMARY:Footing Z2 · 1 h 15
@@ -2830,7 +2842,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270626-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270626
 DTEND;VALUE=DATE:20270627
 SUMMARY:SL · 3 h 30
@@ -2845,7 +2857,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270627-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270627
 DTEND;VALUE=DATE:20270628
 SUMMARY:Sortie Z2 · 2 h 15 Z2
@@ -2858,7 +2870,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270629-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270629
 DTEND;VALUE=DATE:20270630
 SUMMARY:Qualité · 4 × 4 min à allure course (1 h)
@@ -2873,7 +2885,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270630-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:💪 Footing 1 h + Salle C (1 h 35)
@@ -2893,7 +2905,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270701-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:Footing Z2 · 1 h
@@ -2908,7 +2920,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270703-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270703
 DTEND;VALUE=DATE:20270704
 SUMMARY:SL · 2 h 30
@@ -2922,7 +2934,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270704-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270704
 DTEND;VALUE=DATE:20270705
 SUMMARY:Sortie Z2 · 1 h 30 Z2
@@ -2935,7 +2947,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270706-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270706
 DTEND;VALUE=DATE:20270707
 SUMMARY:Qualité · 3 × 3 min de rappel (court) (1 h)
@@ -2951,7 +2963,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270708-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270708
 DTEND;VALUE=DATE:20270709
 SUMMARY:Footing libre (40 min)
@@ -2964,7 +2976,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270709-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270709
 DTEND;VALUE=DATE:20270710
 SUMMARY:Veille de course · 40 min Z1
@@ -2977,24 +2989,25 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270710-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270710
 DTEND;VALUE=DATE:20270711
 SUMMARY:COURSE · Restonica Trail by UTMB (RT100K)\, 69 km
 DESCRIPTION:À Périgueux (semaine entreprise) : Objectif de la saison · 
  Corte (Corse)\, 69 km\, 3 950 m D+\, départ samedi 10 juillet à 2 h\, c
  ours Paoli\, limite 19 h. Course by UTMB : UTMB Index (100K) et Running S
- tones. Visé en performance.\n\nLa veille : repas riche en glucides. Le l
- endemain : Z1 ou repos.\n\nInscription (Page de la course) : https://rest
- onica.utmb.world/races/RT100K\n\nSemaine 38 · Course (samedi 10) · 3 h 
- · D+ 200 m\nRoutine course : onglet Routine course de l'appli.\nValide l
- a séance et ta vitesse dans l'appli Prépa Diag.
+ tones. Objectif A 12 h 30\, B 13 h 30\, C finir fort sous 15 h \; Index v
+ isé ≈ 500-550.\n\nLa veille : repas riche en glucides. Le lendemain : 
+ Z1 ou repos.\n\nInscription (Page de la course) : https://restonica.utmb.
+ world/races/RT100K\n\nSemaine 38 · Course (samedi 10) · 3 h · D+ 200 m
+ \nRoutine course : onglet Routine course de l'appli.\nValide la séance e
+ t ta vitesse dans l'appli Prépa Diag.
 CATEGORIES:Course
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270713-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270713
 DTEND;VALUE=DATE:20270714
 SUMMARY:Récup · footing 1 h
@@ -3008,7 +3021,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270715-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270715
 DTEND;VALUE=DATE:20270716
 SUMMARY:Footing libre (40 min)
@@ -3020,7 +3033,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270717-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270717
 DTEND;VALUE=DATE:20270718
 SUMMARY:Sortie · Marche libre
@@ -3032,7 +3045,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270720-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270720
 DTEND;VALUE=DATE:20270721
 SUMMARY:Footing facile (40 min)
@@ -3044,7 +3057,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270722-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270722
 DTEND;VALUE=DATE:20270723
 SUMMARY:Footing libre (40 min)
@@ -3056,7 +3069,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270724-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270724
 DTEND;VALUE=DATE:20270725
 SUMMARY:Sortie · Footing 1 h Z2
@@ -3069,7 +3082,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270727-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270727
 DTEND;VALUE=DATE:20270728
 SUMMARY:Footing facile (50 min)
@@ -3081,7 +3094,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270728-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270728
 DTEND;VALUE=DATE:20270729
 SUMMARY:💪 Salle C allégée (45 min)
@@ -3098,7 +3111,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270729-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270729
 DTEND;VALUE=DATE:20270730
 SUMMARY:Footing Z2 · 1 h
@@ -3112,7 +3125,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270731-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270731
 DTEND;VALUE=DATE:20270801
 SUMMARY:SL · 2 h Z2
@@ -3125,7 +3138,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270801-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270801
 DTEND;VALUE=DATE:20270802
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -3137,7 +3150,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270803-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270803
 DTEND;VALUE=DATE:20270804
 SUMMARY:Qualité · 5 × 3 min en côte (1 h 15)
@@ -3152,7 +3165,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270804-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270804
 DTEND;VALUE=DATE:20270805
 SUMMARY:💪 Footing 1 h + Salle A (1 h 45)
@@ -3170,7 +3183,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270805-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270805
 DTEND;VALUE=DATE:20270806
 SUMMARY:Footing Z2 · 1 h 15
@@ -3184,7 +3197,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270807-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270807
 DTEND;VALUE=DATE:20270808
 SUMMARY:SL · 3 h
@@ -3198,7 +3211,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270808-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270808
 DTEND;VALUE=DATE:20270809
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -3210,7 +3223,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270810-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270810
 DTEND;VALUE=DATE:20270811
 SUMMARY:Qualité · 3 × 10 min seuil en montée (1 h 15)
@@ -3225,7 +3238,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270811-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270811
 DTEND;VALUE=DATE:20270812
 SUMMARY:💪 Footing 1 h + Salle C (1 h 45)
@@ -3244,7 +3257,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270812-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270812
 DTEND;VALUE=DATE:20270813
 SUMMARY:Footing Z2 · 1 h 15
@@ -3258,7 +3271,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270814-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270814
 DTEND;VALUE=DATE:20270815
 SUMMARY:SL · 3 h 30
@@ -3272,7 +3285,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270815-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270815
 DTEND;VALUE=DATE:20270816
 SUMMARY:Sortie Z2 · 1 h 15 Z2
@@ -3284,7 +3297,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270817-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270817
 DTEND;VALUE=DATE:20270818
 SUMMARY:Qualité · 6 × 2 min en côte (1 h)
@@ -3299,7 +3312,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270818-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270818
 DTEND;VALUE=DATE:20270819
 SUMMARY:💪 Salle A allégée (45 min)
@@ -3314,7 +3327,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270819-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270819
 DTEND;VALUE=DATE:20270820
 SUMMARY:Footing Z2 · 1 h
@@ -3329,7 +3342,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270821-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270821
 DTEND;VALUE=DATE:20270822
 SUMMARY:Veille de course · 40 min Z1
@@ -3342,7 +3355,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270822-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270822
 DTEND;VALUE=DATE:20270823
 SUMMARY:COURSE · Trail de Peyrignac\, 21\,8 km
@@ -3359,7 +3372,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270824-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270824
 DTEND;VALUE=DATE:20270825
 SUMMARY:Qualité · 6 × 4 min en côte (1 h 15)
@@ -3374,7 +3387,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270825-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270825
 DTEND;VALUE=DATE:20270826
 SUMMARY:💪 Footing 1 h 15 + Salle C (2 h)
@@ -3394,7 +3407,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270826-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270826
 DTEND;VALUE=DATE:20270827
 SUMMARY:Footing Z2 · 1 h 15
@@ -3408,7 +3421,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270828-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270828
 DTEND;VALUE=DATE:20270829
 SUMMARY:SL · 4 h
@@ -3422,7 +3435,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270829-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270829
 DTEND;VALUE=DATE:20270830
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -3434,7 +3447,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270831-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270831
 DTEND;VALUE=DATE:20270901
 SUMMARY:Qualité · 3 × 12 min seuil en montée (1 h 15)
@@ -3452,7 +3465,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270901-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -3475,7 +3488,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270902-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270902
 DTEND;VALUE=DATE:20270903
 SUMMARY:Footing Z2 · 1 h 15
@@ -3491,7 +3504,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270904-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270904
 DTEND;VALUE=DATE:20270905
 SUMMARY:SL · 4 h 30
@@ -3507,7 +3520,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270905-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270905
 DTEND;VALUE=DATE:20270906
 SUMMARY:Sortie Z2 · 2 h 45
@@ -3523,7 +3536,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270907-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270907
 DTEND;VALUE=DATE:20270908
 SUMMARY:Qualité · 2 × 15 min tempo en montée (1 h 15)
@@ -3541,7 +3554,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270908-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270908
 DTEND;VALUE=DATE:20270909
 SUMMARY:💪 Salle C · footing reporté dimanche (1 h)
@@ -3566,7 +3579,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270909-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270909
 DTEND;VALUE=DATE:20270910
 SUMMARY:Footing Z2 · 1 h 15
@@ -3582,7 +3595,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270911-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270911
 DTEND;VALUE=DATE:20270912
 SUMMARY:SL · 3 h 30
@@ -3598,7 +3611,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270912-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270912
 DTEND;VALUE=DATE:20270913
 SUMMARY:Sortie Z2 · 2 h
@@ -3613,7 +3626,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270914-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270914
 DTEND;VALUE=DATE:20270915
 SUMMARY:Qualité · 3 × 8 min seuil (1 h)
@@ -3630,7 +3643,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270915-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270915
 DTEND;VALUE=DATE:20270916
 SUMMARY:💪 Salle A · footing reporté dimanche (1 h)
@@ -3651,7 +3664,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270916-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270916
 DTEND;VALUE=DATE:20270917
 SUMMARY:Footing Z2 · 1 h
@@ -3668,7 +3681,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270918-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270918
 DTEND;VALUE=DATE:20270919
 SUMMARY:SL · 2 h 15
@@ -3684,7 +3697,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270919-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270919
 DTEND;VALUE=DATE:20270920
 SUMMARY:Sortie Z2 · 1 h Z2
@@ -3697,7 +3710,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270921-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270921
 DTEND;VALUE=DATE:20270922
 SUMMARY:Qualité · 3 × 3 min de rappel (court) (1 h)
@@ -3715,7 +3728,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270922-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270922
 DTEND;VALUE=DATE:20270923
 SUMMARY:💪 Salle C allégée (45 min)
@@ -3733,7 +3746,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270923-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270923
 DTEND;VALUE=DATE:20270924
 SUMMARY:Footing Z2 · 1 h
@@ -3750,7 +3763,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270924-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270924
 DTEND;VALUE=DATE:20270925
 SUMMARY:Veille de course · 40 min Z1
@@ -3763,7 +3776,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270925-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270925
 DTEND;VALUE=DATE:20270926
 SUMMARY:COURSE · X-Trail Corrèze Dordogne\, Grand Trail des Tours 56 km
@@ -3780,7 +3793,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270928-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270928
 DTEND;VALUE=DATE:20270929
 SUMMARY:Récup · footing 1 h
@@ -3794,7 +3807,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270930-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20270930
 DTEND;VALUE=DATE:20271001
 SUMMARY:Footing libre (40 min)
@@ -3806,7 +3819,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20271002-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20271002
 DTEND;VALUE=DATE:20271003
 SUMMARY:Sortie · Marche libre
@@ -3818,7 +3831,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20271005-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20271005
 DTEND;VALUE=DATE:20271006
 SUMMARY:Footing facile (40 min)
@@ -3830,7 +3843,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20271007-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20271007
 DTEND;VALUE=DATE:20271008
 SUMMARY:Footing libre (40 min)
@@ -3842,7 +3855,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20271009-race@prepa-diag-2030
-DTSTAMP:20261202T110838Z
+DTSTAMP:20261202T121426Z
 DTSTART;VALUE=DATE:20271009
 DTEND;VALUE=DATE:20271010
 SUMMARY:Sortie · Footing 40 min Z2

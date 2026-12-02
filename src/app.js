@@ -28,7 +28,7 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-10":{dist:25,dplus:250,terrain:"roulant",prio:"B"},
+const RACE_INFO={"2027-01-31":{dist:26.5,dplus:960,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
  "2027-03-28":{dist:40,dplus:1700,terrain:"montagne",est:true,prio:"B"},
  "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
  "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
@@ -801,7 +801,7 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-10":{sport:"trail",dist:25,dplus:250,pace:320},"2027-03-28":{sport:"trail",dist:40,dplus:1700,pace:490},
+const RACE_PRESET={"2027-01-31":{sport:"trail",dist:26.5,dplus:960,pace:370},"2027-03-28":{sport:"trail",dist:40,dplus:1700,pace:490},
  "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
@@ -1255,15 +1255,16 @@ function bilanForm(r,row){
   const f=el("form",{class:"fields raceform"});
   const sec=res.sec||0;const H=el("input",{type:"number",id:"bh-"+r.date,min:"0",value:sec?Math.floor(sec/3600):""}),M=el("input",{type:"number",id:"bm-"+r.date,min:"0",max:"59",value:sec?Math.floor(sec%3600/60):""}),Sx=el("input",{type:"number",id:"bs-"+r.date,min:"0",max:"59",value:sec?sec%60:""});
   const rank=el("input",{type:"text",id:"br-"+r.date,placeholder:"ex. 152/890",value:res.rank||""});
+  const score=el("input",{type:"number",id:"bu-"+r.date,min:"0",max:"1000",placeholder:"ex. 612",value:res.score||""});
   const rpe=el("select",{id:"be-"+r.date});for(let i=1;i<=10;i++)rpe.append(el("option",{value:String(i),text:String(i)}));rpe.value=String(res.rpe||8);
   const gi=el("select",{id:"bg-"+r.date},...["Aucun souci","Petite gêne","Gros problème digestif"].map(t=>el("option",{value:t,text:t})));gi.value=res.gi||"Aucun souci";
   const notes=el("textarea",{id:"bn-"+r.date,rows:"3",placeholder:"Ce qui a marché, ce qu'il faut changer (allure, nutrition, matériel…)"});notes.value=res.notes||"";
   f.append(el("label",{for:H.id},el("span",{text:"Heures"}),H),el("label",{for:M.id},el("span",{text:"Minutes"}),M),el("label",{for:Sx.id},el("span",{text:"Secondes"}),Sx),
-    el("label",{for:rank.id},el("span",{text:"Classement"}),rank),el("label",{for:rpe.id},el("span",{text:"Effort (1-10)"}),rpe),el("label",{for:gi.id},el("span",{text:"Estomac"}),gi),
+    el("label",{for:rank.id},el("span",{text:"Classement"}),rank),el("label",{for:score.id},el("span",{text:"Score UTMB (sur utmb.world)"}),score),el("label",{for:rpe.id},el("span",{text:"Effort (1-10)"}),rpe),el("label",{for:gi.id},el("span",{text:"Estomac"}),gi),
     el("label",{for:notes.id,style:"grid-column:1/-1"},el("span",{text:"Notes"}),notes),
     el("div",{class:"controls"},el("button",{class:"btn primary",type:"submit",text:"Enregistrer le bilan"}),el("button",{class:"btn",type:"button",text:"Annuler",onclick:()=>renderMesCourses()})));
   f.onsubmit=e=>{e.preventDefault();const s=(+H.value||0)*3600+(+M.value||0)*60+(+Sx.value||0);if(!s)return;
-    raceResults[r.date]={sec:s,rank:rank.value.trim(),rpe:+rpe.value,gi:gi.value,notes:notes.value.trim()};saveResults();
+    raceResults[r.date]={sec:s,rank:rank.value.trim(),score:+score.value||null,rpe:+rpe.value,gi:gi.value,notes:notes.value.trim()};saveResults();
     const sport=r.terrain==="route"?"route":"trail";
     const target=logs[r.date]&&logs[r.date].done?r.date:r.date+"~race";
     logs[target]=Object.assign({},logs[target],{done:true,sport,dist:r.dist,dplus:r.dplus||0,time:s,pace:Math.round(s/r.dist),rpe:+rpe.value,title:"Course : "+r.name,free:target.includes("~")});
@@ -1271,6 +1272,19 @@ function bilanForm(r,row){
   row.replaceWith(f);
 }
 
+/* ---------- Objectifs A/B et UTMB Index visé, recalés sur ton dernier résultat ---------- */
+const GOALS={"2027-01-31":{a:9600,b:10200,idx:[600,650],cat:"20K"},"2027-03-28":{a:18000,b:18900,idx:[540,590],cat:"50K"},
+ "2027-05-29":{a:26100,b:27000,idx:[520,570],cat:"50K"},"2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K"}};
+/* facteur = temps réel / objectif B sur le dernier checkpoint couru (borné 0,9-1,15) ; score UTMB réel → Index visé recentré */
+function goalFor(date){
+  const g=GOALS[date];if(!g)return null;
+  const done=Object.keys(GOALS).filter(d=>d<date&&raceResults[d]&&raceResults[d].sec).sort();const last=done.at(-1);
+  let f=1,from=null,idx=g.idx.slice();
+  if(last){f=Math.min(1.15,Math.max(0.9,raceResults[last].sec/GOALS[last].b));from=last;
+    const sc=raceResults[last].score;if(sc>0){const d=GOALS[date].idx[0]-GOALS[last].idx[0];idx=[Math.round((sc+d-25)/5)*5,Math.round((sc+d+25)/5)*5]}}
+  const r=x=>Math.round(x*f/300)*300;
+  return{a:r(g.a),b:r(g.b),c:g.c,idx,cat:g.cat,from,f};
+}
 /* ---------- Mes courses ---------- */
 function renderMesCourses(){
   const box=document.getElementById("mc-list");box.innerHTML="";
@@ -1281,9 +1295,10 @@ function renderMesCourses(){
     const d=parse(r.date);
     row.append(el("div",{class:"rdate"},el("b",{text:String(d.getUTCDate())}),el("span",{text:MABR[d.getUTCMonth()]+" "+d.getUTCFullYear()})));
     const info=el("div",{class:"rinfo"},el("b",{},el("span",{class:"prio p"+(r.prio||"C"),text:r.prio||"C"})," "+r.name),el("span",{class:"small",text:(r.dist?fr(r.dist,1)+" km · "+(r.dplus||0)+" m D+"+(r.est?" (D+ estimé : à corriger)":""):"distance à compléter")+" · "+PREDICT.TERRAINS[r.terrain||"roulant"].name+(r.user?" · ajoutée par toi":" · conseillée")+(r.hidden?" · retirée du planning":"")}));
+    {const g=goalFor(r.date);if(g&&!r.hidden)info.append(el("span",{class:"rgoal",text:"🎯 Objectif A "+PREDICT.fmtLong(g.a)+" · B "+PREDICT.fmtLong(g.b)+(g.c?" · C "+g.c:"")+" · UTMB Index visé ≈ "+g.idx[0]+"-"+g.idx[1]+" ("+g.cat+")"+(g.from&&Math.abs(g.f-1)>0.005?" · recalé sur ton résultat du "+shortDate(parse(g.from))+" ("+(g.f>1?"+":"")+Math.round((g.f-1)*100)+" %)":"")}))}
     if(p&&!r.hidden&&!raceResults[r.date])info.append(el("span",{class:"rpred",text:"Temps théorique "+PREDICT.fmt(p.sec)+" ("+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+")"}));
     const res=raceResults[r.date];
-    if(res){const diff=p?Math.round((res.sec/p.sec-1)*100):null;info.append(el("span",{class:"rpred",text:"Réalisé "+PREDICT.fmtLong(res.sec)+(res.rank?" · "+res.rank:"")+(diff!=null?" · "+(diff>0?"+":"")+diff+" % vs théorique":"")}))}
+    if(res){const diff=p?Math.round((res.sec/p.sec-1)*100):null;info.append(el("span",{class:"rpred",text:"Réalisé "+PREDICT.fmtLong(res.sec)+(res.score?" · score UTMB "+res.score:"")+(res.rank?" · "+res.rank:"")+(diff!=null?" · "+(diff>0?"+":"")+diff+" % vs théorique":"")}))}
     if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)info.append(el("span",{class:"small "+(tp.ok?"ok":"warnt"),text:"Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb)+" (cible +"+tp.tg.lo+" à +"+tp.tg.hi+")"}))}
     if(r.url&&!past&&!r.hidden)info.append(el("span",{class:"small"},"🔗 ",el("a",{href:r.url,target:"_blank",rel:"noopener",text:r.urlLabel||"Inscription"})));
     row.append(info);

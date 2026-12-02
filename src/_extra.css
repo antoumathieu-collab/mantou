@@ -230,3 +230,5 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
 /* Jour off */
 .restrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .restsel{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink,inherit)}
+
+.rgoal{display:block;font-size:.85rem;font-weight:600;color:var(--accent);margin-top:2px}

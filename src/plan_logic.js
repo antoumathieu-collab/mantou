@@ -175,7 +175,7 @@ function sessionFor(date,ctx){
   if(r){ s=S("race",r[1],"Course",r[2],"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+r[1]); s.raceDate=r[0]; }
   if(!s){
     const wr=raceInWeek(w,ctx);
-    if(wr && !/^RACE:/.test(w[6]+w[7])){
+    if(wr && !/^RACE:/.test(w[6])&&!/^RACE:/.test(w[7])){
       const rd=(parse(wr[0])-parse(w[1]))/864e5;
       if(dow===5 && rd===6) s=S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
       else if(dow===6 && rd===5) s=S("rest","Lendemain de course","—","Repos ou 30 min Z1 très facile.");
