@@ -28,8 +28,8 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-31":{dist:26.5,dplus:960,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
- "2027-03-28":{dist:40,dplus:1700,terrain:"montagne",est:true,prio:"B"},
+const RACE_INFO={"2027-01-16":{dist:25,dplus:900,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
+ "2027-03-28":{dist:50,dplus:2000,terrain:"montagne",prio:"B"},
  "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
  "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
@@ -801,7 +801,7 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-31":{sport:"trail",dist:26.5,dplus:960,pace:370},"2027-03-28":{sport:"trail",dist:40,dplus:1700,pace:490},
+const RACE_PRESET={"2027-01-16":{sport:"trail",dist:25,dplus:900,pace:375},"2027-03-28":{sport:"trail",dist:50,dplus:2000,pace:480},
  "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
@@ -1273,7 +1273,7 @@ function bilanForm(r,row){
 }
 
 /* ---------- Objectifs A/B et UTMB Index visé, recalés sur ton dernier résultat ---------- */
-const GOALS={"2027-01-31":{a:9600,b:10200,idx:[600,650],cat:"20K"},"2027-03-28":{a:18000,b:18900,idx:[540,590],cat:"50K"},
+const GOALS={"2027-01-16":{a:9300,b:9900,idx:[600,650],cat:"20K"},"2027-03-28":{a:23400,b:25200,idx:[530,580],cat:"50K"},
  "2027-05-29":{a:26100,b:27000,idx:[520,570],cat:"50K"},"2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K"}};
 /* facteur = temps réel / objectif B sur le dernier checkpoint couru (borné 0,9-1,15) ; score UTMB réel → Index visé recentré */
 function goalFor(date){
