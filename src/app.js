@@ -913,13 +913,15 @@ function chart(host,o){
   const nx=Math.min(5,Math.max(2,Math.floor((W-m.l-m.r)/110)));
   for(let i=0;i<nx;i++){const t=x0+(x1-x0)*i/(nx-1);const tx=sv("text",{x:X(t),y:H-8,"text-anchor":i===0?"start":i===nx-1?"end":"middle",class:"axis"});tx.textContent=shortDate(new Date(t));svg.append(tx)}
   const marks=[];
+  (o.vmarks||[]).forEach(v=>{const t=v.x.getTime();if(t<x0||t>x1)return;const x=X(t);svg.append(sv("line",{x1:x,x2:x,y1:m.t,y2:H-m.b,stroke:v.color||"var(--muted)","stroke-width":1,"stroke-dasharray":v.solid?"":"2 3"}));
+    if(v.label){const tx=sv("text",{x:x+(v.left?-3:3),y:m.t+9+(v.row||0)*12,"text-anchor":v.left?"end":"start",class:"axis"});tx.textContent=v.label;svg.append(tx)}});
   o.series.forEach((s,si)=>{
     const P=[...s.points].sort((a,b)=>a.x-b.x);
     if(o.type==="bar"){const bw=Math.max(6,Math.min(26,(W-m.l-m.r)/Math.max(P.length,1)*0.6));
       P.forEach(p=>{const x=X(p.x.getTime()),y=Y(p.y),z=Y(0),top=Math.min(y,z),h=Math.max(1,Math.abs(z-y));const r=sv("rect",{x:x-bw/2,y:top,width:bw,height:h,rx:Math.min(3,bw/2),fill:p.color||s.color});svg.append(r);marks.push({x,y,p,s})});
       if(y0<0)svg.append(sv("line",{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:"var(--muted)","stroke-width":1}))}
     else{
-      if(P.length>1){const d=P.map((p,i)=>(i?"L":"M")+X(p.x.getTime()).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");svg.append(sv("path",{d,fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}))}
+      if(P.length>1){const d=P.map((p,i)=>(i?"L":"M")+X(p.x.getTime()).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");const at={d,fill:"none",stroke:s.color,"stroke-width":s.width||2,"stroke-linejoin":"round","stroke-linecap":"round"};if(s.dash)at["stroke-dasharray"]=s.dash;if(s.opacity)at["stroke-opacity"]=s.opacity;svg.append(sv("path",at))}
       P.forEach(p=>{const x=X(p.x.getTime()),y=Y(p.y);if(o.dots!==false||P.length<3)svg.append(sv("circle",{cx:x,cy:y,r:4,fill:s.color,stroke:"var(--surface)","stroke-width":2}));marks.push({x,y,p,s})});
     }
   });
@@ -936,7 +938,7 @@ function chart(host,o){
   svg.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect();showAt(e.clientX-r.left)});
   svg.addEventListener("pointerdown",e=>{const r=svg.getBoundingClientRect();showAt(e.clientX-r.left)});
   svg.addEventListener("pointerleave",hide);
-  if(o.series.length>1){const lg=el("div",{class:"legend"});o.series.forEach(s=>lg.append(el("span",{},el("i",{style:"background:"+s.color}),s.name)));host.append(lg)}
+  if(o.series.length>1){const lg=el("div",{class:"legend"});o.series.filter(s=>!s.noLegend).forEach(s=>lg.append(el("span",{},el("i",{style:(s.dash?"background:repeating-linear-gradient(90deg,"+s.color+" 0 4px,transparent 4px 7px)":"background:"+s.color)+(s.opacity?";opacity:"+s.opacity:"")}),s.name)));host.append(lg)}
 }
 
 /* ---------- Progression ---------- */
@@ -948,12 +950,59 @@ function weekStats(){
     if(planned)res.push({w,d:s0,planned,done,pct:Math.round(done/planned*100)})}
   return res;
 }
+/* ---------- Trajectoire jusqu'à la Restonica ----------
+   Forme (charge chronique 42 j) : courbe du plan depuis le 16 nov., ta forme réelle, et la projection si tu suis le plan à partir d'aujourd'hui.
+   Les charges prévues sont calibrées sur tes séances réelles (rapport charge montre / charge estimée, borné 0,7-1,4). */
+const TRAJ_START="2026-11-16";
+function loadCalib(){
+  let a=0,e=0;const from=PRO.shift(iso(TODAY),-42);
+  for(const [k,v] of Object.entries(logs)){if(!v.done||!(v.load>0)||!v.time)continue;const day=k.slice(0,10);if(day<from)continue;
+    let kind="easy";if(!k.includes("~")){const s=PLAN.sessionFor(parse(day),ctxFor(day));if(s)kind=s.kind}if(v.gym)kind="gym";
+    a+=v.load;e+=PRO.loadOf({time:v.time,rpe:v.rpe},kind,0)}
+  return e>200?Math.min(1.4,Math.max(0.7,a/e)):1;
+}
+function trajectory(){
+  const real=_pmc||pmcNow();const byDay={};real.forEach(x=>byDay[x.d]=x);
+  const end=OBJ_DATE_APP;const k=loadCalib();
+  const planL=(from,to)=>{const L={};for(let d=parse(from);iso(d)<=to;d=addDays(d,1)){const s=PLAN.baseSessionFor?PLAN.baseSessionFor(d,ctxFor(d)):PLAN.sessionFor(d,ctxFor(d));L[iso(d)]=s?Math.round(PRO.loadOf(null,s.kind,plannedMinOf(s))*k):0}return L};
+  const s0=byDay[PRO.shift(TRAJ_START,-1)]||real.find(x=>x.d>=TRAJ_START)||real[0];
+  const plan=PRO.pmc(planL(TRAJ_START,end),TRAJ_START,end,{ctl:s0.ctl,atl:s0.atl});
+  const today=iso(TODAY);const last=real.at(-1);
+  const proj=today<end?PRO.pmc(planL(PRO.shift(today,1),end),PRO.shift(today,1),end,{ctl:last.ctl,atl:last.atl}):[];
+  return{plan,real:real.filter(x=>x.d>=TRAJ_START),proj,k,last};
+}
+const OBJ_DATE_APP="2027-07-10";
+function renderTrajectory(c1,c2){
+  const host=document.getElementById("ch-traj");if(!host)return;
+  const T=trajectory();const today=iso(TODAY);
+  const wkly=(arr,keep)=>arr.filter((x,i)=>parse(x.d).getUTCDay()===0||i===arr.length-1||keep&&keep(x));
+  const pPlan=wkly(T.plan,x=>x.d===OBJ_DATE_APP).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)+" prévue"}));
+  const pReal=wkly(T.real).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)}));
+  const pProj=[{x:TODAY,y:Math.round(T.last.ctl*10)/10,tip:"forme "+Math.round(T.last.ctl)+" aujourd'hui"}].concat(wkly(T.proj).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)+" si tu suis le plan"})));
+  const lo=pPlan.map(p=>({x:p.x,y:Math.round(p.y*0.9*10)/10,tip:"bas du couloir : "+Math.round(p.y*0.9)}));
+  const hi=pPlan.map(p=>({x:p.x,y:Math.round(p.y*1.1*10)/10,tip:"haut du couloir : "+Math.round(p.y*1.1)}));
+  const cps=Object.keys(GOALS).map(d=>{const r=RACES.find(x=>x[0]===d);const nm=r?r[1].split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Trail (des |du )?/,"").trim():d;return{x:parse(d),label:nm,row:0}});
+  cps.forEach((c,i)=>{c.row=i%2;if(c.label==="RT100K"){c.left=true;c.color="var(--accent,#c0392b)";c.solid=true}});
+  chart(host,{type:"line",label:"Trajectoire de forme jusqu'à la Restonica",yFmt:v=>String(Math.round(v)),dots:false,yMin:0,empty:"",
+    vmarks:[{x:TODAY,label:"auj.",solid:true,color:c1,row:2}].concat(cps),
+    series:[{name:"Couloir ±10 %",color:c2,points:hi,dash:"2 4",width:1,opacity:.6},{name:"bas",color:c2,points:lo,dash:"2 4",width:1,opacity:.6,noLegend:true},
+      {name:"Plan",color:c2,points:pPlan},{name:"Ta forme",color:c1,points:pReal,width:3},{name:"Projection",color:c1,points:pProj,dash:"5 4"}]});
+  /* verdict */
+  const pt=T.plan.find(x=>x.d===today)||T.plan.at(-1);const r=pt&&pt.ctl>0?T.last.ctl/pt.ctl:1;
+  const endPlan=T.plan.at(-1).ctl,endProj=(T.proj.at(-1)||T.last).ctl;
+  const box=document.getElementById("traj-note");if(!box)return;box.innerHTML="";
+  const st=today<TRAJ_START?["","Le plan démarre le 16 novembre."]:r>=1.1?["warn","En avance sur le plan ("+Math.round(r*100)+" %) : bien, mais surveille la fatigue, n'en rajoute pas."]:r>=0.9?["ok","Dans le couloir ("+Math.round(r*100)+" % de la forme prévue) : tu es sur la trajectoire de la Restonica."]:r>=0.8?["warn","Un peu sous le couloir ("+Math.round(r*100)+" %) : priorité à la sortie longue et au footing du jeudi, sans rattraper."]:["bad","Nettement sous la trajectoire ("+Math.round(r*100)+" %) : ne rattrape pas d'un coup, l'appli allège pour repartir sur une base tenable."];
+  const tl=el("div",{class:"tiles"});const t=(v,l)=>tl.append(el("div",{class:"tile"},el("b",{text:v}),el("span",{text:l})));
+  t(String(Math.round(T.last.ctl)),"forme aujourd'hui");t(pt?String(Math.round(pt.ctl)):"—","forme prévue aujourd'hui");t(String(Math.round(endProj)),"forme le 10 juillet si tu suis le plan");t(String(Math.round(endPlan)),"forme visée au départ de Corte");
+  box.append(tl,el("p",{class:"small "+st[0],text:st[1]}),el("p",{class:"small",text:"Forme = charge d'entraînement moyenne des 42 derniers jours (la « fitness » d'intervals.icu). Charges prévues calibrées sur tes séances : × "+T.k.toFixed(2).replace(".",",")+". Les creux avant chaque course sont voulus : c'est l'affûtage."}));
+}
 function renderProgress(){
   const css=getComputedStyle(document.documentElement);const c1=css.getPropertyValue("--s1").trim()||"#1f7a52",c2=css.getPropertyValue("--s2").trim()||"#8a45b8";
   const route=runLogs("route"),trail=runLogs("trail");
   const wk=weekStats();const last4=wk.slice(-4);const p4=last4.reduce((a,x)=>a+x.planned,0);const d4=last4.reduce((a,x)=>a+x.done,0);
   const nDone=Object.values(logs).filter(v=>v.done).length;
   const ws=[...weights].sort((a,b)=>a.d<b.d?-1:1);
+  try{renderTrajectory(c1,c2)}catch(e){console.warn(e)}
   const tiles=document.getElementById("prog-tiles");tiles.innerHTML="";
   const t=(v,l)=>tiles.append(el("div",{class:"tile"},el("b",{text:v}),el("span",{text:l})));
   t(String(nDone),"séances validées");

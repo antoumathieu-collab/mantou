@@ -232,3 +232,4 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
 .restsel{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink,inherit)}
 
 .rgoal{display:block;font-size:.85rem;font-weight:600;color:var(--accent);margin-top:2px}
+#traj-note .small.ok{color:var(--accent);font-weight:600}#traj-note .small.warn{color:#b8741f;font-weight:600}#traj-note .small.bad{color:var(--hard);font-weight:600}#traj-note .tiles{margin:10px 0 4px}
