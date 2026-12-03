@@ -282,3 +282,8 @@ header.top{align-items:center;flex-wrap:nowrap}
 .frise .fr-l{font:600 10.5px system-ui,sans-serif;fill:var(--ink)}.frise .fr-goal{fill:var(--race);font-weight:700}
 .frise .fr-today{font:700 10px var(--mono);fill:var(--ink)}
 .fr-cap{font-size:.88rem;margin:4px 0 0}
+.frise .fr-n{font:700 12px var(--mono)}.frise .fr-l{font:600 10px system-ui,-apple-system,sans-serif}
+.frise .fr-today{font:700 9.5px var(--mono);fill:var(--surface)}
+@keyframes frp{0%{r:7;opacity:.5}100%{r:14;opacity:0}}.frise .fr-pulse{animation:frp 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.frise .fr-pulse{animation:none}}
+.fr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--muted);margin-top:2px}.fr-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
