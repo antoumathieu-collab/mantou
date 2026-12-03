@@ -277,3 +277,8 @@ header.top{align-items:center;flex-wrap:nowrap}
 .routines ul{margin:6px 0 2px;padding-left:18px;font-size:.88rem}
 #traj-note .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#traj-note .tile{padding:10px}#traj-note .tile b{font-size:1.3rem}
 .crit li{flex-wrap:nowrap}.crit .ct{flex:1}.crit .cv{font-size:.82rem}
+.frisebox{margin:6px 0 10px}.frise{display:block;max-width:100%;overflow:visible}
+.frise .fr-n{font:700 11px var(--mono)}.frise .fr-m{font:500 10px var(--mono);fill:var(--muted)}
+.frise .fr-l{font:600 10.5px system-ui,sans-serif;fill:var(--ink)}.frise .fr-goal{fill:var(--race);font-weight:700}
+.frise .fr-today{font:700 10px var(--mono);fill:var(--ink)}
+.fr-cap{font-size:.88rem;margin:4px 0 0}

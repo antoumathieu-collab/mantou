@@ -396,6 +396,11 @@ header.top{align-items:center;flex-wrap:nowrap}
 .routines ul{margin:6px 0 2px;padding-left:18px;font-size:.88rem}
 #traj-note .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#traj-note .tile{padding:10px}#traj-note .tile b{font-size:1.3rem}
 .crit li{flex-wrap:nowrap}.crit .ct{flex:1}.crit .cv{font-size:.82rem}
+.frisebox{margin:6px 0 10px}.frise{display:block;max-width:100%;overflow:visible}
+.frise .fr-n{font:700 11px var(--mono)}.frise .fr-m{font:500 10px var(--mono);fill:var(--muted)}
+.frise .fr-l{font:600 10.5px system-ui,sans-serif;fill:var(--ink)}.frise .fr-goal{fill:var(--race);font-weight:700}
+.frise .fr-today{font:700 10px var(--mono);fill:var(--ink)}
+.fr-cap{font-size:.88rem;margin:4px 0 0}
 
 </style>
 
@@ -607,7 +612,7 @@ header.top{align-items:center;flex-wrap:nowrap}
 
   <!-- BLOCS -->
   <section class="view" id="v-blocs" hidden>
-    <div class="panel"><h2>Les blocs jusqu'à Corte</h2><p class="small">Chaque bloc a un but, calé sur ton alternance : Périgueux pour le volume, Tarbes pour la montagne. Il se valide sur des critères : la plupart se cochent tout seuls d'après ta montre, les autres se cochent à la main.</p><ul class="small"><li><b>Validé</b> : on passe au bloc suivant comme prévu.</li><li><b>Validé de justesse</b> (au moins la moitié) : on passe, en montant moins vite.</li><li><b>Raté</b> : on refait les 2 dernières semaines du bloc avant de monter. On ne rattrape jamais d'un coup.</li></ul></div>
+    <div class="panel"><h2>Les blocs jusqu'à Corte</h2><div id="blocks-timeline" class="frisebox"></div><p class="small">Chaque bloc a un but, calé sur ton alternance : Périgueux pour le volume, Tarbes pour la montagne. Il se valide sur des critères : la plupart se cochent tout seuls d'après ta montre, les autres se cochent à la main.</p><ul class="small"><li><b>Validé</b> : on passe au bloc suivant comme prévu.</li><li><b>Validé de justesse</b> (au moins la moitié) : on passe, en montant moins vite.</li><li><b>Raté</b> : on refait les 2 dernières semaines du bloc avant de monter. On ne rattrape jamais d'un coup.</li></ul></div>
     <div id="blocks-list"></div>
   </section>
 
@@ -2951,7 +2956,46 @@ function climbForm(b){
 }
 function renderBlocs(){
   const box=document.getElementById("blocks-list");if(!box)return;box.innerHTML="";
+  blockTimeline(document.getElementById("blocks-timeline"));
   TBLOCKS.forEach(b=>box.append(el("div",{class:"panel"},blockCard(b,false))));
+}
+
+/* ---------- Frise des blocs : où j'en suis, ce qui arrive, les jalons ---------- */
+const MILESTONES=[["2027-01-16","Nocturne"],["2027-03-28","Aquaterra"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
+function blockTimeline(host){
+  if(!host)return;host.innerHTML="";
+  const W=Math.max(300,host.clientWidth||340),H=104,ml=6,mr=6,y=50,bh=18;
+  const t0=parse(TBLOCKS[0].from).getTime(),t1=parse(TBLOCKS.at(-1).to).getTime()+864e5;
+  const X=d=>ml+(parse(d).getTime()-t0)/(t1-t0)*(W-ml-mr);
+  const svg=sv("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Frise des blocs jusqu'à Corte",class:"frise"});
+  const col={valide:"var(--accent)",justesse:"#d08a2c",rate:"var(--hard)",encours:"var(--accent)",avenir:"var(--line)"};
+  TBLOCKS.forEach(b=>{const st=blockStatus(b).state;const x0=X(b.from),x1=X(PRO.shift(b.to,1));
+    const r=sv("rect",{x:x0+1,y,width:Math.max(2,x1-x0-2),height:bh,rx:5,fill:col[st],"fill-opacity":st==="encours"?1:st==="avenir"?1:.55});
+    if(st==="encours"){r.setAttribute("stroke","var(--ink)");r.setAttribute("stroke-width","1.5")}
+    const a=sv("a",{href:"#blocs"});a.append(r);
+    const tx=sv("text",{x:(x0+x1)/2,y:y+13,"text-anchor":"middle",class:"fr-n",fill:st==="avenir"?"var(--muted)":"#fff"});tx.textContent=String(b.n);a.append(tx);
+    const ti=sv("title");ti.textContent="Bloc "+b.n+" · "+b.name+" · "+STATE_TXT[st];a.append(ti);svg.append(a)});
+  /* mois */
+  for(let d=new Date(Date.UTC(2026,11,1));d.getTime()<t1;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))){const x=X(iso(d));if(x<ml+4)continue;
+    svg.append(sv("line",{x1:x,x2:x,y1:y+bh+2,y2:y+bh+6,stroke:"var(--muted)","stroke-width":1}));
+    const t=sv("text",{x,y:y+bh+17,"text-anchor":"middle",class:"fr-m"});t.textContent=MABR[d.getUTCMonth()].replace(".","");svg.append(t)}
+  /* jalons : losanges au-dessus, étiquettes sur 2 rangs */
+  MILESTONES.forEach(([d,name],i)=>{const x=X(d);const done=d<iso(TODAY);const last=i===MILESTONES.length-1;
+    svg.append(sv("line",{x1:x,x2:x,y1:y-14,y2:y+bh,stroke:last?"var(--race)":"var(--muted)","stroke-width":last?2:1,"stroke-dasharray":last?"":"2 2"}));
+    svg.append(sv("path",{d:`M${x} ${y-20} l5 5 l-5 5 l-5 -5 z`,fill:done?"var(--accent)":last?"var(--race)":"var(--surface)",stroke:last?"var(--race)":"var(--ink)","stroke-width":1.2}));
+    const row=i%2;const t=sv("text",{x:last?x:x,y:row?8:22,"text-anchor":last?"end":"middle",class:"fr-l"+(last?" fr-goal":"")});
+    t.textContent=(last?"🏁 ":"")+name+" "+parse(d).getUTCDate()+"/"+(parse(d).getUTCMonth()+1);svg.append(t)});
+  /* aujourd'hui */
+  const tx=X(iso(TODAY));if(tx>=ml&&tx<=W-mr){svg.append(sv("line",{x1:tx,x2:tx,y1:y-4,y2:y+bh+4,stroke:"var(--ink)","stroke-width":2.5}));
+    svg.append(sv("path",{d:`M${tx-5} ${y+bh+26} l5 -7 l5 7 z`,fill:"var(--ink)"}));
+    const t=sv("text",{x:Math.min(Math.max(tx,24),W-24),y:y+bh+38,"text-anchor":"middle",class:"fr-today"});t.textContent="toi";svg.append(t)}
+  host.append(svg);
+  const cur=blockNow();const nxt=TBLOCKS.find(b=>b.from>iso(TODAY));const ms=MILESTONES.find(m=>m[0]>=iso(TODAY));
+  const line=el("p",{class:"fr-cap"});
+  if(cur)line.append(el("b",{text:"Bloc "+cur.n+" · "+cur.name}),", encore "+(Math.round((parse(cur.to)-TODAY)/864e5)+1)+" j");
+  if(nxt)line.append(" → ensuite ",el("b",{text:nxt.name})," le "+shortDate(parse(nxt.from)));
+  if(ms)line.append(el("br"),"Prochain jalon : "+ms[1]+" dans "+Math.round((parse(ms[0])-TODAY)/864e5)+" j");
+  host.append(line);
 }
 /* ---------- En-tête : objectif toujours visible ---------- */
 function nextCheckpoint(){return Object.keys(GOALS).sort().find(d=>d>=iso(TODAY))}
@@ -2997,7 +3041,7 @@ function renderFeedback(){
 function renderBlockHome(){
   const box=document.getElementById("block-box");if(!box)return;box.innerHTML="";const b=blockNow();
   if(!b){box.hidden=true;return}box.hidden=false;
-  box.append(blockCard(b,true),el("a",{href:"#blocs",class:"goto",text:"Tous les blocs →"}));
+  const fr=el("div",{class:"frisebox"});box.append(el("div",{class:"eyebrow",text:"Ta route jusqu'à Corte"}),fr,blockCard(b,true),el("a",{href:"#blocs",class:"goto",text:"Tous les blocs →"}));blockTimeline(fr);
 }
 function renderSeason(){
   const box=document.getElementById("season-box");if(!box)return;box.innerHTML="";
@@ -3102,7 +3146,7 @@ function show(){
   renderGoalBar();
 }
 window.addEventListener("hashchange",()=>{show();window.scrollTo(0,0)});
-let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curView==="progres")renderProgress();if(curView==="accueil")renderHome()},200)});
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curView==="progres")renderProgress();if(curView==="accueil")renderHome();if(curView==="blocs")renderBlocs()},200)});
 document.getElementById("site-t").onclick=()=>{site="t";store.set("site",site);renderPlanning()};
 document.getElementById("site-p").onclick=()=>{site="p";store.set("site",site);renderPlanning()};
 document.getElementById("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderPlanning()};
