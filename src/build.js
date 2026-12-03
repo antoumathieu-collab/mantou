@@ -17,25 +17,9 @@ must('  --race:#7a3fa0; --race-soft:#efe4f6; --rest:#eef1ee;','  --race:#7a3fa0;
 m=m.split('--rest:#202925; color-scheme:dark').join('--rest:#202925; --s1:#3f9a70; --s2:#a46ccc; color-scheme:dark');
 must('</style>',read("_extra.css")+'\n</style>');
 
-must(m.slice(m.indexOf('  <nav class="tabs"'),m.indexOf('</nav>')+6),`  <div class="navwrap">
-    <nav class="tabs" id="nav-main" aria-label="Sections"></nav>
-    <nav class="subtabs" id="nav-sub" aria-label="Sous-sections" hidden></nav>
-  </div>`);
-must('  </section>\n\n  <!-- COURSES -->',`    <div class="panel">
-      <h3>Dans le calendrier de ton iPhone</h3>
-      <p class="small">Abonne-toi une fois : les séances apparaissent dans l'app Calendrier, et elles se mettent à jour quand le planning change.</p>
-      <div id="ics-box"></div>
-    </div>
-    <div class="panel">
-      <h3>Mes blocs d'alternance</h3>
-      <p class="small">Indique tes périodes à Tarbes et à Périgueux : chaque séance prend automatiquement la bonne version (dénivelé, tapis, côtes).</p>
-      <div id="alt-box"></div>
-    </div>
-  </section>
 
-  <!-- COURSES -->`);
+
 must('  <!-- ROUTINE COURSE -->',read("_new_sections.html")+'\n  <!-- ROUTINE COURSE -->');
-must('<h2>Entraîner l\'estomac jusqu\'à la Diag</h2>','<h2>Entraîner l\'estomac jusqu\'à la Diag</h2>\n      <p><a href="#calcul">Calcule ta nutrition pour n\'importe quel effort dans l\'onglet Calcul nutrition →</a></p>');
 
 const scripts=(pwa)=>`<script>const IS_PWA=${pwa};</script>\n<script>\n${planJs}\n</script>\n<script>\n${nutriJs}\n</script>\n<script>\n${appJs}\n</script>\n`;
 
@@ -81,7 +65,7 @@ self.addEventListener("fetch",e=>{
 `);
 for(const f of ["manifest.webmanifest","LISEZ-MOI.txt"])fs.copyFileSync(path.join(SRC,"static",f),path.join(OUT,f));
 for(const f of fs.readdirSync(path.join(SRC,"static","icons")))fs.copyFileSync(path.join(SRC,"static","icons",f),path.join(OUT,"icons",f));
-fs.mkdirSync(path.join(OUT,"widget"),{recursive:true});for(const f of fs.readdirSync(path.join(SRC,"static","widget")))fs.copyFileSync(path.join(SRC,"static","widget",f),path.join(OUT,"widget",f));
+
 
 /* ---- Calendriers .ics ---- */
 const P=require(path.join(SRC,"plan.js"));

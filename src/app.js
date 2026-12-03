@@ -1,9 +1,9 @@
 /* ---------- Appli : état, stockage ---------- */
-const {parse,iso,addDays,MONTHS,DAYS,SITE,RACES,COURSES,PACKS,CHECK}=PLAN;
+const {parse,iso,addDays,MONTHS,DAYS,SITE,RACES,CHECK}=PLAN;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   json(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},setJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let site=store.get("site","t")==="p"?"p":"t";
-let mode=store.get("mode","race")==="base"?"base":"race";
+const mode="race";
 let logs=store.json("logs",{});
 let weights=store.json("weights",[]);
 const HEIGHT=1.79;
@@ -352,13 +352,6 @@ function renderReglages(){
   document.getElementById("g-status").textContent=store.get("gStatus","Pas encore synchronisé.");
   document.getElementById("ics-status").textContent=store.get("icsStatus","Calendrier pas encore envoyé.");
   renderIcs();
-  const wc=document.getElementById("w-copy"),wok=document.getElementById("w-ok");
-  let wcode=null;const wget=fetch("widget/chargeur.js",{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>wcode=t).catch(()=>null);
-  const fail=()=>wok.textContent="Copie impossible ici : touche « Voir le code », sélectionne tout et copie.";
-  wc.onclick=()=>{try{
-    if(wcode){navigator.clipboard.writeText(wcode).then(()=>wok.textContent="Code copié ✓ Colle-le dans Scriptable.",fail);return}
-    if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"text/plain":wget.then(t=>{if(!t)throw 0;return new Blob([t],{type:"text/plain"})})})]).then(()=>wok.textContent="Code copié ✓ Colle-le dans Scriptable.",fail);return}
-    fail()}catch(e){fail()}};
   document.getElementById("ics-send").onclick=()=>{document.getElementById("ics-status").textContent="Envoi…";uploadIcs(true)};
   document.getElementById("g-form").onsubmit=e=>{e.preventDefault();store.set("appKey",k.value.trim());document.getElementById("g-status").textContent="Clé enregistrée.";garminSync(true)};
   document.getElementById("g-sync").onclick=()=>garminSync(true);
@@ -596,6 +589,44 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 },800)}
 
 /* ---------- Fiche séance ---------- */
+
+
+/* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
+const BLOCK_HINTS={
+ "2026-12-24":["test","🧪 Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas, puis le reste en Z2. L'appli calcule ton allure à 150 bpm (critère du bloc Fondation)."],
+ "2027-01-14":["test","🧪 Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 5'25/km ou mieux."],
+ "2027-02-27":["test","🧪 Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
+ "2027-03-20":["test","🧪 Côte test, 2e passage : même montée, même échauffement. Plus vite qu'en février = critère validé."]
+};
+function blockAdapt(s,date){
+  const k=iso(date);const h=BLOCK_HINTS[k];if(h&&s.kind!=="rest"){s.banners.push(["good",h[1]]);return}
+  const b=blockNow(k);if(!b||s.kind==="rest")return;const dow=(date.getUTCDay()+6)%7;
+  const long=/Sortie longue/.test(s.title)&&PRO.parseMin(s.dur)>=150;
+  if(long&&(b.n===2||b.n===4))s.banners.push(["good","🍌 Entraîne ton ventre : un gel ou une pâte de fruits toutes les 40 min dès la 1re heure"+(b.n===4?", vise 60 g de glucides par heure.":".")]);
+  if(long&&(b.n===3||b.n===5))s.banners.push(["good","🥢 Sortie en montagne avec les bâtons : poussée à deux temps dans les raidards, range-les et ressors-les en courant. Finis par 20 min de descente à pas courts."]);
+  if(b.n===1&&s.kind==="easy"&&!long&&dow!==5)s.banners.push(["good","🐢 Bloc Fondation : reste sous 150-155 bpm, même si ça te paraît lent. Termine par 6 lignes droites de 20 s pour garder les jambes vives."]);
+}
+/* ---------- Routines (échauffement, mobilité, chevilles, renfo descente) ---------- */
+const ROUTINES={
+ A:{name:"Échauffement trail · 10 min",items:["5 min de footing très lent","Montées de genoux, talons-fesses, pas chassés : 2 × 20 m chacun","Fentes marchées avec rotation du buste, 10 de chaque côté","Sauts sur place pieds joints, 2 × 15","3 lignes droites progressives de 15 s"]},
+ B:{name:"Mobilité après la course · 8 min",items:["Mollets contre un mur, 30 s par jambe, genou tendu puis fléchi","Fente basse (fléchisseurs de hanche), 30 s par côté","Pigeon pour le fessier, 30 s par côté","Chat-vache puis posture de l'enfant, 1 min","Balle de tennis sous le pied et sur les mollets, bouteille pleine sur les cuisses : 2 min après une sortie longue"]},
+ C:{name:"Chevilles et équilibre · 5 min",items:["Équilibre sur un pied, yeux fermés, 3 × 30 s par pied","Sur une serviette pliée : un pied, attraper un objet au sol, 3 × 8","Montées sur pointes sur une marche, descente en 3 s, 3 × 15"]},
+ D:{name:"Renfo descente (dans la salle)",items:["Squat, descente en 4 s, 4 × 8","Step-down lent d'une marche, 3 × 10 par jambe","Nordic curl (arrière des cuisses), 3 × 5","À partir d'avril : fentes sautées, 3 × 8 par jambe"]}
+};
+function routinesFor(s,date){
+  if(!s)return[];const dow=(date.getUTCDay()+6)%7;
+  if(s.kind==="hard"||s.kind==="race")return["A","B"];
+  if(s.kind==="gym")return s.withRun?["D","B"]:["D","C"];
+  if(s.kind==="rest")return dow===0?["C","B"]:["B"];
+  if(s.kind==="easy")return/Veille/.test(s.title)?["A"]:["B"];
+  return[];
+}
+function routinesBox(s,date){
+  const R=routinesFor(s,date);if(!R.length)return null;
+  const box=el("div",{class:"routines"});
+  R.forEach(k=>{const r=ROUTINES[k];const ul=el("ul");r.items.forEach(t=>ul.append(el("li",{text:t})));box.append(el("details",{},el("summary",{text:(k==="A"?"Avant : ":k==="B"?"Après : ":"")+r.name}),ul))});
+  return box;
+}
 function fillCard(c,date,withWeek){
   c.innerHTML="";
   const s=effSession(date);
@@ -615,6 +646,7 @@ function fillCard(c,date,withWeek){
     c.append(el("div",{class:"homesw"},seg,dflt))}}
   c.append(el("p",{text:s.text}));
   if(s.note)c.append(el("p",{class:"note",text:s.note}));
+  {const rb=routinesBox(s,date);if(rb)c.append(rb)}
   if(s.raceDate){const ru=raceInfo(s.raceDate);if(ru&&ru.url&&date>=TODAY)c.append(el("p",{class:"note"},"🔗 ",el("a",{href:ru.url,target:"_blank",rel:"noopener",text:ru.urlLabel||"Inscription"})))}
   if(s.kind==="hard"||repsOf(logs[iso(date)])){const rb=repsBox(date,s);if(rb)c.append(rb)}
   {const gl=garminLine(logs[iso(date)],s);if(gl)c.append(gl)}
@@ -641,13 +673,8 @@ let view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};
 function renderPlanning(){
   [FIRST,LAST]=PLAN.range(mode);
   if(selected>LAST)selected=LAST;
-  document.getElementById("mode-base").setAttribute("aria-pressed",mode==="base");
-  document.getElementById("mode-race").setAttribute("aria-pressed",mode==="race");
   document.getElementById("site-t").setAttribute("aria-pressed",site==="t");
   document.getElementById("site-p").setAttribute("aria-pressed",site==="p");
-  document.getElementById("mode-desc").textContent=mode==="race"
-    ?"Avec mes courses : les 3 checkpoints UTMB Index et le RT100K, puis l'été jusqu'au X-Trail Corrèze Dordogne (fin sept. 2027)."
-    :"Plan de base : les 3 checkpoints UTMB Index et le RT100K. Il s'arrête fin juillet 2027.";
   document.getElementById("month").textContent=MONTHS[view.m]+" "+view.y;
   const g=document.getElementById("grid");g.innerHTML="";
   ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(x=>g.append(el("div",{class:"dow",text:x})));
@@ -668,8 +695,6 @@ function renderPlanning(){
   document.getElementById("prev").disabled=!(first>FIRST);
   document.getElementById("next").disabled=!(new Date(Date.UTC(view.y,view.m+1,1))<=LAST);
   fillCard(document.getElementById("card"),selected,true);
-  const rl=document.getElementById("racelist");rl.innerHTML="";
-  PLAN.activeRaces(ctx()).forEach(r=>{const d=parse(r[0]);const sp=el("span",{text:r[1]+(r[4]?" (date estimée)":"")});if(r[5])sp.append(" · ",el("a",{href:r[5],target:"_blank",rel:"noopener",text:parse(r[0])<TODAY?"Site":"Inscription"}));rl.append(el("div",{},el("b",{text:shortDate(d)+" "+d.getUTCFullYear()}),sp))});
   renderIcs();
 }
 function renderIcs(){
@@ -691,7 +716,7 @@ function icsInto(box){
 
 /* ---------- Accueil ---------- */
 function renderHome(){
-  _pmc=null;renderFormPanel();
+  _pmc=null;renderGoalBar();renderWhy();renderFormPanel();
   const tp=document.getElementById("today-panel");tp.innerHTML="";
   renderWeekStrip();
   const [f,l]=PLAN.range(mode);
@@ -704,14 +729,8 @@ function renderHome(){
     if(late.length){const ul=el("div",{class:"late"},el("div",{class:"eyebrow",text:"Pas encore validées"}));
       late.forEach(([dd,s])=>ul.append(el("button",{type:"button",class:"latebtn",text:fmtDate(dd).replace(/ \d{4}$/,"")+" · "+s.title,onclick:()=>{selected=dd;view={y:dd.getUTCFullYear(),m:dd.getUTCMonth()};location.hash="#planning"}})));
       tp.append(ul)}
-    tp.append(el("a",{href:"#planning",text:"Voir tout le planning →"}));
   }
-  const nr=PLAN.activeRaces(ctx()).find(r=>parse(r[0])>=TODAY);
-  if(nr){const d2=parse(nr[0]);const days=Math.round((d2-TODAY)/864e5);
-    document.getElementById("next-race").textContent=days===0?"Aujourd'hui":"J-"+days;
-    document.getElementById("next-race-d").textContent=nr[1]+" · "+d2.getUTCDate()+" "+MONTHS[d2.getUTCMonth()]+(nr[4]?" (date estimée)":"");}
-  const da=Math.round((parse(PLAN.OBJ_DATE)-TODAY)/864e5);
-  document.getElementById("cd-main").textContent=da>0?"J-"+da:da===0?"Aujourd'hui":"Courue";
+  [renderMonday,renderFeedback,renderBlockHome,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(e)}});
 }
 
 
@@ -729,6 +748,8 @@ function examAdapt(s,date){
   }
   if(EXAMS[nx]&&s.kind!=="rest")s.banners.push(["warn","📚 Veille de DS ("+EXAMS[nx]+") : séance avant 19 h, pas d'intensité ajoutée, au lit avant 23 h."]);
   if(REVISION_DAYS[k]&&s.kind!=="rest")s.banners.push(["warn","📚 "+REVISION_DAYS[k]+(s.kind==="easy"&&/Sortie longue|Sortie Z2/.test(s.title)?" : pars à 8 h pour avoir fini avant.":" : cale la séance en dehors de ce créneau.")]);
+  try{edtAdapt(s,date)}catch(e){}
+  try{blockAdapt(s,date)}catch(e){}
 }
 /* ---------- Montée de volume : heures de course prévues / faites par semaine ---------- */
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
@@ -766,21 +787,6 @@ function renderWeekStrip(){
       el("p",{class:"small",text:"Course : "+fmtH(dn)+" / "+fmtH(pl)+" prévues"+(nxt?" · semaine pleine suivante : "+fmtH(nxt[3]):"")+" · pic : "+fmtH(peak[3])+" en "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][parse(peak[1]).getUTCMonth()]}))}
 }
 /* ---------- Courses, matériel, checklist ---------- */
-function renderCourses(){
-  const tb=document.getElementById("course-rows");tb.innerHTML="";
-  COURSES.forEach(c=>{const tr=document.createElement("tr");if(c[6])tr.className="key";
-    c.slice(0,6).forEach((v,i)=>{const td=document.createElement("td");
-      if(i===3||i===4){const t=document.createElement("span");t.className="tag "+(/^Oui|Doubl|^\d/.test(v)?"ok":/^Non|—/.test(v)?"no":"");t.innerHTML=v;td.appendChild(t)}else td.innerHTML=v;
-      tr.appendChild(td)});
-    const td=document.createElement("td");if(c[7])td.append(el("a",{href:c[7],target:"_blank",rel:"noopener",text:c[8]||"Lien"}));else td.textContent="—";tr.appendChild(td);
-    tb.appendChild(tr)});
-}
-let pk=store.get("pk","qp");if(!PACKS[pk])pk="qp";
-function renderPack(){
-  document.querySelectorAll("[data-pk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pk===pk));
-  const tb=document.getElementById("pk-rows");tb.innerHTML="";
-  PACKS[pk].forEach(r=>{const tr=el("tr",{class:r[0]==="Total"?"key":""});r.forEach(v=>tr.append(el("td",{text:v,style:r[0]==="Total"?"font-weight:600":null})));tb.append(tr)});
-}
 function renderChecklist(){
   const box=document.getElementById("checklist");box.innerHTML="";
   const st=store.json("check",{})||{};
@@ -894,6 +900,7 @@ function niceTicks(lo,hi,n){const span=hi-lo||1;const step0=span/n;const mag=Mat
 const SVGNS="http://www.w3.org/2000/svg";
 const sv=(tag,attrs={})=>{const e=document.createElementNS(SVGNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e};
 function chart(host,o){
+  if(!host)return;
   /* o: {type:"line"|"bar", series:[{name,color,points:[{x:Date,y,tip}]}], yFmt, invert, empty} */
   host.innerHTML="";host.classList.add("chart");
   const pts=o.series.flatMap(s=>s.points);
@@ -998,35 +1005,18 @@ function renderTrajectory(c1,c2){
 }
 function renderProgress(){
   const css=getComputedStyle(document.documentElement);const c1=css.getPropertyValue("--s1").trim()||"#1f7a52",c2=css.getPropertyValue("--s2").trim()||"#8a45b8";
-  const route=runLogs("route"),trail=runLogs("trail");
   const wk=weekStats();const last4=wk.slice(-4);const p4=last4.reduce((a,x)=>a+x.planned,0);const d4=last4.reduce((a,x)=>a+x.done,0);
-  const nDone=Object.values(logs).filter(v=>v.done).length;
   const ws=[...weights].sort((a,b)=>a.d<b.d?-1:1);
   try{renderTrajectory(c1,c2)}catch(e){console.warn(e)}
-  const tiles=document.getElementById("prog-tiles");tiles.innerHTML="";
-  const t=(v,l)=>tiles.append(el("div",{class:"tile"},el("b",{text:v}),el("span",{text:l})));
-  t(String(nDone),"séances validées");
-  t(p4?Math.round(d4/p4*100)+" %":"—","régularité, 4 dernières semaines");
-  t(route.length?fmtPace(Math.min(...route.map(x=>x.v.pace)))+"/km":"—","meilleure allure sur route");
-  t(ws.length?fr(ws.at(-1).kg)+" kg":"—",ws.length>1?((ws.at(-1).kg-ws[0].kg>=0?"+":"")+fr(ws.at(-1).kg-ws[0].kg)+" kg depuis le "+shortDate(parse(ws[0].d))):"poids actuel");
-  chart(document.getElementById("ch-route"),{type:"line",invert:true,paceTicks:true,label:"Allure sur route par séance",yFmt:v=>fmtPace(v),empty:"Valide une séance sur route avec ta vitesse pour voir ta courbe d'allure.",
-    series:[{name:"Allure route",color:c1,points:route.map(x=>({x:x.d,y:x.v.pace,tip:fmtPace(x.v.pace)+"/km · "+fr(3600/x.v.pace)+" km/h"+(x.v.dist?" · "+fr(x.v.dist,2)+" km":"")}))}]});
-  const tk=trail.map(x=>({x:x.d,y:3600/x.v.pace,tip:fr(3600/x.v.pace)+" km/h · "+fmtPace(x.v.pace)+"/km"+(x.v.dplus?" · "+x.v.dplus+" m D+":"")}));
-  const te=trail.filter(x=>x.v.dist&&x.v.dplus!=null).map(x=>{const kmh=3600/x.v.pace;const ke=kmh*(1+(x.v.dplus/100)/x.v.dist);return{x:x.d,y:ke,tip:fr(ke)+" km-effort/h"}});
-  chart(document.getElementById("ch-trail"),{type:"line",label:"Vitesse en trail par séance",yFmt:v=>fr(v),empty:"Valide une séance de trail pour suivre ta vitesse.",
-    series:te.length?[{name:"Vitesse (km/h)",color:c1,points:tk},{name:"Vitesse km-effort/h (si D+ saisi)",color:c2,points:te}]:[{name:"Vitesse (km/h)",color:c1,points:tk}]});
-  {const vol={};Object.entries(logs).forEach(([k,v])=>{if(!v.done||!isRunSport(v.sport)||!v.dist)return;const d=kd(k);const mon=addDays(d,-((d.getUTCDay()+6)%7));const key=iso(mon);vol[key]=(vol[key]||0)+v.dist});
-   const pts=Object.keys(vol).sort().filter(k=>k>="2026-09-01").map(k=>({x:addDays(parse(k),3),y:Math.round(vol[k]*10)/10,tip:"Semaine du "+shortDate(parse(k))+" : "+fr(vol[k])+" km de course (séances du plan + hors plan)"}));
-   chart(document.getElementById("ch-vol"),{type:"bar",label:"Volume de course par semaine",yFmt:v=>v+" km",empty:"Le volume apparaît dès que tes séances ont une distance (saisie ou montre).",series:[{name:"km",color:c1,points:pts}]});}
+  try{renderRecords()}catch(e){console.warn(e)}
+  try{renderAero(c1,c2)}catch(e){console.warn(e)}
   {const W=PLAN.weeksFor("base").filter(w=>w[1]>="2026-11-16");const cur=iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7)));
    const plan=W.map(w=>({x:addDays(parse(w[1]),3),y:w[3],tip:"Semaine du "+shortDate(parse(w[1]))+" ("+w[2]+") : "+fmtH(w[3])+" prévues"}));
    const done=W.filter(w=>w[1]<=cur).map(w=>{const h=weekHours(parse(w[1]));return{x:addDays(parse(w[1]),3),y:Math.round(h*10)/10,tip:"Semaine du "+shortDate(parse(w[1]))+" : "+fmtH(h)+" courues sur "+fmtH(w[3])+" prévues"}});
    chart(document.getElementById("ch-hours"),{type:"line",label:"Heures de course par semaine",yFmt:v=>v+" h",dots:false,yMin:0,empty:"",series:[{name:"Prévu",color:c2,points:plan},{name:"Couru",color:c1,points:done}]});
    const last=W.filter(w=>w[1]<cur).slice(-3);const note=document.getElementById("hours-note");
    if(note&&last.length){const r=last.reduce((a,w)=>a+weekHours(parse(w[1])),0)/last.reduce((a,w)=>a+w[3],0);
-     note.textContent="3 dernières semaines : "+Math.round(r*100)+" % du volume prévu. "+(r>=0.85?"Tu suis la montée, continue.":r>=0.65?"Un peu en dessous : garde en priorité la sortie longue et le footing du jeudi.":"Bien en dessous : ne cherche pas à rattraper, l'appli allège la semaine pour repartir sur une base tenable.")}}
-  chart(document.getElementById("ch-reg"),{type:"bar",label:"Régularité par semaine",yFmt:v=>v+" %",empty:"La régularité s'affiche dès la première semaine du plan.",
-    series:[{name:"Séances faites",color:c1,points:wk.map(x=>({x:addDays(x.d,3),y:x.pct,tip:"Semaine "+x.w[0]+" : "+x.done+"/"+x.planned+" séances ("+x.pct+" %)"}))}]});
+     note.textContent="3 dernières semaines : "+Math.round(r*100)+" % du volume prévu"+(p4?", "+Math.round(d4/p4*100)+" % des séances faites sur 4 semaines":"")+". "+(r>=0.85?"Tu suis la montée, continue.":r>=0.65?"Un peu en dessous : garde en priorité la sortie longue et le footing du jeudi.":"Bien en dessous : ne cherche pas à rattraper, l'appli allège la semaine pour repartir sur une base tenable.")}}
   chart(document.getElementById("ch-weight"),{type:"line",label:"Poids",yFmt:v=>fr(v),empty:"Ajoute une pesée pour suivre ton poids.",
     series:[{name:"Poids",color:c1,points:ws.map(w=>({x:parse(w.d),y:w.kg,tip:fr(w.kg)+" kg · IMC "+fr(w.kg/(HEIGHT*HEIGHT))}))}]});
   renderStrength(c1);renderQuality(c1,c2);
@@ -1113,31 +1103,6 @@ function routeRefs(){return Object.entries(logs).filter(([k,v])=>v.done&&v.pace&
 function bestTen(){const t=PREDICT.tenKm(routeRefs(),TODAY);return t.length?t[0]:null}
 function predictRace(ri){const b=bestTen();if(!b||!ri||!ri.dist)return null;return PREDICT.timeFor(b.t10,ri.dist,ri.dplus||0,ri.terrain||"roulant")}
 const terrainSel=(id,val)=>{const s=el("select",{id});Object.entries(PREDICT.TERRAINS).forEach(([k,t])=>s.append(el("option",{value:k,text:t.name})));s.value=val||"roulant";return s};
-function renderTemps(){
-  const refBox=document.getElementById("t-ref");refBox.innerHTML="";
-  const list=PREDICT.tenKm(routeRefs(),TODAY);const b=list[0];
-  if(!b){refBox.append(el("p",{text:"Aucune référence pour l'instant. Valide une séance sur route avec sa distance et un ressenti (8 à 10 si c'était à fond), ou ajoute une course passée dans Progression."}));
-    ["t-std","t-races"].forEach(id=>document.getElementById(id).innerHTML="");return}
-  refBox.append(el("p",{class:"lead"},"Ta référence : ",el("b",{text:b.title}),", "+fr(b.dist,2)+" km en "+PREDICT.fmtLong(b.sec)+" ("+shortDate(b.date)+(b.rpe?", ressenti "+b.rpe:"")+"). Équivalent 10 km : ",el("b",{text:PREDICT.fmtLong(b.t10)}),"."));
-  if(!b.reliable)refBox.append(el("p",{class:"small",text:"Fiabilité moyenne : cette référence n'est pas un effort à fond (ressenti < 8). Les temps sont corrigés, mais un vrai test (5 ou 10 km à fond) les rendra plus justes."}));
-  if(list.length>1)refBox.append(el("p",{class:"small",text:"Autres références prises en compte : "+list.slice(1,4).map(x=>x.title+" → 10 km en "+PREDICT.fmtLong(x.t10)).join(" · ")}));
-  const tbl=(head,rows)=>{const t=el("table");t.append(el("thead",{},el("tr",{},...head.map(h=>el("th",{text:h})))));const tb=el("tbody");rows.forEach(r=>{const tr=el("tr",{class:r.cls||""});r.cells.forEach(c=>tr.append(el("td",{},c)));tb.append(tr)});t.append(tb);return el("div",{class:"tbl"},t)};
-  const std=[["5 km",5],["10 km",10],["Semi-marathon",21.0975],["Marathon",42.195]].map(([n,d])=>{const r=PREDICT.timeFor(b.t10,d,0,"route");return{cells:[n,PREDICT.fmtLong(r.sec),fmtPace(r.pace)+"/km",PREDICT.fmt(r.lo)+" à "+PREDICT.fmt(r.hi)]}});
-  const s=document.getElementById("t-std");s.innerHTML="";s.append(tbl(["Distance","Temps théorique","Allure","Fourchette"],std));
-  const rows=allRaceInfos().filter(r=>r.dist&&!(r.hidden)).map(r=>{const p=PREDICT.timeFor(b.t10,r.dist,r.dplus||0,r.terrain||"roulant");
-    return{cls:parse(r.date)<TODAY?"past":"",cells:[r.name+(r.user?" (ajoutée)":""),shortDate(parse(r.date))+" "+r.date.slice(0,4),fr(r.dist,1)+" km · "+(r.dplus||0)+" m"+(r.est?" (D+ estimé)":""),PREDICT.TERRAINS[r.terrain||"roulant"].name,el("b",{text:PREDICT.fmt(p.sec)}),PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi),fr(p.kmh)+" km/h"]}});
-  const rc=document.getElementById("t-races");rc.innerHTML="";rc.append(tbl(["Course","Date","Format","Terrain","Temps théorique","Fourchette","Vitesse"],rows));
-}
-function initWhatIf(){
-  const box=document.getElementById("t-whatif");
-  const d=el("input",{type:"number",id:"wi-dist",inputmode:"decimal",step:"0.1",min:"1",value:"42"}),dp=el("input",{type:"number",id:"wi-dplus",inputmode:"numeric",step:"10",min:"0",value:"2000"});
-  const ts=terrainSel("wi-terrain","montagne");const out=el("p",{class:"lead","aria-live":"polite"});
-  const go=()=>{const b=bestTen();if(!b){out.textContent="Il faut d'abord une référence sur route.";return}const r=PREDICT.timeFor(b.t10,+d.value||0,+dp.value||0,ts.value);
-    out.textContent="Temps théorique : "+PREDICT.fmt(r.sec)+" (fourchette "+PREDICT.fmt(r.lo)+" à "+PREDICT.fmt(r.hi)+"), soit "+fr(r.kmh)+" km/h et "+fr(r.ke)+" km-effort."};
-  [d,dp,ts].forEach(x=>x.oninput=go);
-  box.append(el("div",{class:"fields"},el("label",{for:"wi-dist"},el("span",{text:"Distance (km)"}),d),el("label",{for:"wi-dplus"},el("span",{text:"D+ (m)"}),dp),el("label",{for:"wi-terrain"},el("span",{text:"Terrain"}),ts)),out);
-  box._go=go;
-}
 
 
 /* ---------- Stratégie de course ---------- */
@@ -1208,69 +1173,23 @@ function renderStrategy(){
 
 /* ---------- Accueil : check-in du matin et forme du jour ---------- */
 let editCheckin=false,inHome=false;
-const Q3=[["sleep","Sommeil",["Très mauvais","Mauvais","Moyen","Bon","Excellent"],1],["legs","Jambes",["Très lourdes","Lourdes","Normales","Bonnes","Fraîches"],1],["pain","Douleur",["Aucune","Légère","Gênante","Forte"],0]];
+
+const FEEL=[["top","😀 En forme",{legs:5,pain:0}],["mid","😐 Moyen",{legs:2,pain:0}],["low","😣 Pas bien",{legs:1,pain:2}]];
 function renderFormPanel(){
-  const box=document.getElementById("form-panel");if(!box)return;box.innerHTML="";box.className="panel hero";
+  const box=document.getElementById("form-panel");if(!box)return;box.innerHTML="";box.className="panel feel";
   const k=iso(TODAY);const c=checkins[k];const r=readinessFor(TODAY);
-  const ring=el("div",{class:"ring big "+r.level},el("b",{text:String(r.score)}),el("span",{text:"/100"}));
-  const head=el("div",{class:"readyhead"},ring,el("div",{},el("div",{class:"eyebrow",text:fmtDate(TODAY)}),
-    el("h2",{text:!r.answered?"Comment tu te sens ?":r.level==="vert"?"Feu vert":r.level==="orange"?"Forme moyenne":"Récupération"}),
-    el("p",{class:"small",text:r.answered?(r.level==="vert"?"Séance comme prévue.":"Ta séance est adaptée automatiquement."):(r.rhr||r.hrv?"Score provisoire d'après ta montre. Réponds en 10 secondes pour l'affiner.":"Réponds en 10 secondes : ta séance s'adapte toute seule.")})));
-  if(!r.answered)ring.classList.add("pending");
-  box.append(head);
-  const watch=[];if(r.rhr)watch.push("FC réveil "+r.rhr+(r.rhrAvg?" (moy. "+r.rhrAvg+")":""));if(r.hrv)watch.push("VFC "+Math.round(r.hrv)+" ms"+(r.hrvAvg?" (moy. "+r.hrvAvg+")":""));if(r.sleepH)watch.push("sommeil "+String(r.sleepH).replace(".",",")+" h");if(r.sleepScore)watch.push("score "+r.sleepScore);
+  const cur=c&&c.feel;
+  box.append(el("span",{class:"lbl",text:c?(r.level==="vert"?"Feu vert : séance comme prévue.":r.level==="orange"?"Séance allégée automatiquement.":"Récupération : la séance est remplacée."):"Comment tu te sens ? (facultatif)"}));
+  const seg=el("div",{class:"seg",role:"group","aria-label":"Comment tu te sens"});
+  FEEL.forEach(([id,t,ans])=>seg.append(el("button",{type:"button","aria-pressed":String(cur===id),text:t,onclick:()=>{
+    if(cur===id){delete checkins[k]}else{checkins[k]=Object.assign({feel:id,at:Date.now()},ans)}saveCheckins();if(checkins[k])postAnswer(k,checkins[k]);uploadIcs();renderHome()}})));
+  box.append(seg);
+  const watch=[];if(r.rhr)watch.push("FC réveil "+r.rhr+(r.rhrAvg?" (moy. "+r.rhrAvg+")":""));if(r.hrv)watch.push("VFC "+Math.round(r.hrv)+" ms");if(r.sleepH)watch.push("sommeil "+String(r.sleepH).replace(".",",")+" h");
+  const rec=recoveryState(TODAY);if(rec)watch.push("récup après "+rec.name+" : jour "+rec.i+"/"+rec.N);
   if(watch.length)box.append(el("p",{class:"watch",text:"⌚ "+watch.join(" · ")}));
-  const rec=recoveryState(TODAY);
-  if(rec)box.append(el("p",{class:"watch",text:"🔄 Récup après "+rec.name+" : jour "+rec.i+"/"+rec.N+(rec.note?" · "+rec.note:"")}));
-  if(c&&!editCheckin){
-    if(r.reasons.length){const ul=el("ul",{class:"why"});r.reasons.forEach(t=>ul.append(el("li",{class:r.level==="rouge"?"bad":"warn",text:t})));box.append(ul)}
-    box.append(el("button",{type:"button",class:"linkbtn",text:"Modifier mes réponses",onclick:()=>{editCheckin=true;renderFormPanel()}}));return;
-  }
-  const draft=Object.assign({legs:3,pain:0,sleep:null},c||{});
-  const noWatchSleep=!(r.sleepH||r.sleepScore);
-  Q3.forEach(([key,label,opts,base])=>{
-    if(key==="sleep"&&!noWatchSleep&&draft.sleep==null){}
-    const seg=el("div",{class:"seg scale",role:"group","aria-label":label});
-    opts.forEach((t,i)=>{const v=i+base;const b=el("button",{type:"button","aria-pressed":String(draft[key]===v),title:t,text:key==="pain"?["0","1","2","3"][i]:String(v)});
-      b.onclick=()=>{draft[key]=draft[key]===v&&key==="sleep"?null:v;[...seg.children].forEach((x,j)=>x.setAttribute("aria-pressed",String(draft[key]===j+base)));lab.textContent=lt()};seg.append(b)});
-    const lt=()=>label+" : "+(draft[key]==null?(key==="sleep"?(noWatchSleep?"à remplir":"selon la montre"):"—"):opts[draft[key]-base]);
-    const lab=el("span",{class:"lbl",text:lt()});box.append(el("div",{class:"qrow"},lab,seg));
-  });
-  box.append(el("button",{type:"button",class:"btn primary wide",text:"Valider",onclick:()=>{const ans={legs:draft.legs,pain:draft.pain,at:Date.now()};if(draft.sleep!=null)ans.sleep=draft.sleep;
-    checkins[k]=ans;saveCheckins();editCheckin=false;postAnswer(k,ans);uploadIcs();renderHome()}}));
 }
 
 /* ---------- Forme et charge ---------- */
-function renderForme(){
-  const css=getComputedStyle(document.documentElement);const c1=css.getPropertyValue("--s1").trim(),c2=css.getPropertyValue("--s2").trim();
-  const good=css.getPropertyValue("--accent").trim(),bad=css.getPropertyValue("--hard").trim();
-  _pmc=null;const p=pmcNow();const f=formNow();const z=PRO.tsbZone(f.tsb);
-  const tiles=document.getElementById("fo-tiles");tiles.innerHTML="";
-  const t=(v,l,cls)=>tiles.append(el("div",{class:"tile "+(cls||"")},el("b",{text:v}),el("span",{text:l})));
-  t(String(Math.round(f.ctl)),"Forme (charge chronique, 42 j)");
-  t(String(Math.round(f.atl)),"Fatigue (charge aiguë, 7 j)");
-  t((f.tsb>=0?"+":"")+Math.round(f.tsb),"Fraîcheur : "+z.name.toLowerCase(),"z-"+z.z);
-  t(f.acwr?f.acwr.toFixed(2).replace(".",","):"—","Ratio aiguë / chronique",f.acwr>1.5?"z-surcharge":f.acwr&&f.acwr<0.8?"z-tres-frais":"");
-  {const rr=Math.round(f.ramp*10)/10;t((rr>0?"+":"")+fr(rr===0?0:rr,1),"Évolution de la forme sur 7 j",f.ramp>8?"z-surcharge":"")}
-  const al=document.getElementById("fo-alerts");al.innerHTML="";const A=[];
-  if(f.acwr>1.5)A.push(["bad","Ta charge des 7 derniers jours est "+Math.round((f.acwr-1)*100)+" % au-dessus de ta charge habituelle : c'est la zone où le risque de blessure grimpe. Allège 2-3 jours."]);
-  else if(f.acwr>1.3)A.push(["warn","Charge en hausse rapide (ratio "+f.acwr.toFixed(2).replace(".",",")+") : reste vigilant aux douleurs."]);
-  if(f.ramp>8)A.push(["warn","La forme monte de plus de 8 points par semaine : progression trop rapide pour durer."]);
-  if(f.tsb<-30)A.push(["bad","Fraîcheur très basse : fatigue accumulée. Le plan s'allège automatiquement."]);
-  if(f.acwr&&f.acwr<0.8&&f.ctl>15)A.push(["warn","Charge récente faible par rapport à ta base : tu perds de la forme si ça dure."]);
-  if(!A.length)A.push(["good","Rien d'anormal : ta charge progresse dans une zone raisonnable."]);
-  A.forEach(([lv,tx])=>al.append(el("p",{class:"banner "+lv,text:tx})));
-  const last=p.filter(x=>x.d>=PRO.shift(iso(TODAY),-120));
-  chart(document.getElementById("ch-ctl"),{type:"line",label:"Forme et fatigue",yFmt:v=>String(Math.round(v)),empty:"Pas encore de séances.",
-    series:[{name:"Forme (42 j)",color:c1,points:last.map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"Forme "+Math.round(x.ctl)}))},{name:"Fatigue (7 j)",color:c2,points:last.map(x=>({x:parse(x.d),y:Math.round(x.atl*10)/10,tip:"Fatigue "+Math.round(x.atl)}))}],dots:false,yMin:0});
-  chart(document.getElementById("ch-tsb"),{type:"bar",label:"Fraîcheur",yFmt:v=>(v>0?"+":"")+Math.round(v),empty:"Pas encore de séances.",
-    series:[{name:"Fraîcheur",color:c1,points:last.filter((x,i)=>i%2===0||last.length<60).map(x=>({x:parse(x.d),y:Math.round(x.tsb),color:x.tsb<-30?bad:x.tsb<-10?c1:good,tip:"Fraîcheur "+(x.tsb>=0?"+":"")+Math.round(x.tsb)+" · "+PRO.tsbZone(x.tsb).name}))}]});
-  const wl=wellList().filter(w=>w.date>=PRO.shift(iso(TODAY),-90));
-  chart(document.getElementById("ch-hrv"),{type:"line",label:"VFC",dots:false,yFmt:v=>Math.round(v)+" ms",empty:"La VFC arrive avec la synchro de la montre si elle la mesure la nuit.",series:[{name:"VFC",color:c1,points:wl.filter(w=>w.hrv).map(w=>({x:parse(w.date),y:w.hrv,tip:"VFC "+Math.round(w.hrv)+" ms"}))}]});
-  chart(document.getElementById("ch-rhr"),{type:"line",label:"FC au repos",dots:false,yFmt:v=>Math.round(v)+"",empty:"La FC au repos arrive avec la synchro de la montre.",series:[{name:"FC repos",color:c2,points:wl.filter(w=>w.rhr).map(w=>({x:parse(w.date),y:w.rhr,tip:"FC repos "+Math.round(w.rhr)}))}]});
-  const rd=Object.keys(checkins).sort().filter(k=>k>=PRO.shift(iso(TODAY),-90)).map(k=>{const r=SCORE.compute({date:k,ans:checkins[k],well:wellList()});return{x:parse(k),y:r.score,tip:"Forme du jour "+r.score+"/100 ("+r.level+")"}});
-  chart(document.getElementById("ch-ready"),{type:"line",label:"Forme du jour",yMin:0,yMax:100,yFmt:v=>Math.round(v)+"",empty:"Fais ton check-in du matin sur l'accueil pour suivre ta forme du jour.",series:[{name:"Forme du jour",color:c1,points:rd}]});
-}
 
 /* ---------- Blocs d'alternance ---------- */
 function renderBlocks(){
@@ -1385,13 +1304,257 @@ function initAddRace(){
   box.append(raceForm(null,v=>{userRaces.push(v);saveRaces();initAddRace();renderMesCourses();document.getElementById("mc-msg").textContent=v.name+" ajoutée : elle apparaît dans le planning et dans les temps théoriques."}));
 }
 
+
+/* ======================================================================
+   COACH : objectif visible, blocs à valider, records, retours de séance
+   ====================================================================== */
+const RT_KM=69,RT_DP=3950,SEASON_START="2026-09-01";
+let climbTests=store.json("climbTests",[]),blockChecks=store.json("blockChecks",{});
+const saveClimb=()=>store.setJson("climbTests",climbTests),saveBlockChecks=()=>store.setJson("blockChecks",blockChecks);
+const fmtHM=sec=>{const m=Math.round(sec/60);const h=Math.floor(m/60);return h?h+" h "+String(m%60).padStart(2,"0"):m+" min"};
+const fmtMS=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+" min "+String(sec%60).padStart(2,"0")};
+/* Séances de course (montre ou saisie) */
+function runList(){
+  return Object.entries(logs).filter(([k,v])=>v&&v.done&&isRunSport(v.sport)&&(v.time||(v.pace&&v.dist)))
+    .map(([k,v])=>({k,d:k.slice(0,10),v,sec:v.time||v.pace*v.dist,km:v.dist||0,dp:v.dplus||0,hr:v.hr||null}))
+    .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+}
+const isRaceLog=r=>/^Course\b|COURSE/.test(r.v.title||"")||!!GOALS[r.d];
+/* Allure estimée à 150 bpm (s/km) : footings de 30 min et plus, plutôt plats, hors fractionné et course */
+function aeroOf(r){
+  const v=r.v;if(!v.time||!v.dist||!v.hr)return null;
+  if(v.time<1800||v.hr<120||v.hr>178)return null;
+  if((v.dplus||0)/v.dist>20)return null;
+  const pace=v.time/v.dist;if(pace>450||pace<200)return null;
+  if(isIntervalLog(v)||isRaceLog(r))return null;
+  return pace*v.hr/150;
+}
+function aeroPoints(){return runList().map(r=>({d:r.d,r,a:aeroOf(r)})).filter(x=>x.a)}
+
+function aeroAt(day,span=28){const lo=PRO.shift(day,-span);const v=aeroPoints().filter(x=>x.d>lo&&x.d<=day).map(x=>x.a);return v.length>=2?median(v):null}
+function renderAero(c1,c2){
+  const pts=aeroPoints().filter(x=>x.d>=SEASON_START);
+  const roll=pts.map(x=>({x:parse(x.d),y:Math.round(aeroAt(x.d)||x.a),tip:"moyenne 4 semaines "+fmtPace(aeroAt(x.d)||x.a)+"/km"}));
+  chart(document.getElementById("ch-aero"),{type:"line",invert:true,paceTicks:true,label:"Allure à 150 bpm",yFmt:v=>fmtPace(v),
+    empty:"Il faut des footings avec la fréquence cardiaque de ta montre pour tracer cette courbe.",
+    series:[{name:"Chaque footing",color:c2,points:pts.map(x=>({x:parse(x.d),y:Math.round(x.a),tip:fmtPace(x.a)+"/km à 150 bpm · "+fmtPace(x.r.sec/x.r.km)+"/km à "+x.r.hr+" bpm"})),width:1,opacity:.5},
+            {name:"Moyenne 4 semaines",color:c1,points:roll,width:3}],dots:true});
+  const note=document.getElementById("aero-note");if(!note)return;
+  const now=aeroAt(iso(TODAY)),first=pts.length?median(pts.slice(0,4).map(x=>x.a)):null;
+  note.textContent=now&&first?"Aujourd'hui : "+fmtPace(now)+"/km à 150 bpm. Depuis septembre : "+(first-now>=0?Math.round(first-now)+" s/km gagnées.":Math.round(now-first)+" s/km perdues, souvent un signe de fatigue."):"";
+}
+/* ---------- Records ---------- */
+function weekAgg(){const W={};runList().forEach(r=>{const d=parse(r.d);const m=iso(addDays(d,-((d.getUTCDay()+6)%7)));const w=W[m]||(W[m]={sec:0,dp:0,km:0});w.sec+=r.sec;w.dp+=r.dp;w.km+=r.km});return W}
+function repBest(lo,hi){let best=null;
+  Object.entries(logs).forEach(([k,v])=>{if(!v||!v.done||!Array.isArray(v.reps))return;let R=v.reps.filter(x=>x.d>=lo&&x.d<=hi&&x.t>0);if(R.length<3)return;const fast=Math.min(...R.map(x=>x.t/x.d));R=R.filter(x=>x.t/x.d<=fast*1.08);if(R.length<3)return;
+    const p=R.reduce((a,x)=>a+x.t,0)/R.reduce((a,x)=>a+x.d,0)*1000;if(!best||p<best.v)best={v:p,d:k.slice(0,10),n:R.length}});return best}
+function records(){
+  const R=[];const runs=runList();
+  if(runs.length){const l=runs.reduce((a,b)=>b.sec>a.sec?b:a);R.push({id:"long",name:"Plus longue sortie",val:fmtHM(l.sec),d:l.d,sub:fr(l.km)+" km · "+l.dp+" m D+"})}
+  const W=weekAgg();const ks=Object.keys(W);
+  if(ks.length){const h=ks.reduce((a,b)=>W[b].sec>W[a].sec?b:a);R.push({id:"week",name:"Plus grosse semaine",val:fmtHM(W[h].sec),d:iso(addDays(parse(h),6)),sub:"semaine du "+shortDate(parse(h))+" · "+Math.round(W[h].km)+" km"});
+    const dp=ks.reduce((a,b)=>W[b].dp>W[a].dp?b:a);R.push({id:"dplus",name:"Plus gros D+ en une semaine",val:W[dp].dp+" m",d:iso(addDays(parse(dp),6)),sub:"semaine du "+shortDate(parse(dp))})}
+  const ap=aeroPoints();if(ap.length>=3){let best=null;ap.forEach((x,i)=>{if(i<2)return;const m=median(ap.slice(i-2,i+1).map(y=>y.a));if(!best||m<best.v)best={v:m,d:x.d}});
+    if(best)R.push({id:"aero",name:"Allure à 150 bpm",val:fmtPace(best.v)+"/km",d:best.d,sub:"moyenne de 3 footings"})}
+  const k1=repBest(900,1100);if(k1)R.push({id:"k1",name:"Fractionné 1 km",val:fmtPace(k1.v)+"/km",d:k1.d,sub:k1.n+" répétitions"});
+  const k4=repBest(350,450);if(k4)R.push({id:"k4",name:"Fractionné 400 m",val:fmtPace(k4.v)+"/km",d:k4.d,sub:k4.n+" répétitions"});
+  if(climbTests.length){const b=climbTests.reduce((a,c)=>c.sec<a.sec?c:a);R.push({id:"climb",name:"Côte test",val:fmtMS(b.sec),d:b.d,sub:climbTests.length+" passage"+(climbTests.length>1?"s":"")})}
+  return R;
+}
+const isFresh=d=>d>=PRO.shift(iso(TODAY),-7);
+function renderRecords(){
+  const box=document.getElementById("rec-box");if(!box)return;box.innerHTML="";
+  const R=records();if(!R.length){box.append(el("p",{class:"small",text:"Tes records apparaîtront avec tes premières séances synchronisées."}));return}
+  R.forEach(r=>box.append(el("div",{class:"rec"+(isFresh(r.d)?" fresh":"")},el("span",{class:"eyebrow",text:r.name}),el("b",{text:r.val}),el("span",{class:"small",text:(isFresh(r.d)?"🏆 ":"")+shortDate(parse(r.d))+" · "+r.sub}))));
+}
+/* ---------- Blocs ---------- */
+const TBLOCKS=[
+ {n:0,name:"Tenir",from:"2026-11-24",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
+  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3}]},
+ {n:1,name:"Fondation",from:"2026-12-21",to:"2027-01-17",where:"Périgueux",goal:"Construire le réservoir et apprendre à courir lentement.",
+  crit:[{t:"80 % du temps de footing sous 155 bpm",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45",type:"longest",min:165},{t:"Allure à 150 bpm en 5'25/km ou mieux",type:"aero",max:325},{t:"Grande Nocturne en moins de 2 h 45",type:"race",date:"2027-01-16",max:9900}]},
+ {n:2,name:"Volume",from:"2027-01-18",to:"2027-02-21",where:"Périgueux",goal:"Monter à 10 h par semaine sans casse.",
+  crit:[{t:"3 semaines à plus de 85 % du volume prévu",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30",type:"longest",min:210},{t:"Grand Brassac couru en contrôle, en finissant fort",type:"manual",id:"b2-gb"}]},
+ {n:3,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Apprendre à grimper et à descendre, avec les bâtons.",
+  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"Bâtons maîtrisés en montée et rangés en courant",type:"manual",id:"b3-poles"},{t:"Aquaterra en moins de 7 h",type:"race",date:"2027-03-28",max:25200}]},
+ {n:4,name:"Durée",from:"2027-04-05",to:"2027-05-09",where:"Périgueux",goal:"Accumuler les heures : 12-13 h par semaine, enchaînements.",
+  crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end enchaîné (samedi 4 h 30 + dimanche 2 h 30) bien encaissé",type:"manual",id:"b4-ench"},{t:"60 g de glucides par heure pendant 5 h, sans souci de ventre",type:"manual",id:"b4-gut"}]},
+ {n:5,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, descentes, longues montées.",
+  crit:[{t:"Hautacam en moins de 7 h 30",type:"race",date:"2027-05-29",max:27000},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de nuit de 6 h en montagne (départ 2 h)",type:"manual",id:"b5-night"},{t:"Grosse descente sans courbatures 2 jours après",type:"manual",id:"b5-desc"}]},
+ {n:6,name:"Affûtage",from:"2027-06-21",to:"2027-07-10",where:"Périgueux",goal:"Arriver frais et sans surprise à Corte.",
+  crit:[{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"b6-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"b6-gear"}]}
+];
+const blockNow=(d=iso(TODAY))=>TBLOCKS.find(b=>d>=b.from&&d<=b.to)||(d<TBLOCKS[0].from?TBLOCKS[0]:null);
+function evalCrit(b,c){
+  const today=iso(TODAY),hi=today<b.to?today:b.to;const runs=runList().filter(r=>r.d>=b.from&&r.d<=hi);
+  const monday=d=>iso(addDays(parse(d),-((parse(d).getUTCDay()+6)%7)));
+  const weeks=[];for(let m=monday(b.from);m<=hi;m=PRO.shift(m,7)){if(PRO.shift(m,6)<=hi||b.to<=hi)weeks.push(m)}
+  const wk=m=>runs.filter(r=>r.d>=m&&r.d<=PRO.shift(m,6));
+  switch(c.type){
+    case"runsWeek":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const ok=full.filter(m=>wk(m).length>=c.min).length;
+      return{done:full.length>0&&ok===full.length,ok:full.length?ok===full.length:null,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
+    case"z2share":{const R=runs.filter(r=>r.hr&&!isIntervalLog(r.v)&&!isRaceLog(r));const T=R.reduce((a,r)=>a+r.sec,0);const z=R.filter(r=>r.hr<=155).reduce((a,r)=>a+r.sec,0);
+      const sh=T?z/T:null;return{done:sh!=null&&sh>=c.min&&R.length>=6,val:sh==null?"pas encore de données":Math.round(sh*100)+" %"}}
+    case"longest":{const m=runs.reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
+    case"aero":{const v=aeroAt(hi);return{done:v!=null&&v<=c.max&&hi>=b.from,val:v?fmtPace(v)+"/km":"—"}}
+    case"race":{const r=raceResults[c.date];return{done:!!(r&&r.sec&&r.sec<=c.max),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))}}
+    case"weeksPlan":{const W=PLAN.weeksFor(mode);let ok=0,n=0;weeks.forEach(m=>{if(PRO.shift(m,6)>=today)return;const w=W.find(x=>x[1]===m);if(!w)return;n++;if(weekHours(parse(m))>=0.85*w[3])ok++});return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")+(n?" sur "+n:"")}}
+    case"dplusWeeks":{const ok=weeks.filter(m=>wk(m).reduce((a,r)=>a+r.dp,0)>=c.val).length;return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")}}
+    case"climb":{const T=climbTests.filter(t=>t.d>=b.from&&t.d<=b.to).sort((x,y)=>x.d<y.d?-1:1);return{done:T.length>=2&&T.at(-1).sec<T[0].sec,val:T.length?T.map(t=>fmtMS(t.sec)).join(" → "):"pas encore de passage"}}
+    case"manual":return{done:!!blockChecks[c.id],manual:true,val:""};
+  }
+  return{done:false,val:""};
+}
+function blockStatus(b){
+  const R=b.crit.map(c=>evalCrit(b,c));const n=R.filter(r=>r.done).length,N=R.length;const today=iso(TODAY);
+  const state=today<b.from?"avenir":today<=b.to?"encours":n===N?"valide":n>=N/2?"justesse":"rate";
+  return{R,n,N,state};
+}
+const STATE_TXT={avenir:"À venir",encours:"En cours",valide:"Validé ✓",justesse:"Validé de justesse",rate:"À refaire"};
+function blockCard(b,compact){
+  const st=blockStatus(b);const today=iso(TODAY);
+  const box=el("div",{class:"bloc st-"+st.state});
+  const left=st.state==="encours"?Math.round((parse(b.to)-TODAY)/864e5)+1:null;
+  box.append(el("div",{class:"bloc-h"},el("span",{class:"eyebrow",text:"Bloc "+b.n+" · "+shortDate(parse(b.from))+" → "+shortDate(parse(b.to))+" · "+b.where}),
+    el("h3",{text:b.name+(st.state==="valide"?" 🏅":"")}),el("span",{class:"bstate",text:STATE_TXT[st.state]+(left?" · encore "+left+" j":"")})));
+  box.append(el("p",{class:"small",text:b.goal}));
+  box.append(el("div",{class:"volbar",role:"img","aria-label":st.n+" critères sur "+st.N},el("i",{style:"width:"+Math.round(st.n/st.N*100)+"%"})));
+  const ul=el("ul",{class:"crit"});
+  b.crit.forEach((c,i)=>{const r=st.R[i];const li=el("li",{class:r.done?"ok":""});
+    if(c.type==="manual"&&!compact){const id="bc-"+c.id;const cb=el("input",{type:"checkbox",id});cb.checked=!!blockChecks[c.id];if(st.state==="avenir")cb.disabled=true;cb.onchange=()=>{blockChecks[c.id]=cb.checked;saveBlockChecks();renderBlocs()};
+      li.append(el("label",{for:id},cb,el("span",{text:c.t})))}
+    else{const show=r.val&&st.state!=="avenir"&&r.val!=="—";li.append(el("span",{class:"ck",text:r.done?"✓":"○"}),el("span",{class:"ct"},c.t,show?el("span",{class:"cv",text:" · "+r.val}):""))}
+    ul.append(li)});
+  box.append(ul);
+  if(!compact&&b.crit.some(c=>c.type==="climb")&&today>=b.from)box.append(climbForm(b));
+  return box;
+}
+function climbForm(b){
+  const d=el("input",{type:"date",id:"cl-d-"+b.n,value:iso(TODAY)}),m=el("input",{type:"number",id:"cl-m-"+b.n,inputmode:"numeric",min:"1",max:"180",placeholder:"min"}),sx=el("input",{type:"number",id:"cl-s-"+b.n,inputmode:"numeric",min:"0",max:"59",placeholder:"s"});
+  const f=el("form",{class:"fields"},el("label",{for:d.id},el("span",{text:"Date"}),d),el("label",{for:m.id},el("span",{text:"Minutes"}),m),el("label",{for:sx.id},el("span",{text:"Secondes"}),sx),el("button",{class:"btn primary",type:"submit",text:"Ajouter un passage"}));
+  f.onsubmit=e=>{e.preventDefault();const sec=(+m.value||0)*60+(+sx.value||0);if(!sec)return;climbTests.push({d:d.value,sec});saveClimb();renderBlocs()};
+  return el("div",{class:"climb"},el("p",{class:"small",text:"Côte test : toujours la même montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps à chaque passage."}),f);
+}
+function renderBlocs(){
+  const box=document.getElementById("blocks-list");if(!box)return;box.innerHTML="";
+  TBLOCKS.forEach(b=>box.append(el("div",{class:"panel"},blockCard(b,false))));
+}
+/* ---------- En-tête : objectif toujours visible ---------- */
+function nextCheckpoint(){return Object.keys(GOALS).sort().find(d=>d>=iso(TODAY))}
+function renderGoalBar(){
+  const da=Math.round((parse(PLAN.OBJ_DATE)-TODAY)/864e5);
+  const gd=document.getElementById("gb-days");if(gd)gd.textContent=da>0?"J-"+da:da===0?"Jour J":"Courue";
+  const nx=document.getElementById("gb-next");if(!nx)return;const c=nextCheckpoint();
+  if(c&&c!==PLAN.OBJ_DATE){const r=RACES.find(x=>x[0]===c);const nm=r?r[1].split(",")[0]:"Checkpoint";nx.textContent="Prochain : "+nm+" · J-"+Math.round((parse(c)-TODAY)/864e5)}
+  else nx.textContent="";
+}
+/* ---------- Accueil ---------- */
+function renderWhy(){
+  const box=document.getElementById("why-box");if(!box)return;box.innerHTML="";const w=store.get("why","");
+  if(w){box.append(el("a",{href:"#reglages",class:"why"},el("span",{text:"« "+w+" »"})));return}
+  const inp=el("input",{type:"text",id:"why-home",maxlength:"160",placeholder:"Pourquoi tu vas à Corte ? Une phrase, la tienne."});
+  const f=el("form",{class:"whyform"},el("label",{for:"why-home",class:"small",text:"Ton pourquoi, affiché ici chaque jour"}),el("div",{class:"controls"},inp,el("button",{class:"btn",type:"submit",text:"OK"})));
+  f.onsubmit=e=>{e.preventDefault();if(inp.value.trim()){store.set("why",inp.value.trim());renderWhy()}};
+  box.append(el("div",{class:"panel"},f));
+}
+function streakWeeks(){
+  const W=PLAN.weeksFor(mode);let n=0;let m=iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7)-7));
+  for(let i=0;i<30;i++){const w=W.find(x=>x[1]===m);if(!w)break;if(weekHours(parse(m))>=0.85*w[3])n++;else break;m=PRO.shift(m,-7)}
+  return n;
+}
+function feedbackLines(r){
+  const L=[];const a=aeroOf(r);
+  if(a){const prev=(()=>{const lo=PRO.shift(r.d,-28);const v=aeroPoints().filter(x=>x.d>=lo&&x.d<r.d).map(x=>x.a);return v.length>=2?median(v):null})();
+    L.push(["good","Allure à 150 bpm : "+fmtPace(a)+"/km"+(prev?(prev-a>=3?", "+Math.round(prev-a)+" s/km plus vite que tes 4 semaines d'avant.":a-prev>=3?", "+Math.round(a-prev)+" s/km plus lent que tes 4 semaines d'avant : fatigue, chaleur ou dénivelé ?":", stable par rapport à tes 4 semaines d'avant."):".")])}
+  const s=PLAN.sessionFor(parse(r.d),ctxFor(r.d));
+  if(r.hr&&s&&s.kind==="easy"&&!isRaceLog(r)&&r.hr>160&&r.sec>=1800)L.push(["warn","Footing un peu rapide (moyenne "+r.hr+" bpm) : vise sous 155 bpm, c'est là que l'endurance se construit."]);
+  records().filter(x=>x.d===r.d||(x.id==="week"||x.id==="dplus")&&x.d>=r.d&&isFresh(x.d)).forEach(x=>L.push(["good","🏆 Nouveau record : "+x.name.toLowerCase()+" ("+x.val+")"]));
+  const k=streakWeeks();if(k>=2)L.push(["good",k+"ᵉ semaine régulière d'affilée."]);
+  return L;
+}
+function renderFeedback(){
+  const box=document.getElementById("feedback-box");if(!box)return;box.innerHTML="";
+  const runs=runList().filter(r=>r.d>=PRO.shift(iso(TODAY),-4)&&r.d<=iso(TODAY));const r=runs.at(-1);
+  if(!r){box.hidden=true;return}box.hidden=false;
+  box.append(el("div",{class:"eyebrow",text:"Ta dernière sortie · "+fmtDate(parse(r.d)).replace(/ \d{4}$/,"")}),
+    el("p",{class:"lead",text:fmtHM(r.sec)+(r.km?" · "+fr(r.km)+" km":"")+(r.dp?" · "+r.dp+" m D+":"")+(r.hr?" · "+r.hr+" bpm":"")}));
+  feedbackLines(r).forEach(([lv,t])=>box.append(el("p",{class:"fb "+lv,text:t})));
+}
+function renderBlockHome(){
+  const box=document.getElementById("block-box");if(!box)return;box.innerHTML="";const b=blockNow();
+  if(!b){box.hidden=true;return}box.hidden=false;
+  box.append(blockCard(b,true),el("a",{href:"#blocs",class:"goto",text:"Tous les blocs →"}));
+}
+function renderSeason(){
+  const box=document.getElementById("season-box");if(!box)return;box.innerHTML="";
+  const R=runList().filter(r=>r.d>=SEASON_START);const km=R.reduce((a,r)=>a+r.km,0),dp=R.reduce((a,r)=>a+r.dp,0),sec=R.reduce((a,r)=>a+r.sec,0);
+  box.append(el("div",{class:"eyebrow",text:"Ta saison depuis le 1er septembre"}),
+    el("div",{class:"season"},el("div",{},el("b",{text:Math.round(km)+" km"}),el("span",{text:fr(km/RT_KM)+" × la distance du RT100K"})),
+      el("div",{},el("b",{text:Math.round(dp).toLocaleString("fr-FR")+" m"}),el("span",{text:fr(dp/RT_DP)+" × son dénivelé"})),
+      el("div",{},el("b",{text:Math.round(sec/3600)+" h"}),el("span",{text:"de course"}))));
+}
+function renderMonday(){
+  const box=document.getElementById("monday-box");if(!box)return;box.innerHTML="";
+  const dow=(TODAY.getUTCDay()+6)%7;const mon=iso(addDays(TODAY,-dow));if(dow>1||store.get("recapSeen","")===mon)return;
+  const lm=PRO.shift(mon,-7);const W=PLAN.weeksFor(mode);const w=W.find(x=>x[1]===lm),nw=W.find(x=>x[1]===mon);
+  const runs=runList().filter(r=>r.d>=lm&&r.d<mon);const h=runs.reduce((a,r)=>a+r.sec,0)/3600,dp=runs.reduce((a,r)=>a+r.dp,0);
+  const recs=records().filter(x=>x.d>=lm&&x.d<mon);
+  const p=el("div",{class:"panel recap"},el("div",{class:"eyebrow",text:"Bilan de la semaine dernière"}));
+  p.append(el("p",{class:"lead",text:fmtH(h)+" de course"+(w?" sur "+fmtH(w[3])+" prévues":"")+" · "+runs.length+" sortie"+(runs.length>1?"s":"")+" · "+dp+" m D+"}));
+  if(w){const r=h/w[3];p.append(el("p",{class:"fb "+(r>=0.85?"good":"warn"),text:r>=0.85?"Semaine tenue : la trajectoire monte.":r>=0.65?"Un peu en dessous : on ne rattrape pas, on repart sur cette semaine.":"Semaine difficile : l'appli allège la suite, l'important est de repartir."}))}
+  recs.forEach(x=>p.append(el("p",{class:"fb good",text:"🏆 "+x.name+" : "+x.val})));
+  if(nw)p.append(el("p",{class:"small",text:"Cette semaine : "+nw[2].toLowerCase()+", "+fmtH(nw[3])+" prévues. Séance clé : "+String(nw[5]).replace(/^(EASY|RACE):/,"").split("|")[0]+" ; sortie longue : "+String(nw[6]).replace(/^RACE:/,"").split("|")[0]+"."}));
+  p.append(el("button",{type:"button",class:"linkbtn",text:"OK, c'est parti",onclick:()=>{store.set("recapSeen",mon);renderMonday()}}));
+  box.append(p);
+}
+/* ---------- Réglages : pourquoi + emploi du temps ENIT ---------- */
+let edt=store.json("edt",null);
+function initReglagesForms(){
+  const wi=document.getElementById("why-in");if(wi){wi.value=store.get("why","");document.getElementById("why-form").onsubmit=e=>{e.preventDefault();store.set("why",wi.value.trim());document.getElementById("why-form").querySelector("button").textContent="Enregistré ✓"}}
+  const eu=document.getElementById("edt-url");if(eu){eu.value=store.get("edtUrl","");
+    document.getElementById("edt-form").onsubmit=e=>{e.preventDefault();store.set("edtUrl",eu.value.trim());loadEdt(true)}}
+  edtStatus();
+}
+function edtStatus(msg){const st=document.getElementById("edt-status");if(!st)return;
+  if(msg){st.textContent=msg;return}
+  if(!edt){st.textContent=store.get("edtUrl","")?"Pas encore lu.":"Aucun lien enregistré : l'appli utilise les DS saisis à la main.";return}
+  const days=Object.keys(edt.days||{});const ds=days.filter(d=>edt.days[d].ds&&edt.days[d].ds.length);
+  st.textContent="Lu le "+new Date(edt.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" : "+days.length+" jours de cours"+(edt.until?" jusqu'au "+shortDate(parse(edt.until)):"")+", "+ds.length+" jour"+(ds.length>1?"s":"")+" de DS"+(ds.length?" ("+ds.slice(0,4).map(d=>shortDate(parse(d))).join(", ")+(ds.length>4?"…":"")+")":"")+".";
+}
+async function loadEdt(manual){
+  const url=store.get("edtUrl",""),key=store.get("appKey","");
+  if(!url)return;if(typeof IS_PWA==="undefined"||!IS_PWA){if(manual)edtStatus("La lecture de l'emploi du temps marche dans l'appli en ligne.");return}
+  if(!key){if(manual)edtStatus("Entre d'abord la clé de l'appli (cadre Montre).");return}
+  if(!manual&&edt&&Date.now()-edt.at<12*3600e3)return;
+  if(manual)edtStatus("Lecture…");
+  try{const r=await fetch("/api/edt",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({url})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("Erreur "+r.status));
+    edt={at:Date.now(),days:d.days||{},until:d.until||null};store.setJson("edt",edt);edtStatus();if(curView==="accueil")renderHome();
+  }catch(e){edtStatus("Lecture impossible : "+e.message)}
+}
+const hhmm=t=>{const[h,m]=t.split(":").map(Number);return h+(m?" h "+String(m).padStart(2,"0"):" h")};
+/* Adaptation de la séance au jour de cours (appelée par examAdapt) */
+function edtAdapt(s,date){
+  if(!edt||!edt.days)return;const k=iso(date);const dow=(date.getUTCDay()+6)%7;if(dow>4)return;
+  if(edt.until&&k>edt.until)return;
+  const day=edt.days[k];const inTarbes=siteFor(date)==="t";
+  const todayDs=EXAMS[k]||(day&&day.ds&&day.ds.length)||EXAMS[iso(addDays(date,1))];
+  if(!todayDs)for(let i=1;i<=3;i++){const nx=edt.days[iso(addDays(date,i))];if(nx&&nx.ds&&nx.ds.length&&s.kind!=="rest"){s.banners.push(["warn","📚 DS dans "+i+" jour"+(i>1?"s":"")+" ("+nx.ds.join(", ")+") : "+(i===1?"séance courte avant 19 h, pas d'intensité, au lit tôt.":"garde la séance prévue mais sans rien ajouter, et protège ton sommeil.")]);break}}
+  if(day&&day.ds&&day.ds.length&&!EXAMS[k])s.banners.push(["warn","📚 DS aujourd'hui ("+day.ds.join(", ")+") : séance après le DS, facile, ou repos si tu es vidé."]);
+  if(!inTarbes)return;
+  if(!day){if(edt.days&&Object.keys(edt.days).some(d=>d>k)&&s.kind!=="rest")s.banners.push(["good","🏔️ Pas de cours aujourd'hui : c'est le jour pour ta séance montagne (sortie en côte, test de montée ou descente technique)."]);return}
+  const end=day.e;const endH=+end.split(":")[0];
+  if(endH<=13&&s.kind!=="rest")s.banners.push(["good","🏔️ Cours finis à "+hhmm(end)+" : après-midi libre, idéal pour la séance clé ou une sortie en côte."]);
+  else if(endH>=18&&(s.kind==="easy"||s.kind==="hard")&&PRO.parseMin(s.dur)>60)s.banners.push(["warn","⏱️ Cours jusqu'à "+hhmm(end)+" : fais 1 h maximum ce soir pour rentrer avant 20 h, le reste passe au week-end."]);
+}
+
 /* ---------- Navigation (onglets regroupés) ---------- */
 const GROUPS=[
-  {id:"accueil",name:"Accueil",views:[["accueil","Accueil"]]},
-  {id:"entrainement",name:"Planning",views:[["planning","Calendrier"],["forme","Forme et charge"],["progres","Progression"],["routine","Routine course"]]},
-  {id:"courses",name:"Courses",views:[["mescourses","Mes courses"],["temps","Temps théoriques"],["strategie","Stratégie de course"],["courses","Calendrier des courses"],["objectifs","Objectifs Diag"]]},
-  {id:"nutrition",name:"Nutrition",views:[["calcul","Calcul nutrition"],["nutrition","Guide nutrition"]]},
-  {id:"infos",name:"Infos",views:[["reglages","Montre"],["materiel","Matériel"],["plan","Plan et règles"]]}
+  {id:"accueil",name:"Aujourd'hui",views:[["accueil","Aujourd'hui"]]},
+  {id:"entrainement",name:"Plan",views:[["planning","Calendrier"],["blocs","Blocs"],["plan","Guide"]]},
+  {id:"courses",name:"Courses",views:[["mescourses","Mes courses"],["strategie","Stratégie"],["routine","Jour J"],["calcul","Nutrition"]]},
+  {id:"progres",name:"Progrès",views:[["progres","Progrès"]]},
+  {id:"reglages",name:"Réglages",hidden:true,views:[["reglages","Réglages"]]}
 ];
 const VIEWS=GROUPS.flatMap(g=>g.views.map(v=>v[0]));
 const groupOf=v=>GROUPS.find(g=>g.views.some(x=>x[0]===v));
@@ -1399,11 +1562,11 @@ let curView="accueil";
 const ICONS={accueil:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
   entrainement:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   courses:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-  nutrition:'<path d="M12 21c-4.4 0-7-3.4-7-7.5C5 8.6 8.4 5 12 5s7 3.6 7 8.5c0 4.1-2.6 7.5-7 7.5zM12 5c0-1.5.8-2.5 2-3"/>',
-  infos:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'};
+  progres:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>'};
+
 function buildNav(){
   const nav=document.getElementById("nav-main");nav.innerHTML="";
-  GROUPS.forEach(g=>{const a=el("a",{href:"#"+g.views[0][0],"data-g":g.id});
+  GROUPS.filter(g=>!g.hidden).forEach(g=>{const a=el("a",{href:"#"+g.views[0][0],"data-g":g.id});
     a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[g.id]+'</svg>';
     a.append(el("span",{text:g.name}));nav.append(a)});
 }
@@ -1418,23 +1581,20 @@ function show(){
   if(v==="accueil")renderHome();
   if(v==="progres")renderProgress();
   if(v==="calcul")renderCalc();
-  if(v==="temps"){renderTemps();document.getElementById("t-whatif")._go()}
   if(v==="mescourses")renderMesCourses();
   if(v==="strategie")renderStrategy();
-  if(v==="reglages")renderReglages();
-  if(v==="forme")renderForme();
+  if(v==="reglages"){renderReglages();renderProgress()}
+  if(v==="blocs")renderBlocs();
+  renderGoalBar();
 }
 window.addEventListener("hashchange",()=>{show();window.scrollTo(0,0)});
-let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curView==="progres")renderProgress();if(curView==="forme")renderForme()},200)});
-document.getElementById("mode-base").onclick=()=>{mode="base";store.set("mode",mode);renderPlanning()};
-document.getElementById("mode-race").onclick=()=>{mode="race";store.set("mode",mode);renderPlanning()};
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(curView==="progres")renderProgress();if(curView==="accueil")renderHome()},200)});
 document.getElementById("site-t").onclick=()=>{site="t";store.set("site",site);renderPlanning()};
 document.getElementById("site-p").onclick=()=>{site="p";store.set("site",site);renderPlanning()};
 document.getElementById("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderPlanning()};
 document.getElementById("next").onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderPlanning()};
 document.getElementById("today-btn").onclick=()=>{selected=(TODAY>=FIRST&&TODAY<=LAST)?TODAY:FIRST;view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};renderPlanning()};
-document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{pk=b.dataset.pk;store.set("pk",pk);renderPack()});
 document.getElementById("check-reset").onclick=()=>{store.setJson("check",{});renderChecklist()};
-buildNav();initWhatIf();initAddRace();renderCourses();renderPack();renderChecklist();initProgressForms();show();
-maybeAutoSync();loadMeteo().then(()=>{if(curView==="accueil")renderHome()});
+buildNav();initAddRace();renderChecklist();initReglagesForms();initProgressForms();show();
+maybeAutoSync();loadEdt(false);loadMeteo().then(()=>{if(curView==="accueil")renderHome()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")maybeAutoSync()});

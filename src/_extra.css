@@ -233,3 +233,47 @@ details.gymdet summary{cursor:pointer;font-weight:600;color:var(--accent);paddin
 
 .rgoal{display:block;font-size:.85rem;font-weight:600;color:var(--accent);margin-top:2px}
 #traj-note .small.ok{color:var(--accent);font-weight:600}#traj-note .small.warn{color:#b8741f;font-weight:600}#traj-note .small.bad{color:var(--hard);font-weight:600}#traj-note .tiles{margin:10px 0 4px}
+/* ---- Refonte : objectif visible, blocs, records ---- */
+header.top{align-items:center;flex-wrap:nowrap}
+.goalbar{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gb-main{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+.gb-main b{font:700 1.7rem/1 var(--mono);color:var(--accent);letter-spacing:-.02em}
+.gb-main span{font-size:.82rem;color:var(--muted)}
+.gb-next{font-size:.78rem;color:var(--race);font-weight:600}
+.gear{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
+.gear svg{width:20px;height:20px}
+.why{display:block;text-decoration:none;color:var(--ink);font-style:italic;font-size:1.02rem;padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;margin-bottom:12px}
+.whyform .controls{flex-wrap:nowrap}.whyform input{flex:1;min-width:0}
+.panel.feel{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.panel.feel .lbl{font-size:.88rem;font-weight:600}
+.panel.feel .seg{display:grid;grid-template-columns:repeat(3,1fr)}
+.panel.feel .seg button{font-size:.85rem;padding:8px 4px}
+.fb{margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:.9rem}
+.fb.good{background:var(--accent-soft)}.fb.warn{background:color-mix(in srgb,#d08a2c 16%,var(--surface))}
+.records{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rec{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.rec b{font:700 1.15rem var(--mono)}
+.rec.fresh{border-color:var(--accent);background:var(--accent-soft)}
+.bloc h3{margin:2px 0}
+.bloc .bstate{font:600 .75rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bloc.st-encours .bstate{color:var(--accent)}.bloc.st-valide .bstate{color:var(--accent)}.bloc.st-rate .bstate{color:var(--hard)}.bloc.st-justesse .bstate{color:#b8741f}
+.bloc.st-avenir{opacity:.75}
+.crit{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.crit li{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;flex-wrap:wrap}
+.crit li .ck{font-weight:700;color:var(--muted);width:1em;flex:none}
+.crit li.ok .ck{color:var(--accent)}
+.crit li label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.crit li input{accent-color:var(--accent);width:16px;height:16px;margin-top:3px;flex:none}
+.crit .cv{color:var(--muted)}
+.climb{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.season{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.season div{display:flex;flex-direction:column}
+.season b{font:700 1.2rem var(--mono)}
+.season span{font-size:.75rem;color:var(--muted)}
+.recap{border:2px solid var(--accent)}
+.routines{margin-top:10px;display:grid;gap:6px}
+.routines details{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.routines summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.routines ul{margin:6px 0 2px;padding-left:18px;font-size:.88rem}
+#traj-note .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#traj-note .tile{padding:10px}#traj-note .tile b{font-size:1.3rem}
+.crit li{flex-wrap:nowrap}.crit .ct{flex:1}.crit .cv{font-size:.82rem}
