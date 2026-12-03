@@ -287,3 +287,7 @@ header.top{align-items:center;flex-wrap:nowrap}
 @keyframes frp{0%{r:7;opacity:.5}100%{r:14;opacity:0}}.frise .fr-pulse{animation:frp 1.8s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.frise .fr-pulse{animation:none}}
 .fr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--muted);margin-top:2px}.fr-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.extras{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.extras .xrow{display:flex;flex-direction:column;gap:1px}
+.day .xtra{position:absolute;right:4px;bottom:3px;font:700 .62rem var(--mono);color:var(--race)}
+.extras .ok{color:var(--accent);font-weight:600}

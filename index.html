@@ -406,6 +406,10 @@ header.top{align-items:center;flex-wrap:nowrap}
 @keyframes frp{0%{r:7;opacity:.5}100%{r:14;opacity:0}}.frise .fr-pulse{animation:frp 1.8s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.frise .fr-pulse{animation:none}}
 .fr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--muted);margin-top:2px}.fr-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.extras{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.extras .xrow{display:flex;flex-direction:column;gap:1px}
+.day .xtra{position:absolute;right:4px;bottom:3px;font:700 .62rem var(--mono);color:var(--race)}
+.extras .ok{color:var(--accent);font-weight:600}
 
 </style>
 
@@ -1754,6 +1758,18 @@ function applyActivities(acts){
   saveLogs();store.setJson("garminMap",garminMap);
   return{read,upd,off};
 }
+
+/* Rattrapage : une sortie hors plan un jour où une course à pied était prévue et pas encore validée devient la séance du jour */
+function rematchExtras(){
+  let n=0;const today=iso(TODAY);const by={};
+  for(const[k,v]of Object.entries(logs)){if(!k.includes("~")||!v||!v.done||!isRunSport(v.sport))continue;const d=k.slice(0,10);if(d>today)continue;(by[d]=by[d]||[]).push([k,v])}
+  for(const d of Object.keys(by)){if(logs[d]&&logs[d].done)continue;const s=PLAN.sessionFor(parse(d),ctxFor(parse(d)));
+    if(!s||!(s.kind==="easy"||s.kind==="hard"||s.kind==="race"))continue;
+    const [k,v]=by[d].sort((a,b)=>(b[1].time||0)-(a[1].time||0))[0];if((v.time||0)<900)continue;
+    logs[d]=Object.assign({},v,{free:false,title:s.title});if(v.garmin)garminMap[v.garmin.id]=d;delete logs[k];n++}
+  if(n){saveLogs();store.setJson("garminMap",garminMap)}
+  return n;
+}
 function fixPace(rec,a,s){
   if(!isRunSport(rec.sport))return;
   const det=detectReps(a.laps||[],s);
@@ -1862,7 +1878,7 @@ async function garminSync(manual){
     const r=await fetch("/api/sync",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({after})});
     let d={};try{d=await r.json()}catch(e){}
     if(!r.ok)throw new Error(d.error||("Erreur "+r.status));
-    const res=applyActivities(d.activities||[]);applyWellness(d.wellness||[]);mergeAnswers(d.answers||{});uploadIcs();
+    const res=applyActivities(d.activities||[]);rematchExtras();applyWellness(d.wellness||[]);mergeAnswers(d.answers||{});uploadIcs();
     store.set("gLast",String(Date.now()));
     const nowS=new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     say("Synchro du "+nowS+" : "+res.read+" activité"+(res.read>1?"s":"")+" lue"+(res.read>1?"s":"")+", "+res.upd+" séance"+(res.upd>1?"s":"")+" mise"+(res.upd>1?"s":"")+" à jour, "+res.off+" hors plan."+(res.read===0?" Si tu attendais des activités, vérifie qu'elles sont bien dans le calendrier d'intervals.icu.":""));
@@ -1931,6 +1947,22 @@ let _dayIdx=null;
 function dayIdx(){if(_dayIdx)return _dayIdx;_dayIdx={};for(const[k,v]of Object.entries(logs)){if(!v||!v.done)continue;const d=k.slice(0,10);(_dayIdx[d]=_dayIdx[d]||[]).push([k,v])}return _dayIdx}
 function actSec(k,v){if(v.time)return v.time;if(v.pace&&v.dist)return v.pace*v.dist;if(v.dur)return v.dur*60;if(!k.includes("~")){const s=PLAN.sessionFor(parse(k),ctxFor(parse(k)));return s?(PRO.parseMin(s.dur)||45)*60:0}return 0}
 /* activité réelle un jour donné (séance du plan faite, ou activité hors plan d'au moins 30 min) */
+const extrasOf=day=>(dayIdx()[day]||[]).filter(([k,v])=>k.includes("~"));
+const SPORT_ICO={route:"🏃",trail:"⛰️",velo:"🚴",natation:"🏊",rando:"🥾",autre:"💪"};
+function extrasBox(date,s){
+  const day=iso(date);const X=extrasOf(day);if(!X.length)return null;
+  const box=el("div",{class:"extras"},el("div",{class:"eyebrow",text:"Aussi ce jour-là · hors plan"}));
+  X.forEach(([k,v])=>{const parts=[v.time?fmtDur(v.time):(v.dur?v.dur+" min":""),v.dist?fr(v.dist,v.dist<10?2:1)+" km":"",v.dplus?v.dplus+" m D+":"",v.hr?v.hr+" bpm":"",v.pace&&isRunSport(v.sport)?fmtPace(v.pace)+"/km":""].filter(Boolean).join(" · ");
+    const row=el("div",{class:"xrow"},el("span",{text:(SPORT_ICO[v.sport]||"⌚")+" "+(v.title||"Activité")}),el("span",{class:"small",text:parts}));
+    if(s&&s.kind==="gym"&&s.withRun&&isRunSport(v.sport)&&(v.time||0)>=1200)row.append(el("span",{class:"small ok",text:"✓ Compte comme le footing de la séance"}));
+    if(s&&(s.kind==="easy"||s.kind==="hard"||s.kind==="race")&&isRunSport(v.sport)&&date<=TODAY)row.append(el("button",{type:"button",class:"linkbtn",text:"C'est ma séance du jour",onclick:()=>{
+      const main=logs[day];if(main&&main.garmin){const mk=day+"~g"+main.garmin.id;logs[mk]=Object.assign({},main,{free:true,title:main.garmin.name||"Activité"});garminMap[main.garmin.id]=mk}
+      logs[day]=Object.assign({},v,{free:false,title:s.title});if(v.garmin)garminMap[v.garmin.id]=day;delete logs[k];
+      if(isRunSport(v.sport))try{fixPace(logs[day],{time:v.time,dist:(v.dist||0)*1000,laps:[]},s)}catch(e){}
+      saveLogs();store.setJson("garminMap",garminMap);uploadIcs();show()}}));
+    box.append(row)});
+  return box;
+}
 function didSomething(day){return (dayIdx()[day]||[]).some(([k,v])=>!k.includes("~")||actSec(k,v)>=1800)}
 const keyDay=s=>s&&(s.kind==="hard"||s.kind==="race"||/Sortie longue|Sortie Z2|Sortie$/.test(s.title));
 /* Grosse activité hors plan la veille (≥ 2 h 30 de sport, ou charge ≥ 150) */
@@ -2115,6 +2147,15 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 /* ---------- Fiche séance ---------- */
 
 
+
+/* Footing du mercredi reporté au dimanche (semaines de cours) : s'il a quand même été couru, le dimanche revient à sa durée normale */
+function wedRunAdapt(s,date){
+  const dow=(date.getUTCDay()+6)%7;if(dow!==6||!s||s.kind!=="easy"||!/footing d'1 h du mercredi/.test(s.text||""))return;
+  const wed=iso(addDays(date,-4));const ran=(dayIdx()[wed]||[]).some(([k,v])=>isRunSport(v.sport)&&(v.time||0)>=2400);
+  if(!ran)return;const base=PRO.parseMin(String(s.week[7]||""));if(!base)return;
+  s.dur=fmtDur(base*60);s.text="Sortie de "+s.dur+" en Z2. Tu as déjà couru mercredi : pas besoin d'y ajouter le footing reporté.";
+  s.banners.push(["good","✓ Footing de mercredi déjà fait : la sortie de dimanche revient à "+s.dur+"."]);
+}
 /* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
 const BLOCK_HINTS={
  "2026-12-24":["test","🧪 Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas, puis le reste en Z2. L'appli calcule ton allure à 150 bpm (critère du bloc Fondation)."],
@@ -2174,6 +2215,7 @@ function fillCard(c,date,withWeek){
   if(s.raceDate){const ru=raceInfo(s.raceDate);if(ru&&ru.url&&date>=TODAY)c.append(el("p",{class:"note"},"🔗 ",el("a",{href:ru.url,target:"_blank",rel:"noopener",text:ru.urlLabel||"Inscription"})))}
   if(s.kind==="hard"||repsOf(logs[iso(date)])){const rb=repsBox(date,s);if(rb)c.append(rb)}
   {const gl=garminLine(logs[iso(date)],s);if(gl)c.append(gl)}
+  {const xb=extrasBox(date,s);if(xb)c.append(xb)}
   {const n=sessionNutrition(s,date);if(n&&date>=addDays(TODAY,-1))c.append(el("div",{class:"nutri"},el("b",{text:"🍌 Nutrition du jour"+(n.temp!=null?" · "+Math.round(n.temp)+" °C":"")}),el("span",{text:n.line}),el("span",{class:"small",text:n.before+" · "+n.after})))}
   if(s.routineLink)c.append(el("a",{href:"#routine",class:"goto",text:s.kind==="race"?"Routine du jour de course →":(/Veille/.test(s.title)?"Routine de la veille →":"Routine de la semaine avant course →")}));
   if(s.kind==="race"&&s.raceDate){const ri=raceInfo(s.raceDate);const pr=ri&&predictRace(ri);
@@ -2210,6 +2252,7 @@ function renderPlanning(){
     const b=el("button",{type:"button"},el("span",{class:"n",text:String(d)}));
     if(s){b.className="day k-"+s.kind;b.append(el("span",{class:"t",text:s.title}));
       const lg=logs[iso(date)];if(lg&&lg.done)b.append(el("span",{class:"tick","aria-label":"faite",text:"✓"}));
+      {const X=extrasOf(iso(date));if(X.length){b.append(el("span",{class:"xtra","aria-label":X.length+" activité hors plan",text:"+"+X.length}));if(s.kind==="rest"&&!(lg&&lg.done))b.querySelector(".t").textContent=X[0][1].title||"Sortie libre"}}
       b.setAttribute("aria-label",d+" "+MONTHS[view.m]+" : "+s.title+(lg&&lg.done?", faite":""));b.onclick=()=>{selected=date;renderPlanning()};}
     else{b.className="day out";b.disabled=true}
     if(iso(date)===iso(TODAY))b.classList.add("today");
@@ -2274,6 +2317,7 @@ function examAdapt(s,date){
   if(REVISION_DAYS[k]&&s.kind!=="rest")s.banners.push(["warn","📚 "+REVISION_DAYS[k]+(s.kind==="easy"&&/Sortie longue|Sortie Z2/.test(s.title)?" : pars à 8 h pour avoir fini avant.":" : cale la séance en dehors de ce créneau.")]);
   try{edtAdapt(s,date)}catch(e){}
   try{blockAdapt(s,date)}catch(e){}
+  try{wedRunAdapt(s,date)}catch(e){}
 }
 /* ---------- Montée de volume : heures de course prévues / faites par semaine ---------- */
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
@@ -2294,7 +2338,7 @@ function renderWeekStrip(){
   const mon=addDays(TODAY,-((TODAY.getUTCDay()+6)%7));
   const row=el("div",{class:"wk"});
   for(let i=0;i<7;i++){const d=addDays(mon,i);const s=effSession(d);const lg=logs[iso(d)];
-    const done=lg&&lg.done;const k=s?s.kind:"rest";
+    const done=(lg&&lg.done)||extrasOf(iso(d)).some(([k,v])=>actSec(k,v)>=1200);const k=s?s.kind:"rest";
     const b=el("button",{type:"button",class:"wkd k-"+k+(iso(d)===iso(TODAY)?" now":"")+(done?" done":""),"aria-label":fmtDate(d)+" : "+(s?s.title:"rien")+(done?", faite":"")},
       el("span",{class:"wl",text:["L","M","M","J","V","S","D"][i]}),el("span",{class:"wn",text:String(d.getUTCDate())}),el("span",{class:"wdot",text:done?"✓":""}),
       el("span",{class:"wt",text:s&&k!=="rest"?(k==="gym"?"Salle":k==="race"?"Course":k==="hard"?"Qualité":/Sortie longue/.test(s.title)?"SL":"Footing"):"Repos"}));
@@ -3169,6 +3213,7 @@ document.getElementById("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;vie
 document.getElementById("next").onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderPlanning()};
 document.getElementById("today-btn").onclick=()=>{selected=(TODAY>=FIRST&&TODAY<=LAST)?TODAY:FIRST;view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};renderPlanning()};
 document.getElementById("check-reset").onclick=()=>{store.setJson("check",{});renderChecklist()};
+try{rematchExtras()}catch(e){}
 buildNav();initAddRace();renderChecklist();initReglagesForms();initProgressForms();show();
 maybeAutoSync();loadEdt(false);loadMeteo().then(()=>{if(curView==="accueil")renderHome()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")maybeAutoSync()});
