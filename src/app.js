@@ -28,8 +28,8 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-16":{dist:25,dplus:900,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
- "2027-03-28":{dist:50,dplus:2000,terrain:"montagne",prio:"B"},
+const RACE_INFO={"2027-01-10":{dist:25,dplus:250,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
+ "2027-03-06":{dist:43,dplus:2300,terrain:"montagne",prio:"B"},
  "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
  "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
@@ -847,7 +847,7 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-16":{sport:"trail",dist:25,dplus:900,pace:375},"2027-03-28":{sport:"trail",dist:50,dplus:2000,pace:480},
+const RACE_PRESET={"2027-01-10":{sport:"trail",dist:25,dplus:250,pace:330},"2027-03-06":{sport:"trail",dist:43,dplus:2300,pace:480},
  "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
@@ -1281,7 +1281,7 @@ function bilanForm(r,row){
 }
 
 /* ---------- Objectifs A/B et UTMB Index visé, recalés sur ton dernier résultat ---------- */
-const GOALS={"2027-01-16":{a:9300,b:9900,idx:[600,650],cat:"20K"},"2027-03-28":{a:23400,b:25200,idx:[530,580],cat:"50K"},
+const GOALS={"2027-01-10":{a:6900,b:7500,idx:[600,650],cat:"20K"},"2027-03-06":{a:22200,b:24300,idx:[530,580],cat:"50K"},
  "2027-05-29":{a:26100,b:27000,idx:[520,570],cat:"50K"},"2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K"}};
 /* facteur = temps réel / objectif B sur le dernier checkpoint couru (borné 0,9-1,15) ; score UTMB réel → Index visé recentré */
 function goalFor(date){
@@ -1412,11 +1412,11 @@ const TBLOCKS=[
  {n:0,name:"Tenir",from:"2026-11-24",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
   crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3}]},
  {n:1,name:"Fondation",from:"2026-12-21",to:"2027-01-17",where:"Périgueux",goal:"Construire le réservoir et apprendre à courir lentement.",
-  crit:[{t:"80 % du temps de footing sous 155 bpm",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45",type:"longest",min:165},{t:"Allure à 150 bpm en 5'25/km ou mieux",type:"aero",max:325},{t:"Grande Nocturne en moins de 2 h 45",type:"race",date:"2027-01-16",max:9900}]},
+  crit:[{t:"80 % du temps de footing sous 155 bpm",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45",type:"longest",min:165},{t:"Allure à 150 bpm en 5'25/km ou mieux",type:"aero",max:325},{t:"Les Mathes - La Palmyre en moins de 2 h 05",type:"race",date:"2027-01-10",max:7500}]},
  {n:2,name:"Volume",from:"2027-01-18",to:"2027-02-21",where:"Périgueux",goal:"Monter à 10 h par semaine sans casse.",
   crit:[{t:"3 semaines à plus de 85 % du volume prévu",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30",type:"longest",min:210},{t:"Grand Brassac couru en contrôle, en finissant fort",type:"manual",id:"b2-gb"}]},
  {n:3,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Apprendre à grimper et à descendre, avec les bâtons.",
-  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"Bâtons maîtrisés en montée et rangés en courant",type:"manual",id:"b3-poles"},{t:"Aquaterra en moins de 7 h",type:"race",date:"2027-03-28",max:25200}]},
+  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"Bâtons maîtrisés en montée et rangés en courant",type:"manual",id:"b3-poles"},{t:"Black Mountain Trail en moins de 6 h 45",type:"race",date:"2027-03-06",max:24300}]},
  {n:4,name:"Durée",from:"2027-04-05",to:"2027-05-09",where:"Périgueux",goal:"Accumuler les heures : 12-13 h par semaine, enchaînements.",
   crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end enchaîné (samedi 4 h 30 + dimanche 2 h 30) bien encaissé",type:"manual",id:"b4-ench"},{t:"60 g de glucides par heure pendant 5 h, sans souci de ventre",type:"manual",id:"b4-gut"}]},
  {n:5,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, descentes, longues montées.",
@@ -1482,7 +1482,7 @@ function renderBlocs(){
 }
 
 /* ---------- Frise des blocs : où j'en suis, ce qui arrive, les jalons ---------- */
-const MILESTONES=[["2027-01-16","Nocturne"],["2027-03-28","Aquaterra"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
+const MILESTONES=[["2027-01-10","Mathes"],["2027-03-06","Black Mtn"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
 function blockTimeline(host){
   if(!host)return;host.innerHTML="";
   const W=Math.max(300,host.clientWidth||340),H=150,ml=10,mr=10,y=72,bh=24;
