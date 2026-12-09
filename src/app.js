@@ -37,7 +37,7 @@ const saveRaces=()=>{store.setJson("raceEdits",raceEdits);store.setJson("userRac
 function raceInfo(date){const u=userRaces.find(r=>r.date===date);if(u)return Object.assign({user:true},u);
   const r=RACES.find(x=>x[0]===date);if(!r)return null;return Object.assign({date,name:r[1],est:false,url:r[5]||"",urlLabel:r[6]||""},RACE_INFO[date]||{dist:null,dplus:0,terrain:"roulant"},raceEdits[date]||{})}
 function allRaceInfos(){return RACES.map(r=>raceInfo(r[0])).concat(userRaces.map(u=>Object.assign({user:true},u))).sort((a,b)=>a.date<b.date?-1:1)}
-const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null};
+const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null;_M=null};
 const saveWeights=()=>store.setJson("weights",weights);
 let checkins=store.json("checkins",{}),wellness=store.json("wellness",{}),blocks=store.json("blocks",[]),raceResults=store.json("raceResults",{});
 /* Blocs Tarbes/Périgueux : semés une seule fois (installation neuve), jamais réécrits par-dessus ceux de l'utilisateur */
@@ -494,7 +494,7 @@ function restAdjust(s,date){
 function weekFactor(w){
   const s0=parse(w[1]);const cur=addDays(TODAY,-((TODAY.getUTCDay()+6)%7));
   if(iso(s0)!==iso(cur))return{f:1,why:""};
-  const ws=weekStats();const prev=ws.filter(x=>x.d<s0).slice(-2);
+
   let f=1,why=[];
   {const W3=PLAN.weeksFor("base").filter(x=>parse(x[1])<s0&&parse(x[1])>=addDays(s0,-21));
    if(W3.length===3&&W3[0][1]>="2026-11-16"){const pl=W3.reduce((a,x)=>a+PLAN.weekHrs(x),0),dn=W3.reduce((a,x)=>a+weekHours(parse(x[1])),0);
@@ -1012,33 +1012,18 @@ function chart(host,o){
 
 /* ---------- Progression ---------- */
 function runLogs(sport){return Object.entries(logs).filter(([k,v])=>v.done&&v.pace&&v.sport===sport&&!isIntervalLog(v)).map(([k,v])=>({k,v,d:kd(k)})).sort((a,b)=>a.k<b.k?-1:1)}
-function weekStats(){
-  const res=[];const W=PLAN.weeksFor(mode);
-  for(const w of W){const s0=parse(w[1]);if(s0>TODAY)break;
-    let planned=0,done=0;for(let i=0;i<7;i++){const d=addDays(s0,i);if(d>TODAY)break;const s=PLAN.sessionFor(d,ctxFor(d));if(s&&s.kind!=="rest"){planned++;if(logs[iso(d)]&&logs[iso(d)].done)done++}}
-    if(planned)res.push({w,d:s0,planned,done,pct:Math.round(done/planned*100)})}
-  return res;
-}
 /* ---------- Trajectoire jusqu'à la Restonica ----------
-   Forme (charge chronique 42 j) : courbe du plan depuis le 16 nov., ta forme réelle, et la projection si tu suis le plan à partir d'aujourd'hui.
-   Les charges prévues sont calibrées sur tes séances réelles (rapport charge montre / charge estimée, borné 0,7-1,4). */
+   Forme (charge chronique 42 j) réelle et courbe du plan, construite avec une charge horaire FIXE (55/h = footings vraiment faciles
+   + une qualité) : on ne récompense plus les footings trop rapides (ancienne calibration supprimée). */
 const TRAJ_START="2026-11-16";
-function loadCalib(){
-  let a=0,e=0;const from=PRO.shift(iso(TODAY),-42);
-  for(const [k,v] of Object.entries(logs)){if(!v.done||!(v.load>0)||!v.time)continue;const day=k.slice(0,10);if(day<from)continue;
-    let kind="easy";if(!k.includes("~")){const s=PLAN.sessionFor(parse(day),ctxFor(day));if(s)kind=s.kind}if(v.gym)kind="gym";
-    a+=v.load;e+=PRO.loadOf({time:v.time,rpe:v.rpe},kind,0)}
-  return e>200?Math.min(1.4,Math.max(0.7,a/e)):1;
-}
 function trajectory(){
   const real=_pmc||pmcNow();const byDay={};real.forEach(x=>byDay[x.d]=x);
-  const end=OBJ_DATE_APP;const k=loadCalib();
-  const planL=(from,to)=>{const L={};for(let d=parse(from);iso(d)<=to;d=addDays(d,1)){const s=PLAN.baseSessionFor?PLAN.baseSessionFor(d,ctxFor(d)):PLAN.sessionFor(d,ctxFor(d));L[iso(d)]=s?Math.round(PRO.loadOf(null,s.kind,plannedMinOf(s))*k):0}return L};
+  const end=OBJ_DATE_APP;const W=planWeeksM();
   const s0=byDay[PRO.shift(TRAJ_START,-1)]||real.find(x=>x.d>=TRAJ_START)||real[0];
-  const plan=PRO.pmc(planL(TRAJ_START,end),TRAJ_START,end,{ctl:s0.ctl,atl:s0.atl});
+  const plan=METRICS.planCtl(W.filter(w=>w.mon>=TRAJ_START),TRAJ_START,end,{ctl:s0.ctl,atl:s0.atl});
   const today=iso(TODAY);const last=real.at(-1);
-  const proj=today<end?PRO.pmc(planL(PRO.shift(today,1),end),PRO.shift(today,1),end,{ctl:last.ctl,atl:last.atl}):[];
-  return{plan,real:real.filter(x=>x.d>=TRAJ_START),proj,k,last};
+  const proj=today<end?METRICS.planCtl(W.filter(w=>w.mon>=PRO.shift(today,-6)),PRO.shift(today,1),end,{ctl:last.ctl,atl:last.atl}):[];
+  return{plan,real:real.filter(x=>x.d>=TRAJ_START),proj,last};
 }
 const OBJ_DATE_APP="2027-07-10";
 function renderTrajectory(c1,c2){
@@ -1048,14 +1033,11 @@ function renderTrajectory(c1,c2){
   const pPlan=wkly(T.plan,x=>x.d===OBJ_DATE_APP).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)+" prévue"}));
   const pReal=wkly(T.real).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)}));
   const pProj=[{x:TODAY,y:Math.round(T.last.ctl*10)/10,tip:"forme "+Math.round(T.last.ctl)+" aujourd'hui"}].concat(wkly(T.proj).map(x=>({x:parse(x.d),y:Math.round(x.ctl*10)/10,tip:"forme "+Math.round(x.ctl)+" si tu suis le plan"})));
-  const lo=pPlan.map(p=>({x:p.x,y:Math.round(p.y*0.9*10)/10,tip:"bas du couloir : "+Math.round(p.y*0.9)}));
-  const hi=pPlan.map(p=>({x:p.x,y:Math.round(p.y*1.1*10)/10,tip:"haut du couloir : "+Math.round(p.y*1.1)}));
   const cps=Object.keys(GOALS).map(d=>{const r=RACES.find(x=>x[0]===d);const nm=r?r[1].split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Trail (des |du )?/,"").trim():d;return{x:parse(d),label:nm,row:0}});
   cps.forEach((c,i)=>{c.row=i%2;if(c.label==="RT100K"){c.left=true;c.color="var(--accent,#c0392b)";c.solid=true}});
   chart(host,{type:"line",label:"Trajectoire de forme jusqu'à la Restonica",yFmt:v=>String(Math.round(v)),dots:false,yMin:0,empty:"",
     vmarks:[{x:TODAY,label:"auj.",solid:true,color:c1,row:2}].concat(cps),
-    series:[{name:"Couloir ±10 %",color:c2,points:hi,dash:"2 4",width:1,opacity:.6},{name:"bas",color:c2,points:lo,dash:"2 4",width:1,opacity:.6,noLegend:true},
-      {name:"Plan",color:c2,points:pPlan},{name:"Ta forme",color:c1,points:pReal,width:3},{name:"Projection",color:c1,points:pProj,dash:"5 4"}]});
+    series:[{name:"Plan",color:c2,points:pPlan,dash:"4 4"},{name:"Ta forme",color:c1,points:pReal,width:3},{name:"Projection",color:c1,points:pProj,dash:"5 4"}]});
   /* verdict */
   const pt=T.plan.find(x=>x.d===today)||T.plan.at(-1);const r=pt&&pt.ctl>0?T.last.ctl/pt.ctl:1;
   const endPlan=T.plan.at(-1).ctl,endProj=(T.proj.at(-1)||T.last).ctl;
@@ -1063,11 +1045,10 @@ function renderTrajectory(c1,c2){
   const st=today<TRAJ_START?["","Le plan démarre le 16 novembre."]:r>=1.1?["warn","En avance sur le plan ("+Math.round(r*100)+" %) : bien, mais surveille la fatigue, n'en rajoute pas."]:r>=0.9?["ok","Dans le couloir ("+Math.round(r*100)+" % de la forme prévue) : tu es sur la trajectoire de la Restonica."]:r>=0.8?["warn","Un peu sous le couloir ("+Math.round(r*100)+" %) : priorité à la sortie longue et au footing du jeudi, sans rattraper."]:["bad","Nettement sous la trajectoire ("+Math.round(r*100)+" %) : ne rattrape pas d'un coup, l'appli allège pour repartir sur une base tenable."];
   const tl=el("div",{class:"tiles"});const t=(v,l)=>tl.append(el("div",{class:"tile"},el("b",{text:v}),el("span",{text:l})));
   t(String(Math.round(T.last.ctl)),"forme aujourd'hui");t(pt?String(Math.round(pt.ctl)):"—","forme prévue aujourd'hui");t(String(Math.round(endProj)),"forme le 10 juillet si tu suis le plan");t(String(Math.round(endPlan)),"forme visée au départ de Corte");
-  box.append(tl,el("p",{class:"small "+st[0],text:st[1]}),el("p",{class:"small",text:"Forme = charge d'entraînement moyenne des 42 derniers jours (la « fitness » d'intervals.icu). Charges prévues calibrées sur tes séances : × "+T.k.toFixed(2).replace(".",",")+". Les creux avant chaque course sont voulus : c'est l'affûtage."}));
+  box.append(tl,el("p",{class:"small "+st[0],text:st[1]}),el("p",{class:"small",text:"Forme = charge d'entraînement moyenne des 42 derniers jours (la « fitness » d'intervals.icu). Courbe du plan à 55 de charge par heure. Les creux avant chaque course sont voulus : c'est l'affûtage."}));
 }
 function renderProgress(){
   const css=getComputedStyle(document.documentElement);const c1=css.getPropertyValue("--s1").trim()||"#1f7a52",c2=css.getPropertyValue("--s2").trim()||"#8a45b8";
-  const wk=weekStats();const last4=wk.slice(-4);const p4=last4.reduce((a,x)=>a+x.planned,0);const d4=last4.reduce((a,x)=>a+x.done,0);
   const ws=[...weights].sort((a,b)=>a.d<b.d?-1:1);
   try{renderTrajectory(c1,c2)}catch(e){console.warn(e)}
   try{renderRecords()}catch(e){console.warn(e)}
@@ -1078,7 +1059,7 @@ function renderProgress(){
    chart(document.getElementById("ch-hours"),{type:"line",label:"Heures de course par semaine",yFmt:v=>v+" h",dots:false,yMin:0,empty:"",series:[{name:"Prévu",color:c2,points:plan},{name:"Couru",color:c1,points:done}]});
    const last=W.filter(w=>w[1]<cur).slice(-3);const note=document.getElementById("hours-note");
    if(note&&last.length){const r=last.reduce((a,w)=>a+weekHours(parse(w[1])),0)/last.reduce((a,w)=>a+PLAN.weekHrs(w),0);
-     note.textContent="3 dernières semaines : "+Math.round(r*100)+" % du volume prévu"+(p4?", "+Math.round(d4/p4*100)+" % des séances faites sur 4 semaines":"")+". "+(r>=0.85?"Tu suis la montée, continue.":r>=0.65?"Un peu en dessous : garde en priorité la sortie longue et le footing du jeudi.":"Bien en dessous : ne cherche pas à rattraper, l'appli allège la semaine pour repartir sur une base tenable.")}}
+     note.textContent="3 dernières semaines : "+Math.round(r*100)+" % du volume prévu. "+(r>=0.85?"Tu suis la montée, continue.":r>=0.65?"Un peu en dessous : garde en priorité la sortie longue et le footing du jeudi.":"Bien en dessous : ne cherche pas à rattraper, l'appli allège la semaine pour repartir sur une base tenable.")}}
   chart(document.getElementById("ch-weight"),{type:"line",label:"Poids",yFmt:v=>fr(v),empty:"Ajoute une pesée pour suivre ton poids.",
     series:[{name:"Poids",color:c1,points:ws.map(w=>({x:parse(w.d),y:w.kg,tip:fr(w.kg)+" kg · IMC "+fr(w.kg/(HEIGHT*HEIGHT))}))}]});
   renderStrength(c1);renderQuality(c1,c2);
@@ -1417,28 +1398,30 @@ function runList(){
     .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 }
 const isRaceLog=r=>!!r.v.race||/^Course\b|COURSE/.test(r.v.title||"")||!!GOALS[r.d];
-/* Allure estimée à 150 bpm (s/km) : footings de 30 min et plus, plutôt plats, hors fractionné et course */
-function aeroOf(r){
-  const v=r.v;if(!v.time||!v.dist||!v.hr)return null;
-  if(v.time<1800||v.hr<120||v.hr>178)return null;
-  if((v.dplus||0)/v.dist>20)return null;
-  const pace=v.time/v.dist;if(pace>450||pace<200)return null;
-  if(isIntervalLog(v)||isRaceLog(r))return null;
-  return pace*v.hr/150;
+/* ---------- Indicateurs (METRICS, rapport ANALYSE) : calculés une fois par état des données ---------- */
+let _M=null;
+function planWeeksM(){return PLAN.weeksFor("base").map(w=>({n:w[0],mon:w[1],label:w[2],h:PLAN.weekHrs(w),dplus:w[4],sl:w[6]}))}
+function metricsNow(){
+  const key=iso(TODAY)+"|"+Object.keys(logs).length+"|"+(store.get("gLast","0"));
+  if(_M&&_M._key===key)return _M;
+  METRICS.setRaceDates(Object.keys(GOALS));
+  const day=iso(TODAY);const M=METRICS.computeAll(logs,planWeeksM(),day);M._key=key;
+  M.aeroSeason=METRICS.aeroSeries(METRICS.cleanRuns(logs)).filter(p=>p.d>=SEASON_START);
+  return _M=M;
 }
-function aeroPoints(){return runList().map(r=>({d:r.d,r,a:aeroOf(r)})).filter(x=>x.a)}
-
-function aeroAt(day,span=28){const lo=PRO.shift(day,-span);const v=aeroPoints().filter(x=>x.d>lo&&x.d<=day).map(x=>x.a);return v.length>=2?median(v):null}
+/* Allure à 150 bpm (méthode recommandée : pente fixe 0,020 m/s/bpm, correction terrain, tours si dispo, médiane des 6 derniers) */
+function aeroAt(day){const r=METRICS.aeroAt(metricsNow().aeroPoints,day);return r?r.value:null}
+function aeroPoints(){return metricsNow().aeroPoints.map(p=>({d:p.d,a:p.a,p}))}
 function renderAero(c1,c2){
-  const pts=aeroPoints().filter(x=>x.d>=SEASON_START);
-  const roll=pts.map(x=>({x:parse(x.d),y:Math.round(aeroAt(x.d)||x.a),tip:"moyenne 4 semaines "+fmtPace(aeroAt(x.d)||x.a)+"/km"}));
+  const M=metricsNow();const pts=M.aeroSeason;
+  const roll=pts.map(x=>{const r=METRICS.aeroAt(M.aeroPoints,x.d);return r?{x:parse(x.d),y:Math.round(r.value),tip:"médiane des 6 derniers : "+fmtPace(r.value)+"/km"}:null}).filter(Boolean);
   chart(document.getElementById("ch-aero"),{type:"line",invert:true,paceTicks:true,label:"Allure à 150 bpm",yFmt:v=>fmtPace(v),
-    empty:"Il faut des footings avec la fréquence cardiaque de ta montre pour tracer cette courbe.",
-    series:[{name:"Chaque footing",color:c2,points:pts.map(x=>({x:parse(x.d),y:Math.round(x.a),tip:fmtPace(x.a)+"/km à 150 bpm · "+fmtPace(x.r.sec/x.r.km)+"/km à "+x.r.hr+" bpm"})),width:1,opacity:.5},
-            {name:"Moyenne 4 semaines",color:c1,points:roll,width:3}],dots:true});
+    empty:"Il faut des footings plats avec la fréquence cardiaque de ta montre pour tracer cette courbe.",
+    series:[{name:"Chaque footing",color:c2,points:pts.map(x=>({x:parse(x.d),y:Math.round(x.a),tip:fmtPace(x.a)+"/km à 150 bpm · "+fmtPace(x.pace)+"/km à "+Math.round(x.hr)+" bpm"})),width:1,opacity:.5},
+            {name:"Tendance",color:c1,points:roll,width:3}],dots:true});
   const note=document.getElementById("aero-note");if(!note)return;
-  const now=aeroAt(iso(TODAY)),first=pts.length?median(pts.slice(0,4).map(x=>x.a)):null;
-  note.textContent=now&&first?"Aujourd'hui : "+fmtPace(now)+"/km à 150 bpm. Depuis septembre : "+(first-now>=0?Math.round(first-now)+" s/km gagnées.":Math.round(now-first)+" s/km perdues, souvent un signe de fatigue."):"";
+  const S=M.sentences.find(x=>x.id==="aero");
+  note.textContent=M.aero?"Aujourd'hui : "+fmtPace(M.aero.value)+"/km ± "+Math.round(M.aero.pm)+" s. "+(S?S.text:""):"";
 }
 /* ---------- Records ---------- */
 function weekAgg(){const W={};runList().forEach(r=>{const d=parse(r.d);const m=iso(addDays(d,-((d.getUTCDay()+6)%7)));const w=W[m]||(W[m]={sec:0,dp:0,km:0});w.sec+=r.sec;w.dp+=r.dp;w.km+=r.km});return W}
@@ -1446,13 +1429,11 @@ function repBest(lo,hi){let best=null;
   Object.entries(logs).forEach(([k,v])=>{if(!v||!v.done||!Array.isArray(v.reps))return;let R=v.reps.filter(x=>x.d>=lo&&x.d<=hi&&x.t>0);if(R.length<3)return;const fast=Math.min(...R.map(x=>x.t/x.d));R=R.filter(x=>x.t/x.d<=fast*1.08);if(R.length<3)return;
     const p=R.reduce((a,x)=>a+x.t,0)/R.reduce((a,x)=>a+x.d,0)*1000;if(!best||p<best.v)best={v:p,d:k.slice(0,10),n:R.length}});return best}
 function records(){
-  const R=[];const runs=runList();
+  const R=[];const runs=runList().filter(r=>!(r.v.loadEst&&!r.v.time));
   if(runs.length){const l=runs.reduce((a,b)=>b.sec>a.sec?b:a);R.push({id:"long",name:"Plus longue sortie",val:fmtHM(l.sec),d:l.d,sub:fr(l.km)+" km · "+l.dp+" m D+"})}
   const W=weekAgg();const ks=Object.keys(W);
   if(ks.length){const h=ks.reduce((a,b)=>W[b].sec>W[a].sec?b:a);R.push({id:"week",name:"Plus grosse semaine",val:fmtHM(W[h].sec),d:iso(addDays(parse(h),6)),sub:"semaine du "+shortDate(parse(h))+" · "+Math.round(W[h].km)+" km"});
     const dp=ks.reduce((a,b)=>W[b].dp>W[a].dp?b:a);R.push({id:"dplus",name:"Plus gros D+ en une semaine",val:W[dp].dp+" m",d:iso(addDays(parse(dp),6)),sub:"semaine du "+shortDate(parse(dp))})}
-  const ap=aeroPoints();if(ap.length>=3){let best=null;ap.forEach((x,i)=>{if(i<2)return;const m=median(ap.slice(i-2,i+1).map(y=>y.a));if(!best||m<best.v)best={v:m,d:x.d}});
-    if(best)R.push({id:"aero",name:"Allure à 150 bpm",val:fmtPace(best.v)+"/km",d:best.d,sub:"moyenne de 3 footings"})}
   const k1=repBest(900,1100);if(k1)R.push({id:"k1",name:"Fractionné 1 km",val:fmtPace(k1.v)+"/km",d:k1.d,sub:k1.n+" répétitions"});
   const k4=repBest(350,450);if(k4)R.push({id:"k4",name:"Fractionné 400 m",val:fmtPace(k4.v)+"/km",d:k4.d,sub:k4.n+" répétitions"});
   if(climbTests.length){const b=climbTests.reduce((a,c)=>c.sec<a.sec?c:a);R.push({id:"climb",name:"Côte test",val:fmtMS(b.sec),d:b.d,sub:climbTests.length+" passage"+(climbTests.length>1?"s":"")})}
@@ -1618,12 +1599,13 @@ function streakWeeks(){
   return n;
 }
 function feedbackLines(r){
-  const L=[];const a=aeroOf(r);
-  if(a){const prev=(()=>{const lo=PRO.shift(r.d,-28);const v=aeroPoints().filter(x=>x.d>=lo&&x.d<r.d).map(x=>x.a);return v.length>=2?median(v):null})();
-    L.push(["good","Allure à 150 bpm : "+fmtPace(a)+"/km"+(prev?(prev-a>=3?", "+Math.round(prev-a)+" s/km plus vite que tes 4 semaines d'avant.":a-prev>=3?", "+Math.round(a-prev)+" s/km plus lent que tes 4 semaines d'avant : fatigue, chaleur ou dénivelé ?":", stable par rapport à tes 4 semaines d'avant."):".")])}
+  const L=[];const M=metricsNow();const pt=M.aeroPoints.find(x=>x.k===r.k);
+  /* une seule sortie varie de ±23 s/km : on ne parle de progrès que si l'écart dépasse ce bruit */
+  if(pt){const prev=METRICS.aeroAt(M.aeroPoints.filter(x=>x.d<r.d),r.d);const a=pt.a;
+    L.push(["info","Allure à 150 bpm sur cette sortie : "+fmtPace(a)+"/km"+(prev?(prev.value-a>=23?", nettement plus vite que ta tendance ("+fmtPace(prev.value)+").":a-prev.value>=23?", plus lent que ta tendance ("+fmtPace(prev.value)+") : fatigue, chaleur ou terrain ?":", dans ta tendance ("+fmtPace(prev.value)+")."):".")])}
   const s=PLAN.sessionFor(parse(r.d),ctxFor(r.d));
   if(r.hr&&s&&s.kind==="easy"&&!isRaceLog(r)&&r.hr>160&&r.sec>=1800)L.push(["warn","Footing un peu rapide (moyenne "+r.hr+" bpm) : vise sous 155 bpm, c'est là que l'endurance se construit."]);
-  records().filter(x=>x.d===r.d||(x.id==="week"||x.id==="dplus")&&x.d>=r.d&&isFresh(x.d)).forEach(x=>L.push(["good","🏆 Nouveau record : "+x.name.toLowerCase()+" ("+x.val+")"]));
+  records().filter(x=>x.d===r.d||(x.id==="week"||x.id==="dplus")&&x.d>=r.d&&isFresh(x.d)).forEach(x=>L.push(["good","Nouveau record : "+x.name.toLowerCase()+" ("+x.val+")"]));
   const k=streakWeeks();if(k>=2)L.push(["good",k+"ᵉ semaine régulière d'affilée."]);
   return L;
 }

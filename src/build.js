@@ -8,7 +8,7 @@ const VERSION=process.env.APPV||"4";
 /* ---- JS ---- */
 const planJs="const PLAN=(function(){\n"+read("_data.js")+"\n"+read("plan_logic.js")+"\n})();\nif(typeof module!==\"undefined\"&&module.exports)module.exports=PLAN;\n";
 fs.writeFileSync(path.join(SRC,"plan.js"),planJs);
-const nutriJs=read("nutri.js")+"\n"+read("predict.js")+"\n"+read("pro.js")+"\n"+read("score.js")+"\n"+read("data.js"), appJs=read("app.js");
+const nutriJs=read("nutri.js")+"\n"+read("predict.js")+"\n"+read("pro.js")+"\n"+read("score.js")+"\n"+read("data.js")+"\n"+read("metrics.js"), appJs=read("app.js");
 
 /* ---- HTML ---- */
 let m=read("_markup.html");
