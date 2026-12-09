@@ -16,7 +16,8 @@ export async function wellness(env, oldest, newest, f=fetch){
   }catch{ return []; }
 }
 export async function scoreFor(date, env, store, f=fetch){
-  const ans = await store.get("ans/"+date, {type:"json"}) || null;
+  let ans = await store.get("ans/"+date, {type:"json"}) || null;
+  if(ans && ans.deleted) ans = null;
   const well = await wellness(env, SCORE.shift(date,-8), date, f);
   return Object.assign(SCORE.compute({date, ans, well}), {ans});
 }
@@ -39,7 +40,13 @@ export function slice(ics, from, days){
 export async function answers(store, from){
   const out = {};
   const {blobs} = await store.list({prefix:"ans/"});
-  for(const b of blobs){ const d = b.key.slice(4); if(d>=from){ out[d] = await store.get(b.key,{type:"json"}); } }
+  const keep = blobs.filter(b => b.key.slice(4) >= from);
+  /* lectures en parallèle (par 8) : plus de délai dépassé quand l'historique grossit */
+  for(let i=0;i<keep.length;i+=8){
+    const part = keep.slice(i,i+8);
+    const vals = await Promise.all(part.map(b => store.get(b.key,{type:"json"}).catch(()=>null)));
+    part.forEach((b,j) => { out[b.key.slice(4)] = vals[j]; });
+  }
   return out;
 }
 /* /api/well */
@@ -48,9 +55,13 @@ export async function handleWell(req, env, store, f=fetch){
   if(req.method === "POST"){
     let b = {}; try{ b = await req.json(); }catch{}
     const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date||"") ? b.date : parisDay();
+    /* horodatage du TÉLÉPHONE (sinon la synchro suivante écrase le ressenti local) ; borné à ±2 jours de l'heure serveur */
+    const at = Number.isFinite(+b.at) && Math.abs(+b.at - Date.now()) < 2*864e5 ? Math.round(+b.at) : Date.now();
+    if(b.deleted === true){ await store.setJSON("ans/"+date, {deleted:true, at}); return json({ok:true, deleted:true}); }
     const legs = Math.round(+b.legs), pain = Math.round(+b.pain);
     if(!(legs>=1 && legs<=5) || !(pain>=0 && pain<=3)) return json({error:"legs 1-5 et pain 0-3 attendus"}, 400);
-    const ans = {legs, pain, at:Date.now()};
+    const ans = {legs, pain, at};
+    if(["top","mid","low"].includes(b.feel)) ans.feel = b.feel;
     if(b.sleep!=null && +b.sleep>=1 && +b.sleep<=5) ans.sleep = Math.round(+b.sleep);
     await store.setJSON("ans/"+date, ans);
     const res = await scoreFor(date, env, store, f);

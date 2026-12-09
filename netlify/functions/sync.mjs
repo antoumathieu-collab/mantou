@@ -14,15 +14,28 @@ export default async (req) => {
   try {
     const r = await fetch(`${API}/athlete/0/activities?oldest=${day(+body.after||0)}&newest=${day(Date.now()/1000+86400)}`, {headers:H});
     if (!r.ok) throw new Error("intervals.icu "+r.status);
-    const out = []; let n = 0;
-    for (const a of await r.json()) {
-      if (!a?.type || !((a.distance>0) || ((a.moving_time||a.elapsed_time||0)>=1200))) continue;
-      const o = {id:a.id, name:a.name||a.type, type:a.type, date:a.start_date_local, dist:a.distance, time:a.moving_time||a.elapsed_time, dplus:a.total_elevation_gain||0, hr:a.average_heartrate||null, load:a.icu_training_load??null, laps:null};
-      if (RUN.has(a.type) && o.time>=900 && n++<40) {
-        const d = await fetch(`${API}/activity/${a.id}?intervals=true`, {headers:H});
-        if (d.ok) o.laps = ((await d.json()).icu_intervals||[]).map(l => ({dist:l.distance, time:l.moving_time||l.elapsed_time, hr:l.average_heartrate||null, work:l.type==="WORK"}));
-      }
-      out.push(o);
+    const out = [];
+    /* Tours : seulement pour les courses dont l'appli n'a pas encore les tours (haveLaps = celles déjà lues), au plus 60 ;
+       en parallèle par 4 et dans un budget de ~6 s. partial:true si tout n'a pas pu être chargé (l'appli relancera). */
+    const have = new Set(Array.isArray(body.haveLaps) ? body.haveLaps.map(String) : []);
+    const t0 = Date.now(); let partial = false;
+    const list = (await r.json()).filter(a => a?.type && (a.distance>0 || (a.moving_time||a.elapsed_time||0)>=60));
+    for (const a of list) {
+      const st = String(a.start_date_local||"");
+      out.push({id:a.id, name:a.name||a.type, type:a.type, date:a.start_date_local, start:st.length>=16?st.slice(11,16):null,
+        dist:a.distance, time:a.moving_time||a.elapsed_time, elapsed:a.elapsed_time||null, dplus:a.total_elevation_gain||0,
+        hr:a.average_heartrate||null, hrMax:a.max_heartrate||null, load:a.icu_training_load??null, laps:null});
+    }
+    const want = out.filter(o => RUN.has(o.type) && o.time>=900 && !have.has(String(o.id)))
+      .sort((x,y) => String(y.date).localeCompare(String(x.date))).slice(0, 60);
+    for (let i=0; i<want.length; i+=4) {
+      if (Date.now()-t0 > 6000) { partial = true; break; }
+      await Promise.all(want.slice(i,i+4).map(async o => {
+        try {
+          const d = await fetch(`${API}/activity/${o.id}?intervals=true`, {headers:H});
+          if (d.ok) o.laps = ((await d.json()).icu_intervals||[]).map(l => ({dist:l.distance, time:l.moving_time||l.elapsed_time, hr:l.average_heartrate||null, work:l.type==="WORK"}));
+        } catch {}
+      }));
     }
     /* Données de forme (VFC, FC repos, sommeil, poids, charge) : 60 jours minimum pour les moyennes de référence */
     let wellness = [];
@@ -36,7 +49,7 @@ export default async (req) => {
     /* Réponses du questionnaire de forme (appli ou widget) */
     let ans = {};
     try { ans = await answers(getStore("prepa"), day(Math.min(+body.after||0, Date.now()/1000-60*86400))); } catch {}
-    return json({activities:out, wellness, answers:ans});
+    return json({activities:out, wellness, answers:ans, partial});
   } catch (e) { return json({error:e.message}, 502); }
 };
 export const config = { path: "/api/sync" };

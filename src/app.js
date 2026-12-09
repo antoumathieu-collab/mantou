@@ -1,20 +1,18 @@
 /* ---------- Appli : état, stockage ---------- */
 const {parse,iso,addDays,MONTHS,DAYS,SITE,RACES,CHECK}=PLAN;
-const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
-  json(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},setJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* store : les erreurs d'écriture (quota plein, navigation privée) sont remontées à l'écran au lieu d'être avalées */
+const storeFail=e=>{console.warn("Écriture impossible",e);if(!storeFail.shown){storeFail.shown=1;setTimeout(()=>{try{toast("Impossible d'enregistrer sur ce téléphone (stockage plein ?). Exporte une sauvegarde.","bad")}catch(x){}},0)}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){storeFail(e)}},
+  json(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},setJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){storeFail(e)}}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+function toast(t,kind){let h=document.getElementById("toast");if(!h){h=document.createElement("div");h.id="toast";h.setAttribute("role","status");document.body.append(h)}
+  h.className="toast "+(kind||"");h.textContent=t;h.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{h.hidden=true},4000)}
 let site=store.get("site","t")==="p"?"p":"t";
 const mode="race";
 let logs=store.json("logs",{});
 let weights=store.json("weights",[]);
 const HEIGHT=1.79;
-if(store.get("seeded","")!=="2"){
-  if(logs["2026-10-18"]&&logs["2026-10-18"].free){delete logs["2026-10-18"]}
-  if(!logs["2026-10-18~odos"]) logs["2026-10-18~odos"]={done:true,sport:"trail",pace:306,dist:13.04,dplus:256,free:true,title:"Odos (sortie libre)"};
-  if(!logs["2026-10-18~aureilhan"]) logs["2026-10-18~aureilhan"]={done:true,sport:"route",pace:250,dist:5.81,dplus:2,rpe:9,free:true,title:"Aureilhan 5,8 km (date à vérifier)"};
-  if(!logs["2026-10-03~10k"]) logs["2026-10-03~10k"]={done:true,sport:"route",pace:276,dist:10,dplus:0,rpe:9,free:true,title:"10 km en 46 min (début octobre, date approximative)"};
-  if(!weights.length) weights=[{d:"2026-10-20",kg:86}];
-  store.setJson("logs",logs);store.setJson("weights",weights);store.set("seeded","2");
-}
+/* (ancien seed codé en dur supprimé : il réinjectait 3 doublons et une pesée de 86 kg) */
 const kd=k=>parse(k.slice(0,10));
 /* ---------- Jour off choisi par semaine (par défaut le lundi) : échange la séance de ce jour avec le repos du lundi ---------- */
 let restDays=store.json("restDays",{});
@@ -42,12 +40,29 @@ function allRaceInfos(){return RACES.map(r=>raceInfo(r[0])).concat(userRaces.map
 const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null};
 const saveWeights=()=>store.setJson("weights",weights);
 let checkins=store.json("checkins",{}),wellness=store.json("wellness",{}),blocks=store.json("blocks",[]),raceResults=store.json("raceResults",{});
-if(store.get("blocksSeed","")!=="enit2627"){const keep=blocks.filter(b=>b.from>"2027-08-29");blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b)).concat(keep);store.setJson("blocks",blocks);store.set("blocksSeed","enit2627")}
+/* Blocs Tarbes/Périgueux : semés une seule fois (installation neuve), jamais réécrits par-dessus ceux de l'utilisateur */
+if(!blocks.length){blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b));store.setJson("blocks",blocks);store.set("blocksSeed","enit2627")}
 const saveCheckins=()=>store.setJson("checkins",checkins),saveWell=()=>store.setJson("wellness",wellness),saveBlocks=()=>store.setJson("blocks",blocks),saveResults=()=>store.setJson("raceResults",raceResults);
 function siteFor(date){const k=typeof date==="string"?date:iso(date);const b=blocks.find(x=>x.from<=k&&k<=x.to);return b?b.site:site}
 const ctxFor=date=>Object.assign(ctx(),{site:siteFor(date)});
 const ctx=()=>({mode,site,hidden:Object.keys(raceEdits).filter(k=>raceEdits[k].hidden),
   extra:userRaces.map(u=>[u.date,u.name,(u.dist?String(u.dist).replace(".",",")+" km"+(u.dplus?", "+u.dplus+" m D+":""):"")+" · "+PREDICT.TERRAINS[u.terrain||"roulant"].name+". Ta course ajoutée.",(u.dist||0)>=30,false])});
+/* ---------- Migration des données au démarrage (idempotente, avant tout rendu) ---------- */
+function runMigration(){
+  if(store.get("pd.schema","")===String(DATA.SCHEMA))return null;
+  try{
+    if(store.get("pd.legacy.v1",null)==null){const old={};for(const k of Object.keys(DATA.KEYS)){if(DATA.KEYS[k]==="secret"||/^pd\./.test(k))continue;const v=localStorage.getItem(k);if(v!=null)old[k]=v}store.setJson("pd.legacy.v1",old)}
+    const today=iso(new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())));
+    const {logs:nl,report}=DATA.migrateLogs(logs,{PRO,today,sessionFor:k=>{try{const d=parse(k);return PLAN.sessionFor(d,ctxFor(d))}catch(e){return null}}});
+    logs=nl;store.setJson("logs",logs);
+    store.setJson("pd.migration",{at:Date.now(),report});
+    store.set("pd.schema",String(DATA.SCHEMA)); /* écrit en dernier : une coupure relance la migration */
+    console.info("Migration des données",report);return report;
+  }catch(e){console.warn("Migration impossible",e);return null}
+}
+runMigration();
+/* index montre → clé : toujours dérivé des séances (plus de copie qui diverge) */
+function rebuildGarminMap(){const m={};for(const[k,v]of Object.entries(logs))if(v&&v.garmin&&v.garmin.id)m[v.garmin.id]=k;return m}
 const now=new Date();const TODAY=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
 const fmtDate=d=>DAYS[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear();
 const MABR=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
@@ -185,7 +200,7 @@ function gymWidget(k,s,onAny,preview){
 const RUN_T=new Set(["Run","TrailRun","VirtualRun"]),BIKE_T=new Set(["Ride","VirtualRide","GravelRide","MountainBikeRide","EBikeRide"]),SWIM_T=new Set(["Swim","OpenWaterSwim"]);
 const PLAN_START="2026-10-19";
 const HISTORY_START="2026-09-01"; /* 1re synchro : on récupère aussi l'historique récent */
-let garminMap=store.json("garminMap",{});
+let garminMap=rebuildGarminMap();store.setJson("garminMap",garminMap);
 function actSport(a){if(RUN_T.has(a.type)){const km=a.dist/1000;return a.type==="TrailRun"||(km>0&&(a.dplus||0)/km>=20)?"trail":"route"}if(BIKE_T.has(a.type))return"velo";if(SWIM_T.has(a.type))return"natation";if(HIKE_T.has(a.type))return"rando";return (a.time||0)>=1200?"autre":null}
 const HIKE_T=new Set(["Hike","Walk"]);
 const isRunSport=s=>s==="route"||s==="trail";
@@ -195,7 +210,7 @@ function qualityPace(a,s){
   const laps=(a.laps||[]).filter(l=>l&&l.dist>0&&l.time>0);
   const work=laps.filter(l=>l.work);
   const sum=L=>{const d=L.reduce((x,l)=>x+l.dist,0),t=L.reduce((x,l)=>x+l.time,0);return d>0?t/(d/1000):null};
-  if(work.length)return{pace:sum(work),how:"intervalles",laps:work};
+  if(work.length&&!DATA.autoLapsOnly(work,a.dist))return{pace:sum(work),how:"intervalles",laps:work};
   const tp=targetPaceOf(s);
   if(tp&&laps.length){const near=laps.filter(l=>{const p=l.time/(l.dist/1000);return Math.abs(p-tp)/tp<=0.08});if(near.length)return{pace:sum(near),how:"tours proches de l'allure prévue",laps:near}}
   return{pace:a.time/(a.dist/1000),how:"moyenne"};
@@ -216,11 +231,12 @@ function applyActivities(acts){
     const s=PLAN.sessionFor(parse(day),ctxFor(parse(day)));
     /* activité déjà associée : elle garde sa séance */
     const todo=[];
-    for(const a of list){const k=garminMap[a.id];if(k&&logs[k]){const sp=actSport(a);const keep={rpe:logs[k].rpe,title:logs[k].title,gym:logs[k].gym,free:logs[k].free};logs[k]=Object.assign({},logs[k],recordFrom(a,sp),keep);if(!logs[k].free)fixPace(logs[k],a,s);k.includes("~")?off++:upd++}else todo.push(a)}
+    for(const a of list){const k=garminMap[a.id];if(k&&logs[k]){const sp=actSport(a);const keep={rpe:logs[k].rpe,title:logs[k].title,gym:logs[k].gym,free:logs[k].free};const prevL=logs[k].load;logs[k]=Object.assign({},logs[k],recordFrom(a,sp),keep);if(logs[k].load==null&&prevL)logs[k].load=prevL;if(!logs[k].free)fixPace(logs[k],a,s);k.includes("~")?off++:upd++}else todo.push(a)}
     const slotFree=s&&s.run&&!(logs[day]&&logs[day].garmin&&garminMap[logs[day].garmin.id]===day);
     let pick=null;
-    if(slotFree){const runs=todo.filter(a=>isRunSport(actSport(a)));
-      if(runs.length){pick=/Sortie longue/.test(s.title)?(runs.find(a=>a.dist>15000)||runs[0]):runs[0]}}
+    if(slotFree){const runs=todo.filter(a=>isRunSport(actSport(a))&&(a.time||0)>=300);
+      /* la séance du jour = la course la plus proche de la durée prévue (et non la plus tôt) */
+      if(runs.length)pick=DATA.closestTo(runs,PRO.parseMin(s.dur)||0)}
     for(const a of todo){
       const sp=actSport(a);
       if(a===pick){const prev=logs[day]||{};logs[day]=Object.assign({},prev,recordFrom(a,sp),{title:s.title,rpe:prev.rpe||(s.kind==="race"||REF_RE.test(a.name||"")?9:null)});fixPace(logs[day],a,s);garminMap[a.id]=day;upd++}
@@ -237,13 +253,17 @@ function rematchExtras(){
   for(const[k,v]of Object.entries(logs)){if(!k.includes("~")||!v||!v.done||!isRunSport(v.sport))continue;const d=k.slice(0,10);if(d>today)continue;(by[d]=by[d]||[]).push([k,v])}
   for(const d of Object.keys(by)){if(logs[d]&&logs[d].done)continue;const s=PLAN.sessionFor(parse(d),ctxFor(parse(d)));
     if(!s||!(s.kind==="easy"||s.kind==="hard"||s.kind==="race"))continue;
-    const [k,v]=by[d].sort((a,b)=>(b[1].time||0)-(a[1].time||0))[0];if((v.time||0)<900)continue;
+    const cand=by[d].filter(([k,v])=>!v.planRun&&(v.time||0)>=900).map(([k,v])=>Object.assign({_k:k},v));if(!cand.length)continue;
+    const best=DATA.closestTo(cand,PRO.parseMin(s.dur)||0);const k=best._k,v=logs[k];
     logs[d]=Object.assign({},v,{free:false,title:s.title});if(v.garmin)garminMap[v.garmin.id]=d;delete logs[k];n++}
   if(n){saveLogs();store.setJson("garminMap",garminMap)}
   return n;
 }
 function fixPace(rec,a,s){
   if(!isRunSport(rec.sport))return;
+  /* sans tours (synchro sans « laps », ou choix manuel) : on ne recalcule JAMAIS les répétitions déjà connues */
+  const hasLaps=a&&a.laps&&a.laps.length;if(hasLaps)rec.lapsOk=true;
+  if(!hasLaps&&((rec.reps&&rec.reps.length)||rec.autoLaps||rec.paceHow)){if(a&&a.time&&a.dist)rec.avgPace=Math.round(a.time/(a.dist/1000));return}
   const det=detectReps(a.laps||[],s);
   rec.avgPace=Math.round(a.time/(a.dist/1000));delete rec.noReps;
   if(det){rec.reps=det.work.slice(0,40).map(l=>({d:Math.round(l.dist),t:Math.round(l.time),hr:l.hr?Math.round(l.hr):null}));rec.repKey=det.key;rec.recov=det.recov;rec.repWhy=det.why;
@@ -251,6 +271,7 @@ function fixPace(rec,a,s){
   delete rec.reps;delete rec.repKey;delete rec.recov;delete rec.paceHow;
   if(s&&s.kind==="hard"){
     {const q=qualityPace(a,s);rec.pace=Math.round(q.pace);rec.paceHow=q.how;
+      if(q.how==="moyenne"&&hasLaps&&DATA.autoLapsOnly((a.laps||[]).filter(l=>l.work),a.dist)){rec.autoLaps=true}
       if(q.laps&&q.laps.length){rec.reps=q.laps.slice(0,40).map(l=>({d:Math.round(l.dist),t:Math.round(l.time),hr:l.hr?Math.round(l.hr):null}))}else rec.noReps=true}}
 }
 /* Lecture des tours de la montre (bouton tour) : on cherche la suite « effort / récup » qui se répète,
@@ -347,11 +368,12 @@ async function garminSync(manual){
   const full=Math.floor(Date.parse(HISTORY_START+"T00:00:00Z")/1000);
   const after=!last?full:manual?Math.max(full,Math.floor(Date.now()/1000)-21*86400):Math.floor(last/1000)-3*86400;
   try{
-    const r=await fetch("/api/sync",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({after})});
+    const r=await fetch("/api/sync",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify({after,haveLaps:Object.values(logs).filter(v=>v&&v.garmin&&(v.lapsOk||v.autoLaps||(v.reps&&v.reps.length))).map(v=>v.garmin.id)})});
     let d={};try{d=await r.json()}catch(e){}
     if(!r.ok)throw new Error(d.error||("Erreur "+r.status));
     const res=applyActivities(d.activities||[]);rematchExtras();applyWellness(d.wellness||[]);mergeAnswers(d.answers||{});uploadIcs();
     store.set("gLast",String(Date.now()));
+    if(d.partial&&(garminSync.again=(garminSync.again||0)+1)<=3)setTimeout(()=>garminSync(manual),1500);else garminSync.again=0;
     const nowS=new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     say("Synchro du "+nowS+" : "+res.read+" activité"+(res.read>1?"s":"")+" lue"+(res.read>1?"s":"")+", "+res.upd+" séance"+(res.upd>1?"s":"")+" mise"+(res.upd>1?"s":"")+" à jour, "+res.off+" hors plan."+(res.read===0?" Si tu attendais des activités, vérifie qu'elles sont bien dans le calendrier d'intervals.icu.":""));
     show();
@@ -400,7 +422,9 @@ function pmcNow(){
 }
 function formNow(){const p=_pmc||pmcNow();const t=p.at(-1);const wk=p.at(-8)||p[0];
   return{ctl:t.ctl,atl:t.atl,tsb:t.tsb,acwr:t.ctl>1?t.atl/t.ctl:null,ramp:t.ctl-wk.ctl}}
-function readinessFor(date){const k=iso(date);return SCORE.compute({date:k,ans:checkins[k],well:wellList()})}
+const ckin=k=>{const c=checkins[k];return c&&!c.deleted?c:null};
+const liveCheckins=()=>{const o={};for(const[k,v]of Object.entries(checkins))if(v&&!v.deleted)o[k]=v;return o};
+function readinessFor(date){const k=iso(date);return SCORE.compute({date:k,ans:ckin(k),well:wellList()})}
 /* Facteur de volume de la semaine en cours : régularité des 2 semaines passées, montée de charge, fatigue */
 /* Séance hors plan la veille, longue (course ≥ 1 h, vélo/natation ≥ 1 h 30) ou dure (RPE ≥ 8 ou charge ≥ 100) → pas d'intensité aujourd'hui */
 function extraBefore(date){
@@ -429,7 +453,7 @@ function extrasBox(date,s){
     if(s&&s.kind==="gym"&&s.withRun&&isRunSport(v.sport)&&(v.time||0)>=1200)row.append(el("span",{class:"small ok",text:"✓ Compte comme le footing de la séance"}));
     if(s&&(s.kind==="easy"||s.kind==="hard"||s.kind==="race")&&isRunSport(v.sport)&&date<=TODAY)row.append(el("button",{type:"button",class:"linkbtn",text:"C'est ma séance du jour",onclick:()=>{
       const main=logs[day];if(main&&main.garmin){const mk=day+"~g"+main.garmin.id;logs[mk]=Object.assign({},main,{free:true,title:main.garmin.name||"Activité"});garminMap[main.garmin.id]=mk}
-      logs[day]=Object.assign({},v,{free:false,title:s.title});if(v.garmin)garminMap[v.garmin.id]=day;delete logs[k];
+      logs[day]=Object.assign({},v,{free:false,title:s.title,planLock:true});if(v.garmin)garminMap[v.garmin.id]=day;delete logs[k];
       if(isRunSport(v.sport))try{fixPace(logs[day],{time:v.time,dist:(v.dist||0)*1000,laps:[]},s)}catch(e){}
       saveLogs();store.setJson("garminMap",garminMap);uploadIcs();show()}}));
     box.append(row)});
@@ -485,7 +509,7 @@ function recoveryState(date){
   const k=iso(date),today=iso(TODAY),asOf=k<today?k:today;let best=null,wl=null;
   PLAN.activeRaces(ctxFor(date)).forEach(r=>{if(r[0]>=k)return;const i=Math.round((date-parse(r[0]))/864e5);if(i<1||i>42)return;
     const ke=raceKe(raceInfo(r[0]));const N0=PRO.recoveryDays(ke);if(i>N0+Math.max(1,Math.ceil(N0*0.5)))return;
-    const rp=PRO.recoveryPlan({raceDate:r[0],ke,asOf,well:wl||(wl=wellList()),checkins});
+    const rp=PRO.recoveryPlan({raceDate:r[0],ke,asOf,well:wl||(wl=wellList()),checkins:liveCheckins()});
     if(i<=rp.N&&(!best||r[0]>best.date))best={date:r[0],name:r[1],i,N:rp.N,rp,note:PRO.recoveryNote(rp)}});
   return best;
 }
@@ -519,6 +543,7 @@ function effSession(date,noReady){
 
 
 /* ---------- Forme du jour : réponses, envoi au serveur ---------- */
+/* Fusion sur l'horodatage du TÉLÉPHONE (le serveur garde l'« at » envoyé) ; une suppression est une réponse {deleted:true} */
 function mergeAnswers(srv){let ch=false;for(const[d,v]of Object.entries(srv)){if(!v)continue;const c=checkins[d];if(!c||(v.at||0)>(c.at||0)){checkins[d]=Object.assign({},v);ch=true}}if(ch)saveCheckins()}
 async function postAnswer(date,ans){
   const key=store.get("appKey","");if(typeof IS_PWA==="undefined"||!IS_PWA||!key)return;
@@ -1126,16 +1151,51 @@ function initProgressForms(){
   document.getElementById("f-form").onsubmit=e=>{e.preventDefault();if(!fd.value)return;const k=fd.value+"~"+Date.now().toString(36);
     const dist=document.getElementById("f-dist").value,dp=document.getElementById("f-dplus").value,nm=document.getElementById("f-name").value.trim();
     const du=document.getElementById("f-dur").value;const run=isRunSport(fs.value);
-    logs[k]={done:true,sport:fs.value,pace:run?(+fm.value)*60+(+fsec.value):null,dist:dist===""?null:+dist,dplus:dp===""?null:+dp,rpe:frpe.value?+frpe.value:null,title:nm||(run?"Séance libre":fs.options[fs.selectedIndex].text),free:true};
+    logs[k]={done:true,sport:fs.value,pace:run&&dist!==""?(+fm.value)*60+(+fsec.value):null,dist:dist===""?null:+dist,dplus:dp===""?null:+dp,rpe:frpe.value?+frpe.value:null,title:nm||(run?"Séance libre":fs.options[fs.selectedIndex].text),free:true};
     if(du!=="")logs[k].time=Math.round(+du*60);
     saveLogs();renderProgress();uploadIcs();document.getElementById("f-ok").textContent="Séance ajoutée";setTimeout(()=>document.getElementById("f-ok").textContent="",1800)};
-  /* sauvegarde */
-  const ta=document.getElementById("backup");
-  document.getElementById("b-export").onclick=()=>{const data=JSON.stringify({v:1,logs,weights,check:store.json("check",{}),nutri:NI});ta.value=data;ta.select();
-    try{const blob=new Blob([data],{type:"application/json"});const a=el("a",{href:URL.createObjectURL(blob),download:"prepa-diag-sauvegarde-"+iso(TODAY)+".json"});document.body.append(a);a.click();a.remove()}catch(e){}
-    if(navigator.clipboard)navigator.clipboard.writeText(data).then(()=>msg("Copié dans le presse-papiers"),()=>msg("Sélectionné : copie-le à la main"))};
-  document.getElementById("b-import").onclick=()=>{try{const d=JSON.parse(ta.value);if(!d||!d.logs)throw 0;logs=d.logs;weights=d.weights||[];saveLogs();saveWeights();if(d.check)store.setJson("check",d.check);msg("Données importées");renderProgress()}catch(e){msg("Texte non reconnu : colle le contenu d'une sauvegarde")}};
-  const msg=t=>{document.getElementById("b-msg").textContent=t};
+  initBackup();
+}
+/* ---------- Sauvegarde complète (toutes les données, sans secret ni cache) ---------- */
+function backupText(){return JSON.stringify(DATA.exportAll(localStorage))}
+function doExport(msg){
+  const data=backupText();const name="prepa-diag-"+iso(TODAY)+".json";store.set("lastBackup",String(Date.now()));
+  let shared=false;
+  try{const file=new File([data],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Sauvegarde Prépa Diag"}).catch(()=>{});shared=true}}catch(e){}
+  if(!shared)try{const blob=new Blob([data],{type:"application/json"});const a=el("a",{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()}catch(e){}
+  if(msg)msg("Sauvegarde complète créée ("+DATA.summary(DATA.parseBackup(data).counts)+").");
+}
+function startImport(text,host,msg){
+  let b;try{b=DATA.parseBackup(text)}catch(e){msg(e.message||"Texte non reconnu");return}
+  host.innerHTML="";
+  host.append(el("p",{class:"t-subhead",text:"Sauvegarde "+(b.schema>=2?"complète":"ancienne (v1)")+" : "+DATA.summary(b.counts)+"."}),
+    el("div",{class:"btn-row"},
+      el("button",{type:"button",class:"btn tinted",text:"Fusionner",onclick:()=>applyImport(b,"merge")}),
+      el("button",{type:"button",class:"btn destructive",text:"Remplacer",onclick:()=>applyImport(b,"replace")}),
+      el("button",{type:"button",class:"btn plain",text:"Annuler",onclick:()=>{host.innerHTML=""}})),
+    el("p",{class:"t-footnote",text:"Tes données actuelles sont copiées avant l'import (retour arrière possible)."}));
+}
+function applyImport(b,how){
+  try{
+    store.setJson("pd.backup.beforeImport",DATA.readAll(localStorage));
+    const cur=DATA.readAll(localStorage);
+    const next=how==="merge"?DATA.mergeInto(cur,b.data):b.data;
+    if(how==="replace"&&b.schema>=2)for(const k of Object.keys(DATA.KEYS))if(DATA.KEYS[k]==="oui"&&!(k in next))localStorage.removeItem(k);
+    DATA.writeAll(localStorage,next);
+    localStorage.removeItem("pd.schema"); /* la migration repasse sur les données importées (idempotente) */
+    localStorage.removeItem("garminMap");
+    location.reload();
+  }catch(e){alert("Import impossible : "+e.message)}
+}
+function initBackup(){
+  const msg=t=>{const m=document.getElementById("b-msg");if(m)m.textContent=t};
+  const ex=document.getElementById("b-export");if(ex)ex.onclick=()=>doExport(msg);
+  const host=document.getElementById("b-preview");
+  const fi=document.getElementById("b-file");
+  if(fi)fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>startImport(t,host,msg));fi.value=""};
+  const ta=document.getElementById("backup"),bi=document.getElementById("b-import");
+  if(bi&&ta)bi.onclick=()=>startImport(ta.value,host,msg);
 }
 
 /* ---------- Temps théoriques ---------- */
@@ -1217,12 +1277,12 @@ let editCheckin=false,inHome=false;
 const FEEL=[["top","😀 En forme",{legs:5,pain:0}],["mid","😐 Moyen",{legs:2,pain:0}],["low","😣 Pas bien",{legs:1,pain:2}]];
 function renderFormPanel(){
   const box=document.getElementById("form-panel");if(!box)return;box.innerHTML="";box.className="panel feel";
-  const k=iso(TODAY);const c=checkins[k];const r=readinessFor(TODAY);
+  const k=iso(TODAY);const c=ckin(k);const r=readinessFor(TODAY);
   const cur=c&&c.feel;
   box.append(el("span",{class:"lbl",text:c?(r.level==="vert"?"Feu vert : séance comme prévue.":r.level==="orange"?"Séance allégée automatiquement.":"Récupération : la séance est remplacée."):"Comment tu te sens ? (facultatif)"}));
   const seg=el("div",{class:"seg",role:"group","aria-label":"Comment tu te sens"});
   FEEL.forEach(([id,t,ans])=>seg.append(el("button",{type:"button","aria-pressed":String(cur===id),text:t,onclick:()=>{
-    if(cur===id){delete checkins[k]}else{checkins[k]=Object.assign({feel:id,at:Date.now()},ans)}saveCheckins();if(checkins[k])postAnswer(k,checkins[k]);uploadIcs();renderHome()}})));
+    if(cur===id){checkins[k]={deleted:true,at:Date.now()}}else{checkins[k]=Object.assign({feel:id,at:Date.now()},ans)}saveCheckins();postAnswer(k,checkins[k]);uploadIcs();renderHome()}})));
   box.append(seg);
   const watch=[];if(r.rhr)watch.push("FC réveil "+r.rhr+(r.rhrAvg?" (moy. "+r.rhrAvg+")":""));if(r.hrv)watch.push("VFC "+Math.round(r.hrv)+" ms");if(r.sleepH)watch.push("sommeil "+String(r.sleepH).replace(".",",")+" h");
   const rec=recoveryState(TODAY);if(rec)watch.push("récup après "+rec.name+" : jour "+rec.i+"/"+rec.N);

@@ -121,7 +121,7 @@
     <div class="panel">
       <h3>Sauvegarde</h3>
       <p class="small">Tes données restent sur cet appareil : le téléphone et le PC ne se synchronisent pas. Exporte une sauvegarde de temps en temps. Pour passer d'un appareil à l'autre : exporte d'un côté, colle le texte de l'autre, puis importe.</p>
-      <div class="controls"><button class="btn" type="button" id="b-export">Exporter</button><button class="btn" type="button" id="b-import">Importer le texte collé</button><span class="small" id="b-msg" aria-live="polite"></span></div>
+      <div class="controls"><button class="btn" type="button" id="b-export">Exporter</button><label class="btn" for="b-file">Importer un fichier</label><input type="file" id="b-file" accept="application/json,.json" hidden><button class="btn" type="button" id="b-import">Importer le texte collé</button><span class="small" id="b-msg" aria-live="polite"></span></div><div id="b-preview"></div>
       <textarea id="backup" rows="3" aria-label="Texte de sauvegarde" placeholder="Le texte de sauvegarde apparaît ici, ou colle-le ici pour importer."></textarea>
     </div>
     <div class="panel">
