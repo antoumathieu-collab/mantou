@@ -1,333 +1,166 @@
-<title>Prépa Diag 2030</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-/* Layout : carnet d'entraînement — barre d'onglets en haut, contenu en une colonne ; planning = calendrier + fiche du jour */
-:root{
-  --bg:#f3f5f1; --surface:#ffffff; --ink:#1d2621; --muted:#5d6b63; --line:#d9e0da;
-  --accent:#2f6b4f; --accent-soft:#e1efe7; --hard:#b4532a; --hard-soft:#f6e5dc;
-  --race:#7a3fa0; --race-soft:#efe4f6; --rest:#eef1ee;
-  --display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141a17; --surface:#1c2420; --ink:#e6ece8; --muted:#9aa9a0; --line:#2e3a34;
-  --accent:#6fc298; --accent-soft:#1f3a2d; --hard:#e48a5f; --hard-soft:#3d261b;
-  --race:#c793e8; --race-soft:#33243f; --rest:#202925; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#141a17; --surface:#1c2420; --ink:#e6ece8; --muted:#9aa9a0; --line:#2e3a34;
-  --accent:#6fc298; --accent-soft:#1f3a2d; --hard:#e48a5f; --hard-soft:#3d261b;
-  --race:#c793e8; --race-soft:#33243f; --rest:#202925; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
-header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
-h1{font-family:var(--display);font-weight:700;font-size:2.3rem;line-height:1;margin:0;letter-spacing:.01em}
-.sub{color:var(--muted);margin:4px 0 0}
-nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:6px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font:600 .9rem var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
-nav.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-a{color:var(--accent)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-section.view{display:grid;gap:18px}
-h2{font-family:var(--display);font-weight:600;font-size:1.7rem;line-height:1.1;margin:0;text-wrap:balance}
-h3{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0}
-p{margin:0;max-width:68ch}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
-.lead{font-size:1.05rem}
-.eyebrow{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-ul,ol{margin:0;padding-left:1.2em;display:grid;gap:4px;max-width:70ch}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--rest);white-space:nowrap}
-tr:last-child td{border-bottom:0}
-tr.key td{background:var(--race-soft)}
-.tag{display:inline-block;font:500 .7rem var(--mono);padding:2px 8px;border-radius:999px;background:var(--race-soft);color:var(--race);white-space:nowrap}
-.tag.ok{background:var(--accent-soft);color:var(--accent)} .tag.no{background:var(--rest);color:var(--muted)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.stat{display:grid;gap:2px}
-.stat b{font-family:var(--display);font-size:2.2rem;font-weight:700;line-height:1}
-.stat span{color:var(--muted);font-size:.85rem}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:none;color:var(--ink);font:600 .85rem var(--body);padding:6px 14px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:600 .85rem var(--body);padding:6px 12px;cursor:pointer}
-.btn:disabled{opacity:.4;cursor:default}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
-@media (max-width:820px){.main{grid-template-columns:1fr}}
-.cal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.calhead h3{text-transform:capitalize;font-size:1.5rem}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.dow{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding-bottom:4px}
-.day{min-height:64px;border:1px solid transparent;border-radius:8px;padding:5px;text-align:left;background:var(--rest);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;min-width:0}
-.day.out{background:none;cursor:default;opacity:.35}
-.day .n{font:500 .78rem var(--mono)}
-.day .t{font-size:.72rem;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--muted)}
-.day.k-easy{background:var(--accent-soft)} .day.k-easy .t{color:var(--accent)}
-.day.k-hard{background:var(--hard-soft)} .day.k-hard .t{color:var(--hard)}
-.day.k-race{background:var(--race-soft)} .day.k-race .t{color:var(--race);font-weight:600}
-.day.k-gym{background:var(--surface);border-color:var(--line)}
-.day.today{border-color:var(--ink)}
-.day.sel{outline:2px solid var(--accent);outline-offset:1px}
-@media (max-width:480px){.day{min-height:46px}.day .t{display:none}}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.78rem;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);min-width:0}
-@media (max-width:820px){.card{position:static}}
-.card h3{font-size:1.9rem;font-weight:700;line-height:1.05}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{font:500 .75rem var(--mono);padding:3px 9px;border-radius:999px;background:var(--rest);color:var(--ink)}
-.pill.hard{background:var(--hard-soft);color:var(--hard)} .pill.race{background:var(--race-soft);color:var(--race)} .pill.easy{background:var(--accent-soft);color:var(--accent)}
-.note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
-.weekbox{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
-.weekbox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem}
-.weekbox dt{color:var(--muted)} .weekbox dd{margin:0}
-.small{font-size:.85rem;color:var(--muted)}
-.racelist{display:grid;gap:8px}
-.racelist div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
-.racelist div:last-child{border-bottom:0;padding-bottom:0}
-.racelist b{font:500 .8rem var(--mono)}
-.steps{display:grid;gap:14px}
-.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:560px){.phase{grid-template-columns:1fr}}
-.phase .when{font-family:var(--display);font-weight:700;font-size:1.4rem;line-height:1.05;color:var(--race)}
-.phase .when span{display:block;font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-.sz{display:inline-block;font:500 .68rem var(--mono);padding:1px 7px;border-radius:999px;background:var(--race-soft);color:var(--race);margin-right:4px;vertical-align:1px}
-.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 16px}
-.check label{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer}
-.check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
-.goto{font-weight:600}
-</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4.5M5.5 4.5h11l-2.2 4 2.2 4h-11"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-6 4 4 7.5-8.5M15 7h5.5v5.5"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M7.5 10.5l3-2.5h3.5l2 3 3 1M14 8l-2.5 6.5 3 2-.5 4.5M11.5 14.5l-2 3.5-3.5.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.7L16.2 9.5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17v.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 17.5c2.5-1 4-3 4-6V7H4.5v5H9M15 17.5c2.5-1 4-3 4-6V7h-4.5v5H19"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5l.6-3h4.8l.6 3M9 17.5l.6 3h4.8l.6-3M12 9.5V12l1.5 1"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16.5 21V3c-2 1-3 4-3 7s1 3.5 3 3.5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4.5h9v4a4.5 4.5 0 0 1-9 0zM7.5 6.5H4.5a3 3 0 0 0 3 3.5M16.5 6.5h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20.5h7M9.5 17h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5h12v15h-12a2 2 0 0 0-2 2zM4.5 20.5a2 2 0 0 1 2-2h12v2.5h-12a2 2 0 0 1-2-.5z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0l-2.2 2.2M12 12l1.3-1.3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13"/></symbol>
+</svg>
+<header class="navbar" id="navbar"><button class="nav-btn" type="button" id="nav-back" hidden><svg class="ico"><use href="#i-back"/></svg><span id="nav-back-t">Retour</span></button><span class="navbar-title" id="nav-title">Aujourd'hui</span><span class="nav-right" id="nav-right"></span></header>
+<div class="large-title" id="lt-box"><p class="large-eyebrow" id="lt-eyebrow"></p><h1 id="lt">Aujourd'hui</h1><a class="avatar" href="#reglages" id="avatar" aria-label="Réglages et profil">M</a></div>
+<div class="seg" id="nav-sub" role="tablist" aria-label="Sous-sections" hidden></div>
+<main id="main">
 
-<div class="wrap">
-  <header class="top">
-    <div class="goalbar">
-      <a href="#accueil" class="gb-main"><b id="gb-days">J-—</b><span>RT100K · Corte · 10 juillet</span></a>
-      <span class="gb-next" id="gb-next"></span>
-    </div>
-    <a href="#reglages" class="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
-  </header>
-
-  <div class="navwrap">
-    <nav class="tabs" id="nav-main" aria-label="Sections"></nav>
-    <nav class="subtabs" id="nav-sub" aria-label="Sous-sections" hidden></nav>
-  </div>
-
-
-  <!-- ACCUEIL -->
+  <!-- AUJOURD'HUI -->
   <section class="view" id="v-accueil">
-    <div id="why-box"></div>
-    <div class="panel hero" id="form-panel"></div>
-    <div class="panel today" id="today-panel"></div>
-    <div class="panel" id="week-strip"></div>
-    <div id="monday-box"></div>
-    <div class="panel" id="feedback-box"></div>
-    <div class="panel" id="block-box"></div>
-    <div class="panel" id="season-box"></div>
+    <div id="home-goal"></div>
+    <div id="home-session"></div>
+    <div id="home-week"></div>
+    <div id="home-late"></div>
+    <div id="home-monday"></div>
+    <div id="home-block"></div>
+    <div id="home-feel"></div>
+    <div id="home-last"></div>
+    <div id="home-why"></div>
+    <div id="home-season"></div>
   </section>
 
-  <!-- PLANNING -->
+  <!-- DÉTAIL DE SÉANCE -->
+  <section class="view" id="v-seance" hidden><div id="seance-body" class="stack"></div></section>
+
+  <!-- PLAN · CALENDRIER -->
   <section class="view" id="v-planning" hidden>
-    <div class="panel">
-      <div class="controls">
-        <div class="seg" role="group" aria-label="Site d'alternance">
-          <button id="site-t" aria-pressed="true">Tarbes</button>
-          <button id="site-p" aria-pressed="false">Périgueux</button>
-        </div>
-        <button class="btn" id="today-btn">Aujourd'hui</button>
-      </div>
-      <p class="small" id="mode-desc"></p>
+    <div id="cal-week"></div>
+    <div class="card" aria-label="Calendrier">
+      <div class="cal-head"><h2 id="month"></h2><div class="navs"><button class="icon-btn" type="button" id="prev" aria-label="Mois précédent"><svg class="ico"><use href="#i-back"/></svg></button><button class="icon-btn" type="button" id="next" aria-label="Mois suivant"><svg class="ico"><use href="#i-fwd"/></svg></button></div></div>
+      <div class="cal" id="grid"></div>
+      <div class="legend-inline"><span><i class="dot" style="--c:var(--quality-fill)"></i>Qualité</span><span><i class="dot" style="--c:var(--endurance-fill)"></i>Endurance</span><span><i class="dot" style="--c:var(--gym-fill)"></i>Salle</span><span><i class="dot" style="--c:var(--race-fill)"></i>Course</span></div>
+      <div class="legend-inline"><span><i class="dot" style="--c:var(--tarbes-fill)"></i>Tarbes</span><span><i class="dot" style="--c:var(--perigueux-fill)"></i>Périgueux</span></div>
     </div>
-    <div class="main">
-      <div class="cal" aria-label="Calendrier">
-        <div class="calhead">
-          <button class="btn" id="prev" aria-label="Mois précédent">←</button>
-          <h3 id="month"></h3>
-          <button class="btn" id="next" aria-label="Mois suivant">→</button>
-        </div>
-        <div class="grid" id="grid"></div>
-        <div class="legend">
-          <span><i style="background:var(--hard-soft)"></i>Qualité</span>
-          <span><i style="background:var(--accent-soft)"></i>Endurance / sortie longue</span>
-          <span><i style="background:var(--surface)"></i>Salle</span>
-          <span><i style="background:var(--race-soft)"></i>Course</span>
-          <span><i style="background:var(--rest)"></i>Repos</span>
-        </div>
-      </div>
-      <aside class="card" id="card" aria-live="polite"></aside>
-    </div>
-    <div class="panel">
-      <h3>Mes périodes d'alternance</h3>
-      <p class="small">Tes périodes à Tarbes et à Périgueux : chaque séance prend automatiquement la bonne version.</p>
-      <div id="alt-box"></div>
-    </div>
+    <div id="card" aria-live="polite"></div>
   </section>
 
-  <!-- ROUTINE COURSE -->
-  <section class="view" id="v-routine" hidden>
-    <div class="panel">
-      <h2>La routine avant et pendant chaque course</h2>
-      <p>Tu suis la même routine à chaque course, pour que le jour du RT100K rien ne soit nouveau. Les points marqués <span class="sz">ultra</span> concernent les courses de plus de 40 km ; les autres valent pour toutes.</p>
+  <!-- PLAN · BLOCS -->
+  <section class="view" id="v-blocs" hidden>
+    <div class="card"><div id="blocks-timeline"></div></div>
+    <div id="blocks-list" class="stack"></div>
+  </section>
+
+  <!-- PLAN · GUIDE -->
+  <section class="view" id="v-plan" hidden>
+    <div class="group">
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-quality"><svg class="ico"><use href="#i-heart"/></svg></span><div class="cell-body"><span class="cell-title">Zones cardiaques</span></div></summary>
+        <div class="d-body reading"><div class="tbl"><table><thead><tr><th>Zone</th><th>FC</th><th>Repère</th><th>Usage</th></tr></thead><tbody><tr><td>Z1 Récup</td><td>&lt; 140</td><td>Respiration par le nez</td><td>Décrassage, lendemain de course</td></tr>
+          <tr><td>Z2 Endurance</td><td>140-155</td><td>Phrases complètes</td><td>80 % du volume : footings, sorties longues</td></tr>
+          <tr><td>Z3 Tempo</td><td>156-170</td><td>Phrases courtes</td><td>Fin de sortie progressive, allure trail court</td></tr>
+          <tr><td>Z4 Seuil</td><td>171-182</td><td>Quelques mots</td><td>2-4 × 8-15 min, côtes longues</td></tr>
+          <tr><td>Z5 VMA</td><td>&gt; 182</td><td>Impossible de parler</td><td>400 m, 1 km, 30 s à 3 min</td></tr>
+        </tbody></table></div>
+        <p class="c-2">Zones estimées pour une FC max d'environ 200&nbsp;bpm. En montagne, on pilote au cardio : tu marches dès qu'une montée te fait sortir de Z2.</p></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-endurance"><svg class="ico"><use href="#i-run"/></svg></span><div class="cell-body"><span class="cell-title">Échauffement trail</span><span class="cell-sub">10 min, avant la qualité et les courses</span></div></summary><div class="d-body reading"><ul><li>5 min de footing très lent</li><li>Montées de genoux, talons-fesses, pas chassés, 2 × 20 m</li><li>Fentes marchées avec rotation du buste, 10 par côté</li><li>Sauts pieds joints, 2 × 15</li><li>3 lignes droites progressives de 15 s</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-accent"><svg class="ico"><use href="#i-today"/></svg></span><div class="cell-body"><span class="cell-title">Mobilité après la course</span><span class="cell-sub">8 min, après chaque sortie</span></div></summary><div class="d-body reading"><ul><li>Mollets contre un mur, 30 s par jambe</li><li>Fente basse, 30 s par côté</li><li>Pigeon, 30 s par côté</li><li>Chat-vache puis posture de l'enfant, 1 min</li><li>Balle de tennis et bouteille pleine, 2 min après les sorties longues</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-tarbes"><svg class="ico"><use href="#i-mountain"/></svg></span><div class="cell-body"><span class="cell-title">Chevilles et équilibre</span><span class="cell-sub">5 min, 3 fois par semaine</span></div></summary><div class="d-body reading"><ul><li>Équilibre sur un pied, yeux fermés, 3 × 30 s</li><li>Sur une serviette pliée : un pied, attraper un objet au sol</li><li>Montées sur pointes, descente en 3 s, 3 × 15</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-gym"><svg class="ico"><use href="#i-dumbbell"/></svg></span><div class="cell-body"><span class="cell-title">Renfo descente</span><span class="cell-sub">Dans la séance de salle</span></div></summary><div class="d-body reading"><ul><li>Squat, descente en 4 s, 4 × 8</li><li>Step-down lent, 3 × 10 par jambe</li><li>Nordic curl, 3 × 5</li><li>À partir d'avril : fentes sautées, 3 × 8</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-tarbes"><svg class="ico"><use href="#i-mountain"/></svg></span><div class="cell-body"><span class="cell-title">Les bâtons</span></div></summary><div class="d-body reading"><p>Autorisés sur toute la course au Restonica Trail, mais pas dans les sacs d'allègement : tu les gardes de bout en bout (<a href="https://res.cloudinary.com/utmb-world/image/upload/v1778531763/restonica/Races/Reglement_2026_13255b6447.pdf.pdf" target="_blank" rel="noopener">règlement 2026</a>, articles 6 et 11).</p>
+      <ul><li>Dès le bloc 3 (fin février) : sur les week-ends montagne et la marche rapide en côte.</li><li>Pousser à deux temps dans les montées raides, mains sur les poignées, pas de traction des épaules.</li><li>Savoir les replier, les ranger et les ressortir en courant, sans s'arrêter.</li><li>Mal utilisés, ils fatiguent les épaules sans rien rapporter : on les travaille comme une technique.</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-endurance"><svg class="ico"><use href="#i-chart"/></svg></span><div class="cell-body"><span class="cell-title">Sentir ta progression</span></div></summary><div class="d-body reading"><ol><li><b>L'allure à 150 bpm</b> (onglet Progrès) : même effort du cœur, allure qui s'améliore.</li><li><b>Un parcours de référence</b> : le footing du jeudi, toujours sur la même boucle, toutes les deux semaines.</li><li><b>Des finishs vifs</b> : sur 2 footings par semaine, 6 lignes droites de 20 s ou les 10 dernières minutes en progressif.</li><li><b>La séance du mardi</b> : les mêmes répétitions, plus vite pour le même cardio.</li><li><b>Les records</b> : chaque bloc doit en battre au moins un.</li></ol></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-accent"><svg class="ico"><use href="#i-calendar"/></svg></span><div class="cell-body"><span class="cell-title">Monter le volume sans se blesser</span></div></summary>
+        <div class="d-body reading"><p>De 5&nbsp;h par semaine aujourd'hui à 13&nbsp;h au printemps. Le volume monte de 5 à 15&nbsp;% par semaine, par cycles de 3 semaines de charge et 1 semaine allégée (ou une semaine de course).</p>
+        <ul><li>Lundi repos · mardi qualité · mercredi footing + salle · jeudi footing · vendredi footing ou salle · samedi sortie longue · dimanche sortie Z2.</li>
+        <li>Semaines de cours à Tarbes : une seule séance par soir, 1&nbsp;h&nbsp;15 au plus. Le vendredi devient un footing Z1 de 45&nbsp;min de mars à juin.</li>
+        <li>Semaines en entreprise à Périgueux : une 6e sortie le vendredi et une séance de qualité un peu plus grosse le mardi.</li>
+        <li>Jour off : tu le choisis dans Plan (lundi par défaut). Si tu t'entraînes un jour off, le footing ou la salle suivant devient ton repos.</li>
+        <li>Moins de 65&nbsp;% du volume prévu sur 3 semaines, ou une charge qui monte trop vite : la semaine suivante est allégée de 15&nbsp;%. On ne rattrape jamais un retard.</li></ul></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-race"><svg class="ico"><use href="#i-alert"/></svg></span><div class="cell-body"><span class="cell-title">Santé et douleur</span></div></summary>
+        <div class="d-body reading"><div class="tbl"><table><tbody>
+        <tr><td>Raideur qui part en 10 min</td><td>Tu continues</td></tr>
+        <tr><td>Douleur stable ≤ 3/10, sans boiter</td><td>Tu finis en Z2, tu surveilles le lendemain</td></tr>
+        <tr><td>Douleur qui monte ou &gt; 3/10</td><td>Stop, 2-3 jours sans course</td></tr>
+        <tr><td>Plus de 5-7 jours, ou au repos</td><td>Médecin du sport ou kiné</td></tr>
+        <tr><td>Douleur poitrine, malaise</td><td>Tout arrêter, consulter rapidement</td></tr>
+      </tbody></table></div><p class="c-2">Visite chez un médecin du sport avant le premier ultra. Sommeil 7&nbsp;h&nbsp;30-8&nbsp;h : pendant les partiels, réduis le volume plutôt que le sommeil.</p></div></details>
+      <details class="cell-d"><summary class="cell has-icon"><span class="icon-tile tile-rest"><svg class="ico"><use href="#i-clock"/></svg></span><div class="cell-body"><span class="cell-title">Régularité</span></div></summary><div class="d-body reading"><p><b>Semaine minimum (4 h)</b> quand ça se complique : la qualité du mardi (1 h), la sortie longue à 60 %, un footing d'1 h, une séance A courte de 25 min. Jamais plus de 7 jours sans séance clé.</p>
+      <ul>
+        <li>Séance ratée en semaine : on ne la rattrape pas.</li>
+        <li>1 semaine sans rien : reprendre 1 semaine en arrière.</li>
+        <li>2 semaines ou plus : 1 semaine allégée, puis reprendre 2 semaines en arrière.</li>
+        <li>Deux semaines de suite ratées : le plan est trop chargé, on le revoit ensemble.</li>
+      </ul></div></details>
     </div>
-    <div class="panel steps">
-      <div class="phase">
-        <div class="when">J-7 à J-2<span>La semaine avant</span></div>
-        <ul>
-          <li>Le volume baisse déjà dans le planning : tu ne rajoutes rien, même si tu te sens en forme.</li>
+    <p class="section-footer">Les zones et les buts s'affichent aussi sur chaque séance.</p>
+  </section>
+
+  <!-- COURSES · JOUR J -->
+  <section class="view" id="v-routine" hidden>
+    <div class="section"><div class="section-header small"><h2>La routine de chaque course</h2></div>
+    <div class="group">
+        <details class="cell-d"><summary class="cell"><div class="cell-body"><span class="cell-title">J-7 à J-2</span><span class="cell-sub">La semaine avant</span></div></summary><div class="d-body"><ul><li>Le volume baisse déjà dans le planning : tu ne rajoutes rien, même si tu te sens en forme.</li>
           <li>Une seule séance avec de l'intensité, courte (le rappel d'allure du mardi).</li>
           <li>Dernière séance de salle au plus tard à J-6, en version légère, sans excentrique lourd.</li>
           <li>Sommeil de 8 h : la nuit de J-2 compte plus que celle de la veille.</li>
           <li>Rien de nouveau : ni chaussures, ni produits, ni vêtements.</li>
           <li>Tu lis le règlement : matériel obligatoire, barrières horaires, ravitos, navettes, retrait des dossards.</li>
           <li>Tu écris ton plan de course : sections entre ravitos, temps de passage visés, ce que tu manges sur chaque section.</li>
-          <li><span class="sz">ultra</span> J-3 : batteries chargées (frontale, montre, téléphone), ongles coupés, trace GPS chargée dans la montre.</li>
-          <li><span class="sz">ultra</span> J-2 et J-1 : plus de glucides à chaque repas (voir Nutrition). Pas d'alcool de la semaine.</li>
-        </ul>
-      </div>
-      <div class="phase">
-        <div class="when">J-1<span>La veille</span></div>
-        <ul>
-          <li>20-30 min en Z1 avec 4 lignes droites de 20 s. Si tu voyages longtemps, une marche de 20 min suffit.</li>
+          <li><span class="pill race">ultra</span> J-3 : batteries chargées (frontale, montre, téléphone), ongles coupés, trace GPS chargée dans la montre.</li>
+          <li><span class="pill race">ultra</span> J-2 et J-1 : plus de glucides à chaque repas (voir Nutrition). Pas d'alcool de la semaine.</li></ul></div></details>
+        <details class="cell-d"><summary class="cell"><div class="cell-body"><span class="cell-title">J-1</span><span class="cell-sub">La veille</span></div></summary><div class="d-body"><ul><li>20-30 min en Z1 avec 4 lignes droites de 20 s. Si tu voyages longtemps, une marche de 20 min suffit.</li>
           <li>Retrait du dossard, et repérage du départ et du parking.</li>
           <li>Le soir : tu prépares le sac et la tenue avec la checklist ci-dessous, et tu poses tout au même endroit.</li>
           <li>Repas du soir habituel et riche en glucides, pauvre en fibres et en gras, au moins 3 h avant le coucher.</li>
-          <li>Deux réveils réglés. Coucher tôt ; si tu dors mal, ce n'est pas grave, c'est la nuit de J-2 qui compte.</li>
-        </ul>
-      </div>
-      <div class="phase">
-        <div class="when">Jour J<span>Avant le départ</span></div>
-        <ul>
-          <li>Réveil 3 h avant le départ. Petit-déjeuner testé à l'entraînement, terminé 2 h 30-3 h avant.</li>
+          <li>Deux réveils réglés. Coucher tôt ; si tu dors mal, ce n'est pas grave, c'est la nuit de J-2 qui compte.</li></ul></div></details>
+        <details class="cell-d"><summary class="cell"><div class="cell-body"><span class="cell-title">Jour J</span><span class="cell-sub">Avant le départ</span></div></summary><div class="d-body"><ul><li>Réveil 3 h avant le départ. Petit-déjeuner testé à l'entraînement, terminé 2 h 30-3 h avant.</li>
           <li>Crème anti-frottements (pieds, cuisses, aisselles), pansements préventifs là où tu as déjà eu des ampoules.</li>
           <li>Sur place 45 min avant. Toilettes tôt, avant la file d'attente.</li>
-          <li>Échauffement : 15 min en Z1 + 3 accélérations pour une course courte ; <span class="sz">ultra</span> 5-10 min de marche et de trot léger seulement.</li>
-          <li>Dernières gorgées d'eau, et un gel 15 min avant le départ pour un ultra.</li>
-        </ul>
-      </div>
-      <div class="phase">
-        <div class="when">Jour J<span>Pendant la course</span></div>
-        <ul>
-          <li>Les 30 premières minutes plus lentement que prévu. <span class="sz">ultra</span> Toutes les premières montées en Z2 strict, en marchant dès que ça monte fort.</li>
+          <li>Échauffement : 15 min en Z1 + 3 accélérations pour une course courte ; <span class="pill race">ultra</span> 5-10 min de marche et de trot léger seulement.</li>
+          <li>Dernières gorgées d'eau, et un gel 15 min avant le départ pour un ultra.</li></ul></div></details>
+        <details class="cell-d"><summary class="cell"><div class="cell-body"><span class="cell-title">Jour J</span><span class="cell-sub">Pendant la course</span></div></summary><div class="d-body"><ul><li>Les 30 premières minutes plus lentement que prévu. <span class="pill race">ultra</span> Toutes les premières montées en Z2 strict, en marchant dès que ça monte fort.</li>
           <li>Tu manges et bois toutes les 20-30 min dès la première heure, selon le plan de l'onglet Nutrition.</li>
           <li>Chaque heure, un point rapide : j'ai mangé ? j'ai bu ? j'ai une douleur ou un frottement ? Tu règles tout de suite ce qui ne va pas.</li>
           <li>Aux ravitos, tu sais avant d'arriver ce que tu vas faire : remplir les flasques, manger salé, repartir. Pas plus de 5 min hors ultra.</li>
-          <li><span class="sz">ultra</span> Avant la nuit ou le froid : frontale sortie et couche chaude enfilée avant d'en avoir besoin.</li>
-          <li><span class="sz">ultra</span> Coup de mou : manger, ralentir 20 min, puis juger. Une crise passe presque toujours.</li>
-          <li><b>Abandon</b> : jamais décidé à chaud. Tu t'assois 10 min et tu manges d'abord. Tu arrêtes si tu boites, en cas de douleur dans la poitrine, de malaise, de confusion, ou si tu ne peux plus rien avaler ni boire.</li>
-        </ul>
-      </div>
-      <div class="phase">
-        <div class="when">Arrivée<span>Et les jours suivants</span></div>
-        <ul>
-          <li>Tu te couvres tout de suite, tu marches 10 min, puis boisson de récup ou repas complet dans l'heure.</li>
+          <li><span class="pill race">ultra</span> Avant la nuit ou le froid : frontale sortie et couche chaude enfilée avant d'en avoir besoin.</li>
+          <li><span class="pill race">ultra</span> Coup de mou : manger, ralentir 20 min, puis juger. Une crise passe presque toujours.</li>
+          <li><b>Abandon</b> : jamais décidé à chaud. Tu t'assois 10 min et tu manges d'abord. Tu arrêtes si tu boites, en cas de douleur dans la poitrine, de malaise, de confusion, ou si tu ne peux plus rien avaler ni boire.</li></ul></div></details>
+        <details class="cell-d"><summary class="cell"><div class="cell-body"><span class="cell-title">Arrivée</span><span class="cell-sub">Et les jours suivants</span></div></summary><div class="d-body"><ul><li>Tu te couvres tout de suite, tu marches 10 min, puis boisson de récup ou repas complet dans l'heure.</li>
           <li>Le soir : repas normal, beaucoup d'eau. Tu notes dans ton bilan ce qui a marché et ce qui n'a pas marché (nutrition en g/h, matériel, allure).</li>
           <li>Course courte : 1 à 2 jours en Z1 ou repos, puis le planning normal.</li>
-          <li><span class="sz">ultra</span> 1 semaine sans course, puis une reprise progressive : c'est déjà prévu dans le planning.</li>
-        </ul>
-      </div>
+          <li><span class="pill race">ultra</span> 1 semaine sans course, puis une reprise progressive : c'est déjà prévu dans le planning.</li></ul></div></details>
     </div>
-    <div class="panel">
-      <div class="controls" style="justify-content:space-between">
-        <h3>Checklist du sac</h3>
-        <button class="btn" id="check-reset">Tout décocher</button>
-      </div>
-      <p class="small">Tes coches sont gardées sur cet appareil. Pour une course courte, prends seulement les éléments marqués « toutes ».</p>
-      <div class="check" id="checklist"></div>
-      <p class="small">La liste de matériel obligatoire de chaque course prime sur cette checklist.</p>
-    </div>
+    <p class="section-footer">Les points <span class="pill race">ultra</span> concernent les courses de plus de 40&nbsp;km.</p></div>
+    <div class="section"><div class="section-header small"><h2>Check-list du sac</h2><button class="btn plain small" type="button" id="check-reset">Tout décocher</button></div>
+    <div class="group check-list" id="checklist"></div>
+    <p class="section-footer">La liste de matériel obligatoire de chaque course prime sur cette check-list.</p></div>
   </section>
 
+  <!-- SECTIONS -->
+</main>
 
-
-  <!-- PLAN ET REGLES -->
-  <section class="view" id="v-plan" hidden>
-    <div class="panel">
-      <h2>Zones cardiaques</h2>
-      <div class="tbl"><table>
-        <thead><tr><th>Zone</th><th>FC</th><th>Repère</th><th>Usage</th></tr></thead>
-        <tbody>
-          <tr><td>Z1 Récup</td><td>&lt; 140</td><td>Respiration par le nez</td><td>Décrassage, lendemain de course</td></tr>
-          <tr><td>Z2 Endurance</td><td>140-155</td><td>Phrases complètes</td><td>80 % du volume : footings, sorties longues</td></tr>
-          <tr><td>Z3 Tempo</td><td>156-170</td><td>Phrases courtes</td><td>Fin de sortie progressive, allure trail court</td></tr>
-          <tr><td>Z4 Seuil</td><td>171-182</td><td>Quelques mots</td><td>2-4 × 8-15 min, côtes longues</td></tr>
-          <tr><td>Z5 VMA</td><td>&gt; 182</td><td>Impossible de parler</td><td>400 m, 1 km, 30 s à 3 min</td></tr>
-        </tbody>
-      </table></div>
-      <p class="small">Zones estimées pour une FC max d'environ 200 bpm (tu as tenu 187 bpm de moyenne sur ton semi). En montagne, on pilote au cardio : tu marches dès qu'une montée te fait sortir de Z2. En septembre-novembre, 42 à 55 % de ton temps de course était au-dessus de 165 bpm : c'est le premier réglage à faire.</p>
-    </div>
-    <div class="panel">
-      <h2>Les routines</h2>
-      <p class="small">Elles s'affichent sous chaque séance du jour, au bon moment. Pas besoin de matériel : une balle de tennis, une bouteille pleine, une serviette.</p>
-      <div class="cols">
-        <div><h3>A · Échauffement trail (10 min)</h3><p class="small">Avant chaque séance de qualité et chaque course.</p><ul><li>5 min de footing très lent</li><li>Montées de genoux, talons-fesses, pas chassés, 2 × 20 m</li><li>Fentes marchées avec rotation du buste, 10 par côté</li><li>Sauts pieds joints, 2 × 15</li><li>3 lignes droites progressives de 15 s</li></ul></div>
-        <div><h3>B · Mobilité après (8 min)</h3><p class="small">Après chaque sortie. Mobilité douce, pas d'étirement forcé juste après un gros effort.</p><ul><li>Mollets contre un mur, 30 s par jambe</li><li>Fente basse, 30 s par côté</li><li>Pigeon, 30 s par côté</li><li>Chat-vache puis posture de l'enfant, 1 min</li><li>Balle de tennis et bouteille pleine, 2 min après les sorties longues</li></ul></div>
-        <div><h3>C · Chevilles (5 min)</h3><p class="small">3 fois par semaine, même devant un écran. C'est ce qui évite l'entorse dans les pierriers de nuit.</p><ul><li>Équilibre sur un pied, yeux fermés, 3 × 30 s</li><li>Sur une serviette pliée : un pied, attraper un objet au sol</li><li>Montées sur pointes, descente en 3 s, 3 × 15</li></ul></div>
-        <div><h3>D · Renfo descente</h3><p class="small">Dans la séance de salle : il prépare les cuisses aux 3 950 m de descente de Corte.</p><ul><li>Squat, descente en 4 s, 4 × 8</li><li>Step-down lent, 3 × 10 par jambe</li><li>Nordic curl, 3 × 5</li><li>À partir d'avril : fentes sautées, 3 × 8</li></ul></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Les bâtons</h2>
-      <p>Autorisés sur toute la course au Restonica Trail, mais pas dans les sacs d'allègement : tu les gardes de bout en bout (<a href="https://res.cloudinary.com/utmb-world/image/upload/v1778531763/restonica/Races/Reglement_2026_13255b6447.pdf.pdf" target="_blank" rel="noopener">règlement 2026</a>, articles 6 et 11).</p>
-      <ul><li>Dès le bloc 3 (fin février) : sur les week-ends montagne et la marche rapide en côte.</li><li>Pousser à deux temps dans les montées raides, mains sur les poignées, pas de traction des épaules.</li><li>Savoir les replier, les ranger et les ressortir en courant, sans s'arrêter.</li><li>Mal utilisés, ils fatiguent les épaules sans rien rapporter : on les travaille comme une technique.</li></ul>
-    </div>
-    <div class="panel">
-      <h2>Sentir ta progression en semaine</h2>
-      <ol><li><b>L'allure à 150 bpm</b> (onglet Progrès) : même effort du cœur, allure qui s'améliore.</li><li><b>Un parcours de référence</b> : le footing du jeudi, toujours sur la même boucle, toutes les deux semaines.</li><li><b>Des finishs vifs</b> : sur 2 footings par semaine, 6 lignes droites de 20 s ou les 10 dernières minutes en progressif.</li><li><b>La séance du mardi</b> : les mêmes répétitions, plus vite pour le même cardio.</li><li><b>Les records</b> : chaque bloc doit en battre au moins un.</li></ol>
-    </div>
-    <div class="panel">
-      <h2>Monter le volume sans se blesser</h2>
-      <p>De 5 h 30 par semaine aujourd'hui à 13 h au printemps : c'est le cœur de cette saison. Le volume monte de 5 à 10 % par semaine, par cycles de 3 semaines de charge et 1 semaine allégée (ou une semaine de checkpoint).</p>
-      <div class="tbl"><table>
-        <thead><tr><th>Jour</th><th>Séance</th><th>Durée</th></tr></thead>
-        <tbody>
-          <tr><td>Lundi</td><td>Repos</td><td>—</td></tr>
-          <tr><td>Mardi</td><td>Qualité (côtes, seuil, fractionné)</td><td>1 h → 1 h 30</td></tr>
-          <tr><td>Mercredi</td><td>Footing Z2 + salle A (jambes) ; une semaine sur deux full body à partir de mars</td><td>1 h → 1 h 15 de course</td></tr>
-          <tr><td>Jeudi</td><td>Footing Z2 vallonné</td><td>1 h → 1 h 30</td></tr>
-          <tr><td>Vendredi</td><td>À Périgueux : footing Z2 (+ salle jusqu'à fin février). À Tarbes : salle jusqu'à fin février, puis repos</td><td>45 min → 1 h de course</td></tr>
-          <tr><td>Samedi</td><td>Sortie longue</td><td>1 h 45 → 6 h</td></tr>
-          <tr><td>Dimanche</td><td>Sortie Z2, en enchaînement à partir de mars</td><td>1 h → 3 h 15</td></tr>
-        </tbody>
-      </table></div>
-      <ul>
-        <li>Aucun footing sous 1 h : en semaine allégée, on enlève une sortie plutôt que de raccourcir les autres.</li>
-        <li>Jours off : tu choisis ton jour off de la semaine sur l'accueil (lundi par défaut). Si tu t'entraînes un jour off, le footing ou la salle suivant devient ton repos. Si tu sautes un footing ou une salle, ce jour sert de repos et ton jour off suivant reprend la séance (jamais la qualité ni la sortie longue). Après une grosse activité hors plan (2 h 30 ou plus : rando, vélo, match…), le lendemain est en repos ou footing très facile.</li>
-        <li>Semaines en entreprise à Périgueux : une 6e sortie le vendredi et une séance de qualité plus grosse le mardi (environ un tiers de répétitions en plus, 15 min de plus), ce sont les semaines les plus chargées. Les semaines de cours à Tarbes montent moins, pour laisser la place aux cours et aux révisions.</li>
-        <li>Semaines de cours à Tarbes : une seule séance par soir, rentrée avant 20 h. Le mercredi devient salle seule (1 h) et son footing passe au dimanche. Pendant les révisions et les DS, il n'est pas reporté et la salle du vendredi saute.</li>
-        <li>Le volume monte par la sortie longue et la sortie du dimanche ; l'intensité reste à une séance par semaine.</li>
-        <li>Si tu cours moins de 65 % du volume prévu sur 3 semaines, ou si la charge monte trop vite, l'appli allège la semaine suivante de 15 % : on ne rattrape jamais un retard.</li>
-      </ul>
-    </div>
-    <div class="cols">
-      <div class="panel"><h3>Salle A, mercredi</h3><ul><li>Squat 4 × 6-8, descente en 3 s</li><li>Fente bulgare 3 × 8 par jambe</li><li>Step-up lesté 3 × 10 par jambe</li><li>Soulevé de terre roumain 3 × 8</li><li>Descente de marche excentrique 3 × 10, 4 s</li><li>Mollets genou tendu puis fléchi, 3 × 12</li></ul></div>
-      <div class="panel"><h3>Salle B, vendredi (hiver)</h3><ul><li>Planche 3 × 45-60 s</li><li>Planche latérale 3 × 30-45 s</li><li>Dead bug 3 × 10</li><li>Rowing haltère 3 × 10</li><li>Pompes 3 × max propre</li><li>Pont fessier une jambe 3 × 12</li><li>Mobilité 10 min</li></ul></div>
-    </div>
-    <div class="panel">
-      <h2>Santé et douleur</h2>
-      <div class="tbl"><table><tbody>
-        <tr><td>Raideur qui part en 10 min</td><td>Tu continues</td></tr>
-        <tr><td>Douleur stable ≤ 3/10, sans boiter</td><td>Tu finis en Z2, tu surveilles le lendemain</td></tr>
-        <tr><td>Douleur qui monte ou &gt; 3/10</td><td>Stop, 2-3 jours sans course</td></tr>
-        <tr><td>Plus de 5-7 jours, ou au repos</td><td>Médecin du sport ou kiné</td></tr>
-        <tr><td>Douleur poitrine, malaise</td><td>Tout arrêter, consulter rapidement</td></tr>
-      </tbody></table></div>
-      <p class="small">Visite chez un médecin du sport avant le premier ultra. Sommeil 7 h 30-8 h : pendant les partiels, réduis le volume plutôt que le sommeil.</p>
-    </div>
-    <div class="panel">
-      <h2>Régularité</h2>
-      <p><b>Semaine minimum (4 h)</b> quand ça se complique : la qualité du mardi (1 h), la sortie longue à 60 %, un footing d'1 h, une séance A courte de 25 min. Jamais plus de 7 jours sans séance clé.</p>
-      <ul>
-        <li>Séance ratée en semaine : on ne la rattrape pas.</li>
-        <li>1 semaine sans rien : reprendre 1 semaine en arrière.</li>
-        <li>2 semaines ou plus : 1 semaine allégée, puis reprendre 2 semaines en arrière.</li>
-        <li>Deux semaines de suite ratées : le plan est trop chargé, on le revoit ensemble.</li>
-      </ul>
-    </div>
-  </section>
-</div>
+<nav class="tabbar" id="nav-main" aria-label="Navigation principale"></nav>

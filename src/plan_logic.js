@@ -232,7 +232,7 @@ function describe(s){
   const rep=t.match(/(\d+\s*×\s*\d+(?:[.,]\d+)?\s*(?:min|km|m|s)\b)/);
   if(s.kind==="race"){head="Course";zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
   else if(s.kind==="rest"){head=T;goal=/Marche/.test(T)?"Bouger sans fatiguer.":"Le repos fait partie du plan."}
-  else if(s.kind==="gym"){head=/Footing \+/.test(T)?"Footing + salle":"Salle";
+  else if(s.kind==="gym"){head=T.replace(/^Footing \+ /,"Footing + ").replace(/ \(allégée\)$/," (allégée)");
     const g=s.gymType;zone=s.withRun?ZONES.z2+" (footing)":"";
     if(s.home)head=/Footing|Course/.test(T)?"Footing + renfo maison":"Renfo maison";
     goal=g==="A"?"Des cuisses qui encaissent 3 950 m de descente.":g==="B"?"Un tronc solide pour garder la posture en fin de course.":"Un corps solide qui tient 12 h de course."}

@@ -12,54 +12,51 @@ const nutriJs=read("nutri.js")+"\n"+read("predict.js")+"\n"+read("pro.js")+"\n"+
 
 /* ---- HTML ---- */
 let m=read("_markup.html");
-const must=(a,b)=>{if(!m.includes(a))throw new Error("introuvable : "+a.slice(0,60));m=m.replace(a,b)};
-must('  --race:#7a3fa0; --race-soft:#efe4f6; --rest:#eef1ee;','  --race:#7a3fa0; --race-soft:#efe4f6; --rest:#eef1ee; --s1:#1f7a52; --s2:#8a45b8;');
-m=m.split('--rest:#202925; color-scheme:dark').join('--rest:#202925; --s1:#3f9a70; --s2:#a46ccc; color-scheme:dark');
-must('</style>',read("_extra.css")+'\n</style>');
-
-
-
-must('  <!-- ROUTINE COURSE -->',read("_new_sections.html")+'\n  <!-- ROUTINE COURSE -->');
-
-const scripts=(pwa)=>`<script>const IS_PWA=${pwa};</script>\n<script>\n${planJs}\n</script>\n<script>\n${nutriJs}\n</script>\n<script>\n${appJs}\n</script>\n`;
+m=m.replace("  <!-- SECTIONS -->",read("_new_sections.html"));
+const css=read("_tokens.css")+"\n"+read("_apple.css");
+const appAll=appJs+"\n"+read("ui.js");
+const scripts=(pwa)=>`<script>const IS_PWA=${pwa};const APP_VERSION="${VERSION}";</script>\n<script>\n${planJs}\n</script>\n<script>\n${nutriJs}\n</script>\n<script>\n${appAll}\n</script>\n`;
+const themeBoot=`<script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>`;
 
 /* Artefact (aperçu) */
-const art=m+"\n"+scripts(false);
-fs.writeFileSync(path.join(SRC,"dist","artifact.html"),art);
+fs.writeFileSync(path.join(SRC,"dist","artifact.html"),`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Prépa Diag 2030</title>${themeBoot}<style>${css}</style></head><body>\n${m}\n${scripts(false)}</body></html>`);
 
 /* PWA */
 fs.mkdirSync(path.join(OUT,"icons"),{recursive:true});
-const body=m.replace('<title>Prépa Diag 2030</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n','');
-const i=body.indexOf('<div class="wrap">');
 const head=`<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prépa Diag 2030</title>
-<meta name="description" content="Prépa Diagonale des Fous 2030 : planning, progression, nutrition, courses et matériel.">
+<meta name="description" content="Prépa RT100K et Diagonale des Fous 2030 : plan, séances, courses, progrès.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f6b4f">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Prépa Diag">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+${themeBoot}
+<style>
+${css}
+</style>
 `;
 const sw=`<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>\n`;
-fs.writeFileSync(path.join(OUT,"index.html"),head+body.slice(0,i)+"</head>\n<body>\n"+body.slice(i)+"\n"+scripts(true)+sw+"</body>\n</html>\n");
+fs.writeFileSync(path.join(OUT,"index.html"),head+"</head>\n<body>\n"+m+"\n"+scripts(true)+sw+"</body>\n</html>\n");
 fs.writeFileSync(path.join(OUT,"sw.js"),`const CACHE="prepa-diag-v${VERSION}";
 const FILES=["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;
-  const url=new URL(r.url);
+  const url=new URL(r.url);if(url.pathname.startsWith("/api/"))return;
   const fresh=r.mode==="navigate"||url.pathname.endsWith(".html")||url.pathname.endsWith(".ics")||url.pathname.endsWith(".webmanifest");
   if(fresh){ /* réseau d'abord : les mises à jour arrivent dès la 1re ouverture en ligne */
-    e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(h=>h||caches.match("./index.html"))));return}
+    e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match("./index.html"))));return}
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res&&(res.ok||res.type==="opaque")){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res})));
 });
 `);

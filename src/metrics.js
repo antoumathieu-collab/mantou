@@ -243,7 +243,7 @@ function computeAll(logs, plan, day) {
   const loads = dailyLoads(logs, runs.dropped);
   const start = "2026-09-01";
   const P = pmc(loads, start, day, seedFrom(loads, start));
-  const today = P.at(-1), wk = P.at(-8);
+  const today = P.at(-1) || {ctl:0,atl:0,tsb:0}, wk = P.at(-8) || P[0] || today;
   const pSeed = P.find(x => x.d === shift("2026-11-16", -1));
   const PP = planCtl(plan, "2026-11-16", day, pSeed && { ctl: pSeed.ctl, atl: pSeed.atl });
   const W = weeks(runs, start, day, plan);
@@ -254,7 +254,7 @@ function computeAll(logs, plan, day) {
     ctl: today.ctl, atl: today.atl, tsb: today.tsb, ramp: today.ctl - wk.ctl, ctlPlan: PP.at(-1).ctl,
     easy: easyShare(runs, day), loadPerHourEasy: loadPerHour(runs, day),
     aero: aeroAt(AS, day), aero4wAgo: aeroAt(AS, shift(day, -28)), aeroFirst: median(AS.slice(0, 4).map(p => p.a)), aeroPoints: AS,
-    long: lg ? Math.round(lg.sec / 60) : 0, longRun: lg && { d: lg.d, km: lg.km, dp: lg.dp }, longPlan: planLongMin(plan, day), longestEver: Math.round(longest(runs, day).sec / 60),
+    long: lg ? Math.round(lg.sec / 60) : 0, longRun: lg && { d: lg.d, km: lg.km, dp: lg.dp }, longPlan: planLongMin(plan, day), longestEver: (()=>{const l=longest(runs, day);return l?Math.round(l.sec / 60):0})(),
     dp4: dplus4w(W), reg: regularity(W), weeks: W,
   };
   M.index = trajectoryIndex({ ctl: M.ctl, ctlPlan: M.ctlPlan, longMin: M.long, longPlanMin: M.longPlan, dp4: M.dp4.real, dp4Plan: M.dp4.plan, held4: M.reg.held4 });

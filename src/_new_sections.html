@@ -1,145 +1,124 @@
 
-  <!-- PROGRESSION -->
+  <!-- PROGRÈS -->
   <section class="view" id="v-progres" hidden>
-    <div class="panel"><h3>Trajectoire vers la Restonica</h3><p class="small">Ta forme (charge moyenne sur 42 jours) sur la courbe du plan, jusqu'au départ de Corte. Plein : le plan et ta forme réelle ; pointillés : le couloir à ±10 % et la projection si tu suis le plan. Les traits verticaux marquent tes checkpoints.</p><div id="ch-traj"></div><div id="traj-note"></div></div>
-    <div class="panel"><h3>Records</h3><p class="small">Chaque bloc doit en battre au moins un. Les records des 7 derniers jours sont en couleur.</p><div id="rec-box" class="records"></div></div>
-    <div class="panel"><h3>Allure à 150 bpm</h3><p class="small">Ton allure estimée à 150 bpm sur chaque footing de plus de 30 min sur le plat. Plus haut = plus rapide pour le même effort du cœur : c'est la preuve que ton endurance monte, même quand tes footings te paraissent lents.</p><p class="small" id="aero-note"></p><div id="ch-aero"></div></div>
-    <div class="panel"><h3>Fractionné</h3><p class="small">Allure moyenne de tes répétitions, séance par séance, pour un même type (400 m, 1 km…). Plus haut = plus rapide.</p><label class="small" for="q-type">Type de séance</label><select id="q-type" class="strsel"></select><p class="small" id="q-note"></p><div id="ch-q"></div><div id="q-list" class="hlist"></div></div>
-    <div class="panel"><h3>Volume et régularité</h3><p class="small">Heures de course par semaine : le plan et ce que tu as couru. Les creux sont les semaines allégées et de course.</p><p class="small" id="hours-note"></p><div id="ch-hours"></div></div>
-    <div class="panel"><h3>Musculation</h3><label class="small" for="str-ex">Exercice</label><select id="str-ex" class="strsel"></select><p class="small" id="str-note"></p><div id="ch-str"></div></div>
+    <div id="prog-body" class="stack"></div>
   </section>
 
-  <!-- CALCUL NUTRITION -->
+  <!-- COURSES · NUTRITION -->
   <section class="view" id="v-calcul" hidden>
-    <div class="panel">
-      <h2>Calcul nutrition</h2>
-      <p>Remplis ton effort : la durée, la dépense, les glucides, l'eau, le sel et le moment de chaque prise se calculent tout seuls. Les règles viennent des recommandations scientifiques actuelles en nutrition du sport.</p>
-    </div>
     <div class="calc">
       <div class="panel" id="calc-form"></div>
       <div class="panel" id="calc-out" aria-live="polite"></div>
     </div>
-    <p class="small">Sources : <a href="https://www.mysportscience.com/post/2015/05/27/recommendations-for-carb-intake-during-exercise" target="_blank" rel="noopener">Jeukendrup, glucides selon la durée</a> · <a href="https://www.gssiweb.org/sports-science-exchange/article/dietary-carbohydrate-and-the-endurance-athlete-contemporary-perspectives" target="_blank" rel="noopener">GSSI, charge glucidique, repas d'avant et récupération</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6839090" target="_blank" rel="noopener">ISSN 2019, ultra-trail</a> · <a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-020-00383-4" target="_blank" rel="noopener">ISSN 2021, caféine</a> · <a href="https://iris.unibs.it/retrieve/ddc633e4-3c03-4e2e-e053-3705fe0a4c80/Minetti%20JAP%202002.pdf" target="_blank" rel="noopener">Minetti 2002, coût énergétique en pente</a>.</p>
+    <p class="section-footer">Sources : <a href="https://www.mysportscience.com/post/2015/05/27/recommendations-for-carb-intake-during-exercise" target="_blank" rel="noopener">Jeukendrup, glucides selon la durée</a> · <a href="https://www.gssiweb.org/sports-science-exchange/article/dietary-carbohydrate-and-the-endurance-athlete-contemporary-perspectives" target="_blank" rel="noopener">GSSI, charge glucidique, repas d'avant et récupération</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6839090" target="_blank" rel="noopener">ISSN 2019, ultra-trail</a> · <a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-020-00383-4" target="_blank" rel="noopener">ISSN 2021, caféine</a> · <a href="https://iris.unibs.it/retrieve/ddc633e4-3c03-4e2e-e053-3705fe0a4c80/Minetti%20JAP%202002.pdf" target="_blank" rel="noopener">Minetti 2002, coût énergétique en pente</a>.</p>
   </section>
 
-  <!-- MES COURSES -->
+  <!-- COURSES · MES COURSES -->
   <section class="view" id="v-mescourses" hidden>
-    <div class="panel">
-      <h2>Mes courses</h2>
-      <p>Les courses conseillées et celles que tu ajoutes. Elles apparaissent dans le planning (la sortie longue de la semaine est remplacée, la veille est allégée), avec leur temps théorique et un lien vers le calcul nutrition.</p>
-      <div id="mc-list" class="races"></div>
-    </div>
-    <div class="panel">
-      <h3>Ajouter une course</h3>
-      <div id="mc-add"></div>
-      <p class="small" id="mc-msg" aria-live="polite"></p>
-      <p class="small">Les courses ajoutées sont enregistrées sur cet appareil. Elles apparaissent dans le planning de l'appli, mais pas dans le calendrier iPhone abonné, qui reprend seulement le plan commun.</p>
+    <div id="mc-list" class="stack"></div>
+    <div class="section"><div class="section-header small"><h2>Ajouter une course</h2></div>
+      <div class="card" id="mc-add"></div>
+      <p class="section-footer" id="mc-msg" aria-live="polite"></p>
     </div>
   </section>
 
-  <!-- TEMPS THEORIQUES -->
-
-  <!-- STRATEGIE -->
+  <!-- COURSES · STRATÉGIE -->
   <section class="view" id="v-strategie" hidden>
-    <div class="panel">
-      <h2>Stratégie de course</h2>
-      <label class="small" for="st-race">Course</label>
-      <select id="st-race" class="strsel"></select>
-      <div id="st-body" class="strat"></div>
-    </div>
+    <div class="group"><label class="cell" for="st-race"><span class="cell-body cell-title">Course</span><select id="st-race" class="menu"></select></label></div>
+    <div id="st-body" class="panel strat"></div>
   </section>
 
-  <!-- REGLAGES GARMIN -->
+  <!-- RÉGLAGES -->
   <section class="view" id="v-reglages" hidden>
-    <div class="panel">
-      <h2>Montre (COROS, Garmin…)</h2>
-      <p>Tes activités arrivent de ta montre via intervals.icu. Chaque activité est associée à la séance prévue du même jour : la séance est cochée, et l'allure, la distance, la durée, la FC et le D+ sont enregistrés. Les autres activités sont gardées comme « hors plan » et comptent dans le volume et les graphiques.</p>
-      <form id="g-form" class="fields">
-        <label for="g-key"><span>Clé de l'appli</span><input type="password" id="g-key" autocomplete="current-password" placeholder="le mot de passe APP_KEY"></label>
-        <button class="btn primary" type="submit">OK</button>
-        <button class="btn" type="button" id="g-sync">Synchroniser</button>
-      </form>
-      <p class="garmin" id="g-status" aria-live="polite"></p>
-      <div class="controls"><button class="btn" type="button" id="ics-send">Envoyer mon calendrier</button></div>
-      <p class="garmin" id="ics-status" aria-live="polite"></p>
-      <p class="small">La synchro se fait aussi toute seule à l'ouverture de l'appli (si la dernière date de plus de 30 min) et quand tu reviens dessus.</p>
-      <h3>Récupération après course</h3>
-      <p class="small">La durée de récup part du km-effort de la course (environ 1 jour pour 6 km-effort), puis ta montre l'ajuste. Chaque matin, la VFC de la nuit et la FC au repos sont comparées à ta moyenne des 28 jours d'avant la course. Deux matins de suite revenus à ta base (VFC à 95 % ou plus, FC repos à +2 bpm au maximum, sommeil correct, jambes normales) : la récup s'arrête, sans jamais descendre sous 60 % de la durée prévue (75 % après un ultra), car la montre ne mesure pas les dégâts musculaires. VFC sous 88 %, FC repos à +5 bpm, jambes lourdes ou douleur le dernier jour prévu : un jour de plus, jusqu'à +50 %. Sans nuit mesurée, la durée standard s'applique. Porte la montre la nuit pour que ces données remontent.</p>
+    <div class="group">
+      <div class="cell has-icon"><span class="avatar" style="width:60px;height:60px;font-size:24px" aria-hidden="true">M</span><div class="cell-body" style="padding-left:12px"><span class="cell-title t-title3">Mathieu</span><span class="cell-sub" id="rg-profile">1,79 m</span></div></div>
     </div>
-    <div class="panel">
-      <h2>Calendrier de l'iPhone</h2>
-      <p class="small">Touche « S'abonner sur iPhone », puis « S'abonner » et « Terminé ». Tes séances, la nutrition et les exercices de salle apparaissent dans l'app Calendrier.</p>
-      <div class="ics-box"></div>
-    </div>
-    <div class="panel">
-      <h2>Emploi du temps ENIT</h2>
-      <p class="small">Colle ici le lien d'export iCal de ton emploi du temps HYPERPLANNING (le même que celui de ton Google Agenda). Il reste sur ce téléphone. L'appli repère tes fins de cours, tes après-midis et jours libres, et tes DS, puis adapte les séances. Ne le colle jamais dans un chat : il contient une clé personnelle.</p>
-      <form id="edt-form" class="fields">
-        <label for="edt-url"><span>Lien iCal HYPERPLANNING</span><input type="password" id="edt-url" autocomplete="off" placeholder="https://…/hyperplanning/…ics"></label>
-        <button class="btn primary" type="submit">Enregistrer et lire</button>
-      </form>
-      <p class="garmin" id="edt-status" aria-live="polite"></p>
-    </div>
-    <div class="panel">
-      <h2>Mon pourquoi</h2>
-      <p class="small">Une phrase, la tienne : pourquoi tu vas à Corte. Elle s'affiche sur l'accueil.</p>
-      <form id="why-form" class="fields"><label for="why-in"><span>Pourquoi</span><input type="text" id="why-in" maxlength="160" placeholder="ex. Me prouver que je peux aller au bout de la nuit"></label><button class="btn primary" type="submit">Enregistrer</button></form>
-    </div>
-    <div class="panel"><h3>Poids</h3><p class="small" id="bmi"></p><div id="ch-weight"></div></div>
-    <div class="cols2">
-      <div class="panel">
-        <h3>Ajouter une pesée</h3>
-        <form id="w-form" class="fields">
-          <label for="w-date"><span>Date</span><input type="date" id="w-date" required></label>
-          <label for="w-kg"><span>Poids (kg)</span><input type="number" id="w-kg" inputmode="decimal" step="0.1" min="30" max="250" required></label>
-          <button class="btn primary" type="submit">Enregistrer</button>
-        </form>
-        <p class="small">Pèse-toi le matin, au réveil, dans les mêmes conditions : la tendance compte plus qu'une pesée isolée. Ton dernier poids sert au calcul nutrition.</p>
-        <div id="w-list" class="hlist"></div>
+
+    <div class="section"><div class="section-header small"><h2>Objectif</h2></div>
+      <div class="group">
+        <div class="cell"><span class="cell-body cell-title">Course objectif</span><span class="cell-value">RT100K · 10 juil.</span></div>
+        <form id="why-form" class="cell"><label class="cell-body cell-title" for="why-in">Mon pourquoi</label><input type="text" id="why-in" maxlength="160" placeholder="Une phrase, la tienne"></form>
       </div>
-      <div class="panel">
-        <h3>Ajouter une séance ou une course passée</h3>
-        <p class="small">Une course ou un test à fond (ressenti 8-10) avec sa distance sert de référence pour tes temps théoriques.</p>
-        <form id="f-form" class="fields">
-          <label for="f-name"><span>Nom (facultatif)</span><input type="text" id="f-name" placeholder="ex. 10 km de Tarbes"></label>
-          <label for="f-date"><span>Date</span><input type="date" id="f-date" required></label>
-          <label for="f-sport"><span>Activité</span><select id="f-sport"><option value="route">Course sur route</option><option value="trail">Trail</option><option value="velo">Vélo</option><option value="rando">Rando / marche</option><option value="natation">Natation</option><option value="autre">Autre sport</option></select></label>
-          <label><span>Allure (min/km)</span><span class="wheel"><select id="f-min" aria-label="Minutes"></select><span class="sep">'</span><select id="f-sec" aria-label="Secondes"></select><span class="unit">/km</span></span></label>
-          <label for="f-dur"><span>Durée (min)</span><input type="number" id="f-dur" inputmode="numeric" step="5" min="0" placeholder="ex. 90"></label>
-          <label for="f-dist"><span>Distance (km)</span><input type="number" id="f-dist" inputmode="decimal" step="0.01" min="0"></label>
-          <label for="f-dplus"><span>D+ (m)</span><input type="number" id="f-dplus" inputmode="numeric" step="10" min="0"></label>
-          <label for="f-rpe"><span>Ressenti (1-10)</span><select id="f-rpe"></select></label>
-          <button class="btn primary" type="submit">Ajouter</button>
-        </form>
-        <p class="small" id="f-ok" aria-live="polite"></p>
+      <p class="section-footer">Ton pourquoi s'affiche sur Aujourd'hui. Valide avec la touche Entrée.</p>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Montre</h2></div>
+      <div class="group">
+        <div class="cell"><span class="cell-body"><span class="cell-title">Synchronisation</span><span class="cell-sub wrap" id="g-status" aria-live="polite"></span></span></div>
+        <button class="cell" type="button" id="g-sync"><span class="cell-body cell-title c-accent">Synchroniser maintenant</span></button>
+        <form id="g-form" class="cell"><label class="cell-body cell-title" for="g-key">Clé de l'appli</label><input type="password" id="g-key" autocomplete="current-password" placeholder="Saisir"></form>
       </div>
+      <p class="section-footer">Tes activités COROS arrivent via intervals.icu et cochent la séance du jour. La synchro se fait aussi à l'ouverture.</p>
     </div>
-    <div class="panel">
-      <h3>Dernières séances validées</h3>
-      <div id="hist" class="hlist"></div>
+
+    <div class="section"><div class="section-header small"><h2>Calendriers</h2></div>
+      <div class="group">
+        <div class="ics-box"></div>
+        <button class="cell" type="button" id="ics-send"><span class="cell-body"><span class="cell-title c-accent">Envoyer mon calendrier</span><span class="cell-sub wrap" id="ics-status" aria-live="polite"></span></span></button>
+        <form id="edt-form" class="cell"><label class="cell-body cell-title" for="edt-url">Emploi du temps ENIT</label><input type="password" id="edt-url" autocomplete="off" placeholder="Lien iCal"></form>
+        <div class="cell"><span class="cell-body cell-sub wrap" id="edt-status" aria-live="polite"></span></div>
+      </div>
+      <p class="section-footer">Le lien HYPERPLANNING reste sur ce téléphone. L'appli repère tes fins de cours et tes DS.</p>
     </div>
-    <div class="panel">
-      <h3>Sauvegarde</h3>
-      <p class="small">Tes données restent sur cet appareil : le téléphone et le PC ne se synchronisent pas. Exporte une sauvegarde de temps en temps. Pour passer d'un appareil à l'autre : exporte d'un côté, colle le texte de l'autre, puis importe.</p>
-      <div class="controls"><button class="btn" type="button" id="b-export">Exporter</button><label class="btn" for="b-file">Importer un fichier</label><input type="file" id="b-file" accept="application/json,.json" hidden><button class="btn" type="button" id="b-import">Importer le texte collé</button><span class="small" id="b-msg" aria-live="polite"></span></div><div id="b-preview"></div>
-      <textarea id="backup" rows="3" aria-label="Texte de sauvegarde" placeholder="Le texte de sauvegarde apparaît ici, ou colle-le ici pour importer."></textarea>
+
+    <div class="section"><div class="section-header small"><h2>Plan</h2></div>
+      <div class="group" id="rg-plan"></div>
+      <div id="alt-box"></div>
     </div>
-    <div class="panel">
-      <h2>Cap sur la Diagonale 2030</h2>
-      <ul>
+
+    <div class="section"><div class="section-header small"><h2>Poids</h2></div>
+      <div class="card"><div id="ch-weight"></div><p class="t-footnote c-2" id="bmi"></p></div>
+      <form id="w-form" class="group" style="margin-top:var(--s-3)">
+        <label class="cell" for="w-date"><span class="cell-body cell-title">Date</span><input type="date" id="w-date" required></label>
+        <label class="cell" for="w-kg"><span class="cell-body cell-title">Poids (kg)</span><input type="number" id="w-kg" inputmode="decimal" step="0.1" min="30" max="250" required></label>
+        <button class="cell" type="submit"><span class="cell-body cell-title c-accent">Ajouter la pesée</span></button>
+      </form>
+      <div class="group" id="w-list" style="margin-top:var(--s-3)"></div>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Ajouter une séance passée</h2></div>
+      <form id="f-form" class="group">
+        <label class="cell" for="f-name"><span class="cell-body cell-title">Nom</span><input type="text" id="f-name" placeholder="Facultatif"></label>
+        <label class="cell" for="f-date"><span class="cell-body cell-title">Date</span><input type="date" id="f-date" required></label>
+        <label class="cell" for="f-sport"><span class="cell-body cell-title">Activité</span><select id="f-sport" class="menu"><option value="route">Course sur route</option><option value="trail">Trail</option><option value="velo">Vélo</option><option value="rando">Rando / marche</option><option value="natation">Natation</option><option value="autre">Autre sport</option></select></label>
+        <label class="cell" for="f-dur"><span class="cell-body cell-title">Durée (min)</span><input type="number" id="f-dur" inputmode="numeric" step="1" min="0" placeholder="90"></label>
+        <label class="cell" for="f-dist"><span class="cell-body cell-title">Distance (km)</span><input type="number" id="f-dist" inputmode="decimal" step="0.01" min="0" placeholder="0"></label>
+        <div class="cell"><span class="cell-body cell-title">Allure</span><span class="wheel"><select id="f-min" aria-label="Minutes"></select><span>'</span><select id="f-sec" aria-label="Secondes"></select><span class="c-2">/km</span></span></div>
+        <label class="cell" for="f-dplus"><span class="cell-body cell-title">D+ (m)</span><input type="number" id="f-dplus" inputmode="numeric" step="10" min="0" placeholder="0"></label>
+        <label class="cell" for="f-rpe"><span class="cell-body cell-title">Ressenti (1-10)</span><select id="f-rpe" class="menu"></select></label>
+        <button class="cell" type="submit"><span class="cell-body cell-title c-accent">Ajouter</span><span class="cell-value" id="f-ok" aria-live="polite"></span></button>
+      </form>
+      <p class="section-footer">L'allure ne compte que si tu donnes aussi la distance. Une course à fond (ressenti 8-10) sert de référence pour les temps théoriques.</p>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Dernières séances</h2></div>
+      <div class="group" id="hist"></div>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Apparence</h2></div>
+      <div class="seg" id="theme-seg" role="radiogroup" aria-label="Apparence"><button type="button" data-t="">Automatique</button><button type="button" data-t="light">Clair</button><button type="button" data-t="dark">Sombre</button></div>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Données</h2></div>
+      <div class="group">
+        <button class="cell" type="button" id="b-export"><span class="cell-body"><span class="cell-title c-accent">Exporter la sauvegarde</span><span class="cell-sub" id="b-last"></span></span></button>
+        <label class="cell" for="b-file"><span class="cell-body cell-title c-accent">Importer un fichier</span></label>
+        <details class="cell-d"><summary class="cell"><span class="cell-body cell-title">Importer un texte collé</span></summary>
+          <div class="d-body"><textarea id="backup" rows="3" class="field" style="min-height:88px;padding:8px 12px" aria-label="Texte de sauvegarde" placeholder="Colle ici le contenu d'une sauvegarde."></textarea><button class="btn tinted" type="button" id="b-import">Lire le texte</button></div></details>
+      </div>
+      <input type="file" id="b-file" accept="application/json,.json" hidden>
+      <div id="b-preview" class="stack" style="margin-top:var(--s-3)"></div>
+      <p class="section-footer" id="b-msg" aria-live="polite">Toutes tes données (séances, bilans, blocs, réglages) dans un fichier. La clé et le lien d'emploi du temps n'y sont jamais.</p>
+    </div>
+
+    <div class="section"><div class="section-header small"><h2>Cap sur la Diagonale 2030</h2></div>
+      <div class="card reading t-subhead"><ul>
         <li><b>2027</b> : RT100K (69 km, 3 950 m D+), visé en performance ; premier UTMB Index en 100K.</li>
         <li><b>2028</b> : premier 100-110 km de montagne, puis le Trail de Bourbon (106 km) en octobre pour découvrir La Réunion de course.</li>
         <li><b>2029</b> : les 2 qualificatives Diag (au moins 85 points chacune, 1 km = 1 point, 100 m D+ = 1 point).</li>
         <li><b>Début 2030</b> : inscription (tirage ou package) ; <b>octobre 2030</b> : la Diagonale des Fous, objectif environ 33 h.</li>
-      </ul>
-      <p class="small">Source : <a href="https://www.grandraid-reunion.com/fr/inscriptions/modalites-des-inscriptions/modalites-d-inscriptions" target="_blank" rel="noopener">modalités d'inscription du Grand Raid</a>. Les règles 2030 restent à confirmer.</p>
+      </ul></div>
+      <p class="section-footer">Règles 2030 à confirmer sur le site du Grand Raid.</p>
     </div>
-  </section>
-
-  <!-- FORME ET CHARGE -->
-
-  <!-- BLOCS -->
-  <section class="view" id="v-blocs" hidden>
-    <div class="panel"><h2>Les blocs jusqu'à Corte</h2><div id="blocks-timeline" class="frisebox"></div><p class="small">Chaque bloc a un but, calé sur ton alternance : Périgueux pour le volume, Tarbes pour la montagne. Il se valide sur des critères : la plupart se cochent tout seuls d'après ta montre, les autres se cochent à la main.</p><ul class="small"><li><b>Validé</b> : on passe au bloc suivant comme prévu.</li><li><b>Validé de justesse</b> (au moins la moitié) : on passe, en montant moins vite.</li><li><b>Raté</b> : on refait les 2 dernières semaines du bloc avant de monter. On ne rattrape jamais d'un coup.</li></ul></div>
-    <div id="blocks-list"></div>
+    <p class="section-footer" style="text-align:center" id="app-version"></p>
   </section>
