@@ -152,7 +152,7 @@ function setHome(date,v){homeDays[iso(date)]=v;store.setJson("homeDays",homeDays
 function applyHome(s){
   const type=s.gymType||"A";const light=/60 %/.test(s.text);
   Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},title:"Footing + renfo maison · "+PLAN.GYM_NAMES[type],dur:light?"50 min":"1 h 05",
-    text:"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison "+(light?"(semaine allégée) ":"")+"(25-30 min) : "+PLAN.homeLines(type,light)+". Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité."});
+    text:"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison "+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",withRun:true});
 }
 function lastGym(id,beforeKey){const ks=Object.keys(logs).filter(k=>k<beforeKey&&logs[k].gym&&logs[k].gym[id]&&logs[k].gym[id].some(x=>x&&x.r)).sort();
   if(!ks.length)return null;return{key:ks.at(-1),sets:logs[ks.at(-1)].gym[id].filter(x=>x&&x.r)}}
@@ -218,6 +218,7 @@ function qualityPace(a,s){
 const REF_RE=/\btest\b|\brace\b|compétition|competition|\bsemi\b|marathon/i;
 function recordFrom(a,sport){
   const km=a.dist/1000;const r={done:true,load:a.load!=null?Math.round(a.load):null,sport,dist:Math.round(km*100)/100,dplus:Math.round(a.dplus||0),time:Math.round(a.time||0),hr:a.hr?Math.round(a.hr):null,garmin:{id:a.id,name:a.name}};
+  if(a.start||(a.date&&a.date.length>=16))r.start=a.start||a.date.slice(11,16);
   if(isRunSport(sport))r.pace=Math.round(a.time/km);
   if(sport==="velo")r.kmh=Math.round(km/(a.time/3600)*10)/10;
   if(sport==="natation")r.p100=Math.round(a.time/(a.dist/100));
@@ -486,7 +487,7 @@ function restAdjust(s,date){
   /* 3. Grosse activité hors plan la veille : repos ou footing très facile */
   const bb=bigBefore(date);
   if(bb&&s.kind!=="rest"){
-    if(/Sortie longue/.test(s.title)){s.dur=PRO.scaleText(s.dur,0.7);s.text=PRO.scaleText(s.text,0.7);s.banners.push(["warn","Hier : « "+bb.name+" » ("+fmtDur(bb.sec)+") : sortie longue raccourcie de 30 %, en Z2 strict."])}
+    if(/Sortie longue/.test(s.title)){s.dur=PRO.scaleText(s.dur,0.7,30);s.text+=" Durée réduite à "+s.dur+".";s.banners.push(["warn","Hier : « "+bb.name+" » ("+fmtDur(bb.sec)+") : sortie longue raccourcie de 30 %, en Z2 strict."])}
     else{s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"easy",title:"Repos ou footing très facile",dur:"40 min",text:"Hier : « "+bb.name+" » ("+fmtDur(bb.sec)+"). Aujourd'hui repos, ou 30-40 min en Z1 si tu as envie de bouger. Pas de salle ni d'intensité."});
       s.banners.push(["warn","Grosse activité hier ("+fmtDur(bb.sec)+") : repos ou footing très facile aujourd'hui"])}}
 }
@@ -496,8 +497,8 @@ function weekFactor(w){
   const ws=weekStats();const prev=ws.filter(x=>x.d<s0).slice(-2);
   let f=1,why=[];
   {const W3=PLAN.weeksFor("base").filter(x=>parse(x[1])<s0&&parse(x[1])>=addDays(s0,-21));
-   if(W3.length===3&&W3[0][1]>="2026-11-16"){const pl=W3.reduce((a,x)=>a+x[3],0),dn=W3.reduce((a,x)=>a+weekHours(parse(x[1])),0);
-     if(pl>0&&dn/pl<0.65){f=0.85;why.push("volume des 3 dernières semaines à "+Math.round(dn/pl*100)+" % du prévu")}}}
+   if(W3.length===3&&W3[0][1]>="2026-11-16"){const pl=W3.reduce((a,x)=>a+PLAN.weekHrs(x),0),dn=W3.reduce((a,x)=>a+weekHours(parse(x[1])),0);
+     if(pl>0&&dn>0&&dn/pl<0.65){f=0.85;why.push("volume des 3 dernières semaines à "+Math.round(dn/pl*100)+" % du prévu")}}}
   const p=_pmc||pmcNow();const row=p.find(x=>x.d===iso(addDays(s0,-1)));
   if(row&&row.ctl>10&&row.atl/row.ctl>1.5){f=Math.min(f,0.85);why.push("charge qui monte trop vite (ratio "+(row.atl/row.ctl).toFixed(2).replace(".",",")+")")}
   if(row&&row.tsb<-25){f=Math.min(f,0.85);why.push("fatigue accumulée (fraîcheur "+Math.round(row.tsb)+")")}
@@ -513,31 +514,41 @@ function recoveryState(date){
     if(i<=rp.N&&(!best||r[0]>best.date))best={date:r[0],name:r[1],i,N:rp.N,rp,note:PRO.recoveryNote(rp)}});
   return best;
 }
+const shortRace=n=>String(n||"").split(",")[0].replace(/\s*\(.*?\)/g,"").replace(/^Restonica Trail by UTMB$/,"RT100K");
+/* Bannières : une seule visible, par priorité (sécurité, séance modifiée, contrainte du jour, chaleur) ; les autres sont repliées.
+   Une seule bannière « école » (DS du jour, veille de DS, révisions, cours tardifs). */
+const BAN_RANK={safety:0,mod:1,school:2,test:2,heat:3};
+function sortBanners(s){
+  const B=(s.banners||[]).map(b=>{const c=b[2]||(b[0]==="bad"?"safety":/DS|Révisions|Cours jusqu/.test(b[1])?"school":"mod");return [b[0],b[1],c]});
+  let school=false;const out=B.filter(b=>{if(b[2]!=="school")return true;if(school)return false;school=true;return true});
+  out.sort((a,b)=>BAN_RANK[a[2]]-BAN_RANK[b[2]]);s.banners=out;
+}
 /* Séance effective : plan + récup après course + volume ajusté + forme du jour */
 function effSession(date,noReady){
   const s0=PLAN.sessionFor(date,ctxFor(date));if(!s0)return s0;
   let s=Object.assign({},s0);s.banners=[];
-  if(s.kind==="gym"&&s.gymType&&isHome(date))applyHome(s);
+  if(s.kind==="gym"&&s.gymType&&(s.forceHome||isHome(date))){applyHome(s);PLAN.describe(s)}
   const rec=recoveryState(date);
   if(rec&&s.kind!=="race"&&s.kind!=="rest"){
     const early=rec.i<=Math.ceil(rec.N/2);
     if(s.kind==="hard")Object.assign(s,{kind:"easy",title:"Footing de récupération",dur:"35 min",text:"Récupération après "+rec.name+" : 30-40 min en Z1, sans intensité."});
     else if(s.kind==="gym"&&early)Object.assign(s,{title:"Mobilité (récup)",dur:"20 min",text:"Récupération après course : mobilité douce, pas de charge."});
-    else if(s.kind==="easy")Object.assign(s,{dur:PRO.scaleText(s.dur,early?0.5:0.75),text:PRO.scaleText(s.text,early?0.5:0.75)+" En Z1-Z2 seulement."});
-    s.banners.push(["warn","Récupération après "+rec.name+" : jour "+rec.i+"/"+rec.N+" (pas d'intensité)"+(rec.rp.delta?" · ⌚ "+(rec.rp.delta<0?"raccourcie de "+(-rec.rp.delta):"prolongée de "+rec.rp.delta)+" j d'après ta montre":"")]);
+    else if(s.kind==="easy"){const nd=PRO.scaleText(s.dur,early?0.5:0.75,30);Object.assign(s,{dur:nd,text:s.text+" Durée réduite à "+nd+", en Z1-Z2 seulement."})}
+    s.banners.push(["warn","Récup "+shortRace(rec.name)+" · jour "+rec.i+"/"+rec.N+(rec.rp.delta?" ("+(rec.rp.delta<0?"raccourcie de "+(-rec.rp.delta):"prolongée de "+rec.rp.delta)+" j d'après ta montre)":"")+" : pas d'intensité."]);
   }
   const xb=date>=TODAY&&!rec&&!bigBefore(date)?extraBefore(date):null;
   if(xb&&s.kind==="hard"){s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"easy",title:"Footing facile",dur:"40 min",text:"Hier : « "+xb.name+" » ("+xb.why+") en plus du plan. La séance intense est remplacée par 40 min en Z1-Z2 pour ne pas empiler la fatigue. Elle n'est pas rattrapée : la suivante reprend normalement."});
     s.banners.push(["warn","Séance hors plan hier ("+xb.why+") : qualité remplacée par un footing facile"])}
   if(date>=TODAY&&(s.kind==="easy"||s.kind==="hard")&&s.dur!=="—"&&!rec){const wf=weekFactor(s.week);
-    if(wf.f!==1){s.dur=PRO.scaleText(s.dur,wf.f);s.text=PRO.scaleText(s.text,wf.f);s.banners.push(["warn","Semaine allégée de "+Math.round((1-wf.f)*100)+" % : "+wf.why])}}
+    if(wf.f!==1){s.dur=PRO.scaleText(s.dur,wf.f,30);s.text+=" Durée réduite à "+s.dur+".";s.banners.push(["warn","Semaine allégée de "+Math.round((1-wf.f)*100)+" % : "+wf.why])}}
   restAdjust(s,date);
   if(s.movedFrom)s.banners.push(["good","Séance du "+s.movedFrom.toLowerCase()+", déplacée ici parce que ton jour off est le "+s.movedFrom.toLowerCase()+" cette semaine"]);
   if(date>=TODAY)weatherAdapt(s,date);
   examAdapt(s,date);
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
-      if(ad){s.planned={title:s.title,dur:s.dur};if(s.home&&ad.title)ad.title=ad.title.replace("Salle sans les jambes","Renfo maison sans les jambes");Object.assign(s,ad);s.adapted=r.level;s.banners.push([r.level==="rouge"||r.pain>=2?"bad":"warn",ad.flag+" · forme "+r.score+"/100"])}}}
+      if(ad){s.planned={title:s.title,dur:s.dur};s.head=null;if(s.home&&ad.title)ad.title=ad.title.replace("Salle sans les jambes","Renfo maison sans les jambes");Object.assign(s,ad);s.adapted=r.level;s.banners.push([r.level==="rouge"||r.pain>=2?"bad":"warn",ad.flag+" · forme "+r.score+"/100"])}}}
+  sortBanners(s);
   return s;
 }
 
@@ -567,16 +578,14 @@ function shiftTargetPaces(text,f){return String(text).replace(/à (\d)'(\d{2})(?
 function weatherAdapt(s,date){
   const w=wxFor(date);if(!w||!s||s.cross||!(s.kind==="hard"||s.kind==="easy"||s.kind==="race"))return;
   const feels=w.app!=null?w.app:w.tmax;const mountain=siteFor(date)==="t"&&(/Sortie|trail|D\+|côte|montagne/i.test(s.title+" "+s.text));
-  if(w.code>=95){s.banners.push(["bad",mountain?"⛈️ Orage prévu : pas de crête ni d'altitude. Fais la sortie en vallée, en côtes près d'un abri ou sur tapis, et surveille le ciel.":"⛈️ Orage prévu : cours avant ou après, pas pendant."])}
-  if(feels>=22&&s.kind!=="race"){const pct=Math.min(0.08,(feels-18)*0.004);
-    if(s.kind==="hard"&&/à \d'\d{2}/.test(s.text)){const ref=targetPaceOf(s)||240;const sec=Math.round(ref*pct);s.text=shiftTargetPaces(s.text,p=>Math.round(p*pct));
-      s.banners.push(["warn","🌡️ Chaleur ("+Math.round(feels)+" °C ressentis) : allures cibles ralenties de "+sec+" s/km. Cours tôt le matin et bois régulièrement."])}
-    else s.banners.push(["warn","🌡️ Chaleur ("+Math.round(feels)+" °C ressentis) : reste en Z2 au cardio, l'allure baissera, c'est normal. Pars tôt et emporte de l'eau."])}
-  else if(feels>=22&&s.kind==="race")s.banners.push(["warn","🌡️ Chaleur ("+Math.round(feels)+" °C ressentis) : pars plus lentement que prévu, bois et sale plus que d'habitude."]);
-  if(s.kind==="hard"&&(w.gust>=55||w.wind>=35))s.banners.push(["warn","💨 Vent fort (rafales "+Math.round(w.gust||w.wind)+" km/h) : fractionné à la sensation d'effort sur une boucle abritée, sans viser l'allure contre le vent."]);
-  if((w.snow>0||(w.tmin<=0&&w.rain>=0.5))&&mountain)s.banners.push(["warn","🧊 Gel ou neige : évite les descentes techniques et les sentiers gelés ; route ou côtes à la place."]);
-  else if(feels<=0&&s.kind==="hard")s.banners.push(["warn","🥶 Froid ("+Math.round(feels)+" °C ressentis) : échauffement plus long (15-20 min) et couches à retirer."]);
-  if(w.rain>=5&&w.code<95)s.banners.push(["good","🌧️ Pluie ("+Math.round(w.rain)+" mm) : on garde la séance, c'est de l'entraînement spécifique Diag. Veste, crème anti-frottements aux pieds, chaussettes sèches après."]);
+  const big=s.kind==="hard"||s.kind==="race"||PRO.parseMin(s.dur)>=120;
+  if(w.code>=95)s.banners.push(["bad",mountain?"Orage prévu : pas de crête ni d'altitude. Sortie en vallée ou en côtes près d'un abri.":"Orage prévu : cours avant ou après, pas pendant.","safety"]);
+  if((w.snow>0||(w.tmin<=0&&w.rain>=0.5))&&mountain)s.banners.push(["warn","Gel ou neige : évite les descentes techniques et les sentiers gelés.","safety"]);
+  if(feels>=22&&big){
+    if(s.kind==="hard"&&/à \d'\d{2}/.test(s.text)){const pct=Math.min(0.08,(feels-18)*0.004);const ref=targetPaceOf(s)||240;const sec=Math.round(ref*pct);s.text=shiftTargetPaces(s.text,p=>Math.round(p*pct));
+      s.banners.push(["warn","Chaleur ("+Math.round(feels)+" °C ressentis) : allures cibles ralenties de "+sec+" s/km.","heat"])}
+    else s.banners.push(["warn","Chaleur ("+Math.round(feels)+" °C ressentis) : reste dans ta zone cardiaque, l'allure baissera. Pars tôt et emporte de l'eau.","heat"])}
+  if(s.kind==="hard"&&(w.gust>=55||w.wind>=35))s.banners.push(["warn","Vent fort (rafales "+Math.round(w.gust||w.wind)+" km/h) : fractionné à la sensation, sur une boucle abritée.","heat"]);
 }
 const tempCat=t=>t==null?"doux":t<10?"frais":t<20?"doux":t<27?"chaud":"tres_chaud";
 /* ---------- Nutrition du jour (calculée pour chaque séance) ---------- */
@@ -645,28 +654,17 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 
 
 
-/* Footing du mercredi reporté au dimanche (semaines de cours) : s'il a quand même été couru, le dimanche revient à sa durée normale */
-function wedRunAdapt(s,date){
-  const dow=(date.getUTCDay()+6)%7;if(dow!==6||!s||s.kind!=="easy"||!/footing d'1 h du mercredi/.test(s.text||""))return;
-  const wed=iso(addDays(date,-4));const ran=(dayIdx()[wed]||[]).some(([k,v])=>isRunSport(v.sport)&&(v.time||0)>=2400);
-  if(!ran)return;const base=PRO.parseMin(String(s.week[7]||""));if(!base)return;
-  s.dur=fmtDur(base*60);s.text="Sortie de "+s.dur+" en Z2. Tu as déjà couru mercredi : pas besoin d'y ajouter le footing reporté.";
-  s.banners.push(["good","✓ Footing de mercredi déjà fait : la sortie de dimanche revient à "+s.dur+"."]);
-}
 /* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
 const BLOCK_HINTS={
- "2026-12-24":["test","🧪 Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas, puis le reste en Z2. L'appli calcule ton allure à 150 bpm (critère du bloc Fondation)."],
- "2027-01-14":["test","🧪 Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 5'25/km ou mieux."],
- "2027-02-27":["test","🧪 Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
- "2027-03-20":["test","🧪 Côte test, 2e passage : même montée, même échauffement. Plus vite qu'en février = critère validé."]
+ "2026-12-24":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 14 janvier, puis le reste en Z2."],
+ "2027-01-14":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 24 décembre."],
+ "2027-03-02":["test","Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
+ "2027-03-16":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
+ "2027-05-11":["test","Côte test, 3e passage : même montée, pour suivre ta progression avant le bloc spécifique."]
 };
+/* Rappels du bloc : seulement les jours de test (les conseils de bloc vivent dans la carte du bloc, plus sur chaque séance) */
 function blockAdapt(s,date){
-  const k=iso(date);const h=BLOCK_HINTS[k];if(h&&s.kind!=="rest"){s.banners.push(["good",h[1]]);return}
-  const b=blockNow(k);if(!b||s.kind==="rest")return;const dow=(date.getUTCDay()+6)%7;
-  const long=/Sortie longue/.test(s.title)&&PRO.parseMin(s.dur)>=150;
-  if(long&&(b.n===2||b.n===4))s.banners.push(["good","🍌 Entraîne ton ventre : un gel ou une pâte de fruits toutes les 40 min dès la 1re heure"+(b.n===4?", vise 60 g de glucides par heure.":".")]);
-  if(long&&(b.n===3||b.n===5))s.banners.push(["good","🥢 Sortie en montagne avec les bâtons : poussée à deux temps dans les raidards, range-les et ressors-les en courant. Finis par 20 min de descente à pas courts."]);
-  if(b.n===1&&s.kind==="easy"&&!long&&dow!==5)s.banners.push(["good","🐢 Bloc Fondation : reste sous 150-155 bpm, même si ça te paraît lent. Termine par 6 lignes droites de 20 s pour garder les jambes vives."]);
+  const h=BLOCK_HINTS[iso(date)];if(h&&s.kind!=="rest"&&s.kind!=="race")s.banners.push(["info",h[1],"test"]);
 }
 /* ---------- Routines (échauffement, mobilité, chevilles, renfo descente) ---------- */
 const ROUTINES={
@@ -722,10 +720,10 @@ function fillCard(c,date,withWeek){
   else if(lw&&s.kind==="gym")c.append(gymWidget(iso(date),s,()=>{},true));
   else if(lw)c.append(el("p",{class:"small",text:"Tu pourras valider cette séance et saisir ta vitesse le jour J."}));
   if(withWeek){
-    const sp=siteFor(date);const dp=sp==="p"?Math.round(w[4]/2/100)*100:w[4];
-    const hrs=Number.isInteger(w[3])?w[3]+" h":Math.floor(w[3])+" h 30";
+    const sp=siteFor(date);const dp=w[4];
+    const hrs=fmtH(PLAN.weekHrs(w));
     c.append(el("div",{class:"weekbox"},el("div",{class:"eyebrow",text:"La semaine"}),
-      el("dl",{},el("dt",{text:"Phase"}),el("dd",{text:w[2]}),el("dt",{text:"Volume"}),el("dd",{text:hrs+(w[3]>9?" (option)":"")}),el("dt",{text:"D+ cible"}),el("dd",{text:dp+" m"+(sp==="p"?" (version Périgueux)":"")}))));
+      el("dl",{},el("dt",{text:"Phase"}),el("dd",{text:w[2]}),el("dt",{text:"Volume"}),el("dd",{text:hrs}),el("dt",{text:"D+ cible"}),el("dd",{text:dp+" m"}))));
   }
 }
 
@@ -805,16 +803,15 @@ const REVISION_DAYS={"2026-12-12":"Révisions : simulations de DS de Maths et de
 function examAdapt(s,date){
   const k=iso(date),nx=iso(addDays(date,1));
   if(EXAMS[k]){
-    if(s.kind==="hard")s.banners.push(["warn","📚 "+EXAMS[k]+" : séance en fin de journée, une fois le DS passé. Si tu es vidé, remplace-la par 1 h Z2."]);
-    else if(s.kind==="easy")s.banners.push(["warn","📚 "+EXAMS[k]+" : sors après le DS, 1 h Z2 tranquille pour décompresser."]);
-    else if(s.kind==="gym")s.banners.push(["warn","📚 "+EXAMS[k]+" : salle légère après le DS, ou rien."]);
-    else s.banners.push(["warn","📚 "+EXAMS[k]+" : jour de repos."]);
+    if(s.kind==="hard")s.banners.push(["warn",""+EXAMS[k]+" : séance en fin de journée, une fois le DS passé. Si tu es vidé, remplace-la par 1 h Z2."]);
+    else if(s.kind==="easy")s.banners.push(["warn",""+EXAMS[k]+" : sors après le DS, 1 h Z2 tranquille pour décompresser."]);
+    else if(s.kind==="gym")s.banners.push(["warn",""+EXAMS[k]+" : salle légère après le DS, ou rien."]);
+    else s.banners.push(["warn",""+EXAMS[k]+" : jour de repos."]);
   }
-  if(EXAMS[nx]&&s.kind!=="rest")s.banners.push(["warn","📚 Veille de DS ("+EXAMS[nx]+") : séance avant 19 h, pas d'intensité ajoutée, au lit avant 23 h."]);
-  if(REVISION_DAYS[k]&&s.kind!=="rest")s.banners.push(["warn","📚 "+REVISION_DAYS[k]+(s.kind==="easy"&&/Sortie longue|Sortie Z2/.test(s.title)?" : pars à 8 h pour avoir fini avant.":" : cale la séance en dehors de ce créneau.")]);
+  if(EXAMS[nx]&&s.kind!=="rest")s.banners.push(["warn","Veille de DS ("+EXAMS[nx]+") : séance avant 19 h, pas d'intensité ajoutée, au lit avant 23 h."]);
+  if(REVISION_DAYS[k]&&s.kind!=="rest")s.banners.push(["warn",""+REVISION_DAYS[k]+(s.kind==="easy"&&/Sortie longue|Sortie Z2/.test(s.title)?" : pars à 8 h pour avoir fini avant.":" : cale la séance en dehors de ce créneau.")]);
   try{edtAdapt(s,date)}catch(e){}
   try{blockAdapt(s,date)}catch(e){}
-  try{wedRunAdapt(s,date)}catch(e){}
 }
 /* ---------- Montée de volume : heures de course prévues / faites par semaine ---------- */
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
@@ -829,7 +826,7 @@ function runSecOf(k,v){
 }
 function weekHours(mon){const lo=iso(mon),hi=iso(addDays(mon,7));let sec=0;
   for(const[k,v]of Object.entries(logs)){const d=k.slice(0,10);if(d>=lo&&d<hi)sec+=runSecOf(k,v)}return sec/3600}
-function plannedHours(w){const f=weekFactor(w).f;return w[3]*f}
+function plannedHours(w){const f=weekFactor(w).f;return PLAN.weekHrs(w)*f}
 function renderWeekStrip(){
   const box=document.getElementById("week-strip");if(!box)return;box.innerHTML="";
   const mon=addDays(TODAY,-((TODAY.getUTCDay()+6)%7));
@@ -847,9 +844,9 @@ function renderWeekStrip(){
     const nx=addDays(mon,7);const dflt=el("button",{type:"button",class:"linkbtn",text:"Garder ce jour off toutes les semaines",onclick:()=>{restDays={def:restDowFor(iso(mon))};store.setJson("restDays",restDays);uploadIcs();show()}});
     box.append(el("div",{class:"restrow small"},el("span",{text:"Jour off : "}),mk(mon,"cette semaine"),el("span",{text:" · semaine prochaine "}),mk(nx,"semaine prochaine"),dflt))}
   if(w){const pl=plannedHours(w.w),dn=weekHours(mon);const pct=Math.min(100,Math.round(dn/pl*100));
-    const W=PLAN.weeksFor("base");const peak=W.reduce((a,x)=>x[3]>a[3]?x:a,W[0]);const nxt=W.find(x=>parse(x[1])>mon&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2]));
+    const W=PLAN.weeksFor("base");const peak=W.reduce((a,x)=>PLAN.weekHrs(x)>PLAN.weekHrs(a)?x:a,W[0]);const nxt=W.find(x=>parse(x[1])>mon&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2]));
     box.append(el("div",{class:"volbar",role:"img","aria-label":"Volume de course : "+fmtH(dn)+" sur "+fmtH(pl)+" prévues"},el("i",{style:"width:"+pct+"%"})),
-      el("p",{class:"small",text:"Course : "+fmtH(dn)+" / "+fmtH(pl)+" prévues"+(nxt?" · semaine pleine suivante : "+fmtH(nxt[3]):"")+" · pic : "+fmtH(peak[3])+" en "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][parse(peak[1]).getUTCMonth()]}))}
+      el("p",{class:"small",text:"Course : "+fmtH(dn)+" / "+fmtH(pl)+" prévues"+(nxt?" · semaine pleine suivante : "+fmtH(PLAN.weekHrs(nxt)):"")+" · pic : "+fmtH(PLAN.weekHrs(peak))+" en "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][parse(peak[1]).getUTCMonth()]}))}
 }
 /* ---------- Courses, matériel, checklist ---------- */
 function renderChecklist(){
@@ -1076,11 +1073,11 @@ function renderProgress(){
   try{renderRecords()}catch(e){console.warn(e)}
   try{renderAero(c1,c2)}catch(e){console.warn(e)}
   {const W=PLAN.weeksFor("base").filter(w=>w[1]>="2026-11-16");const cur=iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7)));
-   const plan=W.map(w=>({x:addDays(parse(w[1]),3),y:w[3],tip:"Semaine du "+shortDate(parse(w[1]))+" ("+w[2]+") : "+fmtH(w[3])+" prévues"}));
-   const done=W.filter(w=>w[1]<=cur).map(w=>{const h=weekHours(parse(w[1]));return{x:addDays(parse(w[1]),3),y:Math.round(h*10)/10,tip:"Semaine du "+shortDate(parse(w[1]))+" : "+fmtH(h)+" courues sur "+fmtH(w[3])+" prévues"}});
+   const plan=W.map(w=>({x:addDays(parse(w[1]),3),y:PLAN.weekHrs(w),tip:"Semaine du "+shortDate(parse(w[1]))+" ("+w[2]+") : "+fmtH(PLAN.weekHrs(w))+" prévues"}));
+   const done=W.filter(w=>w[1]<=cur).map(w=>{const h=weekHours(parse(w[1]));return{x:addDays(parse(w[1]),3),y:Math.round(h*10)/10,tip:"Semaine du "+shortDate(parse(w[1]))+" : "+fmtH(h)+" courues sur "+fmtH(PLAN.weekHrs(w))+" prévues"}});
    chart(document.getElementById("ch-hours"),{type:"line",label:"Heures de course par semaine",yFmt:v=>v+" h",dots:false,yMin:0,empty:"",series:[{name:"Prévu",color:c2,points:plan},{name:"Couru",color:c1,points:done}]});
    const last=W.filter(w=>w[1]<cur).slice(-3);const note=document.getElementById("hours-note");
-   if(note&&last.length){const r=last.reduce((a,w)=>a+weekHours(parse(w[1])),0)/last.reduce((a,w)=>a+w[3],0);
+   if(note&&last.length){const r=last.reduce((a,w)=>a+weekHours(parse(w[1])),0)/last.reduce((a,w)=>a+PLAN.weekHrs(w),0);
      note.textContent="3 dernières semaines : "+Math.round(r*100)+" % du volume prévu"+(p4?", "+Math.round(d4/p4*100)+" % des séances faites sur 4 semaines":"")+". "+(r>=0.85?"Tu suis la montée, continue.":r>=0.65?"Un peu en dessous : garde en priorité la sortie longue et le footing du jeudi.":"Bien en dessous : ne cherche pas à rattraper, l'appli allège la semaine pour repartir sur une base tenable.")}}
   chart(document.getElementById("ch-weight"),{type:"line",label:"Poids",yFmt:v=>fr(v),empty:"Ajoute une pesée pour suivre ton poids.",
     series:[{name:"Poids",color:c1,points:ws.map(w=>({x:parse(w.d),y:w.kg,tip:fr(w.kg)+" kg · IMC "+fr(w.kg/(HEIGHT*HEIGHT))}))}]});
@@ -1419,7 +1416,7 @@ function runList(){
     .map(([k,v])=>({k,d:k.slice(0,10),v,sec:v.time||v.pace*v.dist,km:v.dist||0,dp:v.dplus||0,hr:v.hr||null}))
     .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 }
-const isRaceLog=r=>/^Course\b|COURSE/.test(r.v.title||"")||!!GOALS[r.d];
+const isRaceLog=r=>!!r.v.race||/^Course\b|COURSE/.test(r.v.title||"")||!!GOALS[r.d];
 /* Allure estimée à 150 bpm (s/km) : footings de 30 min et plus, plutôt plats, hors fractionné et course */
 function aeroOf(r){
   const v=r.v;if(!v.time||!v.dist||!v.hr)return null;
@@ -1468,21 +1465,22 @@ function renderRecords(){
   R.forEach(r=>box.append(el("div",{class:"rec"+(isFresh(r.d)?" fresh":"")},el("span",{class:"eyebrow",text:r.name}),el("b",{text:r.val}),el("span",{class:"small",text:(isFresh(r.d)?"🏆 ":"")+shortDate(parse(r.d))+" · "+r.sub}))));
 }
 /* ---------- Blocs ---------- */
+/* Blocs : chaque critère = un nombre et une date limite ; au moins 2 critères calculés par bloc. « bonus » : ne compte pas dans la validation. */
 const TBLOCKS=[
- {n:0,name:"Tenir",from:"2026-11-24",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
-  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3}]},
+ {n:0,name:"Tenir",from:"2026-11-23",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
+  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Au moins 3 h de course chaque semaine",type:"hoursWeek",min:180}]},
  {n:1,name:"Fondation",from:"2026-12-21",to:"2027-01-17",where:"Périgueux",goal:"Construire le réservoir et apprendre à courir lentement.",
-  crit:[{t:"80 % du temps de footing sous 155 bpm",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45",type:"longest",min:165},{t:"Allure à 150 bpm en 5'25/km ou mieux",type:"aero",max:325},{t:"Grande Nocturne en moins de 2 h 45",type:"race",date:"2027-01-16",max:9900}]},
+  crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45 (hors course)",type:"longest",min:165},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"Grande Nocturne sous l'objectif B",type:"race",date:"2027-01-16",bonus:true}]},
  {n:2,name:"Volume",from:"2027-01-18",to:"2027-02-21",where:"Périgueux",goal:"Monter à 10 h par semaine sans casse.",
-  crit:[{t:"3 semaines à plus de 85 % du volume prévu",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30",type:"longest",min:210},{t:"Grand Brassac couru en contrôle, en finissant fort",type:"manual",id:"b2-gb"}]},
+  crit:[{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30 (hors course)",type:"longest",min:210},{t:"Grand Brassac : 2e moitié pas plus lente que la 1re",type:"manual",id:"b2-gb"}]},
  {n:3,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Apprendre à grimper et à descendre, avec les bâtons.",
-  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"Bâtons maîtrisés en montée et rangés en courant",type:"manual",id:"b3-poles"},{t:"Aquaterra en moins de 7 h",type:"race",date:"2027-03-28",max:25200}]},
+  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"3 séances avec bâtons, 45 min de montée ou plus",type:"manual",id:"b3-poles"},{t:"Aquaterra sous l'objectif B",type:"race",date:"2027-03-28"}]},
  {n:4,name:"Durée",from:"2027-04-05",to:"2027-05-09",where:"Périgueux",goal:"Accumuler les heures : 12-13 h par semaine, enchaînements.",
-  crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end enchaîné (samedi 4 h 30 + dimanche 2 h 30) bien encaissé",type:"manual",id:"b4-ench"},{t:"60 g de glucides par heure pendant 5 h, sans souci de ventre",type:"manual",id:"b4-gut"}]},
+  crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end de 7 h de course ou plus",type:"weekendMin",min:420},{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"3 semaines à 1 400 m D+ ou plus",type:"dplusWeeks",val:1400,min:3},{t:"2 sorties de 4 h ou plus à 60 g de glucides par heure",type:"manual",id:"b4-gut"}]},
  {n:5,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, descentes, longues montées.",
-  crit:[{t:"Hautacam en moins de 7 h 30",type:"race",date:"2027-05-29",max:27000},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de nuit de 6 h en montagne (départ 2 h)",type:"manual",id:"b5-night"},{t:"Grosse descente sans courbatures 2 jours après",type:"manual",id:"b5-desc"}]},
+  crit:[{t:"Hautacam sous l'objectif B",type:"race",date:"2027-05-29"},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de 5 h ou plus partie entre 0 h et 4 h",type:"night",id:"b5-night",min:300},{t:"70 g de glucides par heure tenus sur la sortie de nuit",type:"manual",id:"b5-fuel"},{t:"1 500 m de descente sans courbatures 2 jours après",type:"manual",id:"b5-desc"}]},
  {n:6,name:"Affûtage",from:"2027-06-21",to:"2027-07-10",where:"Périgueux",goal:"Arriver frais et sans surprise à Corte.",
-  crit:[{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"b6-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"b6-gear"}]}
+  crit:[{t:"Semaine du 28 juin entre 40 et 60 % de celle du 14 juin",type:"taperVol",a:"2027-06-28",b:"2027-06-14"},{t:"Fraîcheur positive à J-3",type:"tsbAt",date:"2027-07-07"},{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"b6-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"b6-gear"}]}
 ];
 const blockNow=(d=iso(TODAY))=>TBLOCKS.find(b=>d>=b.from&&d<=b.to)||(d<TBLOCKS[0].from?TBLOCKS[0]:null);
 function evalCrit(b,c){
@@ -1495,10 +1493,17 @@ function evalCrit(b,c){
       return{done:full.length>0&&ok===full.length,ok:full.length?ok===full.length:null,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
     case"z2share":{const R=runs.filter(r=>r.hr&&!isIntervalLog(r.v)&&!isRaceLog(r));const T=R.reduce((a,r)=>a+r.sec,0);const z=R.filter(r=>r.hr<=155).reduce((a,r)=>a+r.sec,0);
       const sh=T?z/T:null;return{done:sh!=null&&sh>=c.min&&R.length>=6,val:sh==null?"pas encore de données":Math.round(sh*100)+" %"}}
-    case"longest":{const m=runs.reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
+    case"longest":{const m=runs.filter(r=>!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
     case"aero":{const v=aeroAt(hi);return{done:v!=null&&v<=c.max&&hi>=b.from,val:v?fmtPace(v)+"/km":"—"}}
-    case"race":{const r=raceResults[c.date];return{done:!!(r&&r.sec&&r.sec<=c.max),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))}}
-    case"weeksPlan":{const W=PLAN.weeksFor(mode);let ok=0,n=0;weeks.forEach(m=>{if(PRO.shift(m,6)>=today)return;const w=W.find(x=>x[1]===m);if(!w)return;n++;if(weekHours(parse(m))>=0.85*w[3])ok++});return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")+(n?" sur "+n:"")}}
+    case"race":{const r=raceResults[c.date];const g=GOALS[c.date];const mx=c.max||(g&&g.b)||Infinity;return{done:!!(r&&r.sec&&r.sec<=mx),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))+(g?" · B "+PREDICT.fmt(g.b):"")}}
+    case"hoursWeek":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const ok=full.filter(m=>wk(m).reduce((a,r)=>a+r.sec,0)>=c.min*60).length;
+      return{done:full.length>0&&ok===full.length,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
+    case"aeroGain":{const a0=aeroAt(PRO.shift(b.from,6)),a1=aeroAt(hi);const g=a0&&a1?a0-a1:null;return{done:g!=null&&g>=c.min&&hi>PRO.shift(b.from,13),val:g==null?"—":(g>=0?"−":"+")+Math.abs(Math.round(g))+" s/km"}}
+    case"weekendMin":{let best=0;weeks.forEach(m=>{const sat=PRO.shift(m,5),sun=PRO.shift(m,6);const t=runs.filter(r=>r.d===sat||r.d===sun).reduce((a,r)=>a+r.sec,0);best=Math.max(best,t)});return{done:best>=c.min*60,val:best?"record : "+fmtHM(best):"—"}}
+    case"night":{const n=runs.find(r=>r.sec>=c.min*60&&r.v.start&&r.v.start<"04:00");return{done:!!n||!!blockChecks[c.id],manual:!n,val:n?shortDate(parse(n.d)):""}}
+    case"taperVol":{const A=weekHours(parse(c.a)),B=weekHours(parse(c.b));const r=B?A/B:null;return{done:r!=null&&today>PRO.shift(c.a,6)&&r>=0.4&&r<=0.6,val:r==null||!A?"—":Math.round(r*100)+" %"}}
+    case"tsbAt":{if(today<c.date)return{done:false,val:"le "+shortDate(parse(c.date))};const p=_pmc||pmcNow();const row=p.find(x=>x.d===c.date);return{done:!!row&&row.tsb>0,val:row?(row.tsb>0?"+":"")+Math.round(row.tsb):"—"}}
+    case"weeksPlan":{const W=PLAN.weeksFor(mode);let ok=0,n=0;weeks.forEach(m=>{if(PRO.shift(m,6)>=today)return;const w=W.find(x=>x[1]===m);if(!w)return;n++;if(weekHours(parse(m))>=0.85*PLAN.weekHrs(w))ok++});return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")+(n?" sur "+n:"")}}
     case"dplusWeeks":{const ok=weeks.filter(m=>wk(m).reduce((a,r)=>a+r.dp,0)>=c.val).length;return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")}}
     case"climb":{const T=climbTests.filter(t=>t.d>=b.from&&t.d<=b.to).sort((x,y)=>x.d<y.d?-1:1);return{done:T.length>=2&&T.at(-1).sec<T[0].sec,val:T.length?T.map(t=>fmtMS(t.sec)).join(" → "):"pas encore de passage"}}
     case"manual":return{done:!!blockChecks[c.id],manual:true,val:""};
@@ -1506,11 +1511,11 @@ function evalCrit(b,c){
   return{done:false,val:""};
 }
 function blockStatus(b){
-  const R=b.crit.map(c=>evalCrit(b,c));const n=R.filter(r=>r.done).length,N=R.length;const today=iso(TODAY);
+  const R=b.crit.map(c=>evalCrit(b,c));const core=R.filter((r,i)=>!b.crit[i].bonus);const n=core.filter(r=>r.done).length,N=core.length;const today=iso(TODAY);
   const state=today<b.from?"avenir":today<=b.to?"encours":n===N?"valide":n>=N/2?"justesse":"rate";
   return{R,n,N,state};
 }
-const STATE_TXT={avenir:"À venir",encours:"En cours",valide:"Validé ✓",justesse:"Validé de justesse",rate:"À refaire"};
+const STATE_TXT={avenir:"À venir",encours:"En cours",valide:"Validé",justesse:"Validé de justesse",rate:"Non validé"};
 function blockCard(b,compact){
   const st=blockStatus(b);const today=iso(TODAY);
   const box=el("div",{class:"bloc st-"+st.state});
@@ -1609,7 +1614,7 @@ function renderWhy(){
 }
 function streakWeeks(){
   const W=PLAN.weeksFor(mode);let n=0;let m=iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7)-7));
-  for(let i=0;i<30;i++){const w=W.find(x=>x[1]===m);if(!w)break;if(weekHours(parse(m))>=0.85*w[3])n++;else break;m=PRO.shift(m,-7)}
+  for(let i=0;i<30;i++){const w=W.find(x=>x[1]===m);if(!w)break;if(weekHours(parse(m))>=0.85*PLAN.weekHrs(w))n++;else break;m=PRO.shift(m,-7)}
   return n;
 }
 function feedbackLines(r){
@@ -1650,10 +1655,10 @@ function renderMonday(){
   const runs=runList().filter(r=>r.d>=lm&&r.d<mon);const h=runs.reduce((a,r)=>a+r.sec,0)/3600,dp=runs.reduce((a,r)=>a+r.dp,0);
   const recs=records().filter(x=>x.d>=lm&&x.d<mon);
   const p=el("div",{class:"panel recap"},el("div",{class:"eyebrow",text:"Bilan de la semaine dernière"}));
-  p.append(el("p",{class:"lead",text:fmtH(h)+" de course"+(w?" sur "+fmtH(w[3])+" prévues":"")+" · "+runs.length+" sortie"+(runs.length>1?"s":"")+" · "+dp+" m D+"}));
-  if(w){const r=h/w[3];p.append(el("p",{class:"fb "+(r>=0.85?"good":"warn"),text:r>=0.85?"Semaine tenue : la trajectoire monte.":r>=0.65?"Un peu en dessous : on ne rattrape pas, on repart sur cette semaine.":"Semaine difficile : l'appli allège la suite, l'important est de repartir."}))}
+  p.append(el("p",{class:"lead",text:fmtH(h)+" de course"+(w?" sur "+fmtH(PLAN.weekHrs(w))+" prévues":"")+" · "+runs.length+" sortie"+(runs.length>1?"s":"")+" · "+dp+" m D+"}));
+  if(w){const r=h/PLAN.weekHrs(w);p.append(el("p",{class:"fb "+(r>=0.85?"good":"warn"),text:r>=0.85?"Semaine tenue : la trajectoire monte.":r>=0.65?"Un peu en dessous : on ne rattrape pas, on repart sur cette semaine.":"Semaine difficile : l'appli allège la suite, l'important est de repartir."}))}
   recs.forEach(x=>p.append(el("p",{class:"fb good",text:"🏆 "+x.name+" : "+x.val})));
-  if(nw)p.append(el("p",{class:"small",text:"Cette semaine : "+nw[2].toLowerCase()+", "+fmtH(nw[3])+" prévues. Séance clé : "+String(nw[5]).replace(/^(EASY|RACE):/,"").split("|")[0]+" ; sortie longue : "+String(nw[6]).replace(/^RACE:/,"").split("|")[0]+"."}));
+  if(nw)p.append(el("p",{class:"small",text:"Cette semaine : "+nw[2].toLowerCase()+", "+fmtH(PLAN.weekHrs(nw))+" prévues. Séance clé : "+String(nw[5]).replace(/^(EASY|RACE):/,"").split("|")[0]+" ; sortie longue : "+String(nw[6]).replace(/^RACE:/,"").split("|")[0]+"."}));
   p.append(el("button",{type:"button",class:"linkbtn",text:"OK, c'est parti",onclick:()=>{store.set("recapSeen",mon);renderMonday()}}));
   box.append(p);
 }
@@ -1689,13 +1694,11 @@ function edtAdapt(s,date){
   if(edt.until&&k>edt.until)return;
   const day=edt.days[k];const inTarbes=siteFor(date)==="t";
   const todayDs=EXAMS[k]||(day&&day.ds&&day.ds.length)||EXAMS[iso(addDays(date,1))];
-  if(!todayDs)for(let i=1;i<=3;i++){const nx=edt.days[iso(addDays(date,i))];if(nx&&nx.ds&&nx.ds.length&&s.kind!=="rest"){s.banners.push(["warn","📚 DS dans "+i+" jour"+(i>1?"s":"")+" ("+nx.ds.join(", ")+") : "+(i===1?"séance courte avant 19 h, pas d'intensité, au lit tôt.":"garde la séance prévue mais sans rien ajouter, et protège ton sommeil.")]);break}}
-  if(day&&day.ds&&day.ds.length&&!EXAMS[k])s.banners.push(["warn","📚 DS aujourd'hui ("+day.ds.join(", ")+") : séance après le DS, facile, ou repos si tu es vidé."]);
-  if(!inTarbes)return;
-  if(!day){if(edt.days&&Object.keys(edt.days).some(d=>d>k)&&s.kind!=="rest")s.banners.push(["good","🏔️ Pas de cours aujourd'hui : c'est le jour pour ta séance montagne (sortie en côte, test de montée ou descente technique)."]);return}
+  if(!todayDs)for(let i=1;i<=3;i++){const nx=edt.days[iso(addDays(date,i))];if(nx&&nx.ds&&nx.ds.length&&s.kind!=="rest"){s.banners.push(["warn","DS dans "+i+" jour"+(i>1?"s":"")+" ("+nx.ds.join(", ")+") : "+(i===1?"séance courte avant 19 h, pas d'intensité, au lit tôt.":"garde la séance prévue sans rien ajouter."),"school"]);break}}
+  if(day&&day.ds&&day.ds.length&&!EXAMS[k])s.banners.push(["warn","DS aujourd'hui ("+day.ds.join(", ")+") : séance facile après le DS, ou repos si tu es vidé.","school"]);
+  if(!inTarbes||!day)return;
   const end=day.e;const endH=+end.split(":")[0];
-  if(endH<=13&&s.kind!=="rest")s.banners.push(["good","🏔️ Cours finis à "+hhmm(end)+" : après-midi libre, idéal pour la séance clé ou une sortie en côte."]);
-  else if(endH>=18&&(s.kind==="easy"||s.kind==="hard")&&PRO.parseMin(s.dur)>60)s.banners.push(["warn","⏱️ Cours jusqu'à "+hhmm(end)+" : fais 1 h maximum ce soir pour rentrer avant 20 h, le reste passe au week-end."]);
+  if(endH>=18&&(s.kind==="easy"||s.kind==="hard")&&PRO.parseMin(s.dur)>75)s.banners.push(["warn","Cours jusqu'à "+hhmm(end)+" : 1 h 15 au plus ce soir pour rentrer avant 20 h.","school"]);
 }
 
 /* ---------- Navigation (onglets regroupés) ---------- */

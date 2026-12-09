@@ -88,8 +88,8 @@ function ics(mode){
     let desc=where?(where==="t"?"À Tarbes (semaine école) : ":"À Périgueux (semaine entreprise) : ")+st.text:(st.text===sp.text?st.text:"Tarbes : "+st.text+"\n\nPérigueux : "+sp.text);
     if(st.note)desc+="\n\n"+st.note;
     {const rr=mode==="race"&&P.RACES.find(x=>x[0]===k);if(rr&&rr[5])desc+="\n\nInscription ("+rr[6]+") : "+rr[5]}
-    const dpt=w[4],dpp=Math.round(w[4]/2/100)*100;
-    desc+="\n\nSemaine "+w[0]+" · "+w[2]+" · "+(Number.isInteger(w[3])?w[3]+" h":Math.floor(w[3])+" h 30")+" · D+ "+(where==="t"?dpt+" m":where==="p"?dpp+" m":dpt+" m (Tarbes) / "+dpp+" m (Périgueux)");
+    const hh=Math.round(w[3]*60/5)*5;
+    desc+="\n\nSemaine "+w[0]+" · "+w[2]+" · "+Math.floor(hh/60)+" h"+(hh%60?" "+String(hh%60).padStart(2,"0"):"")+" · D+ "+w[4]+" m";
     if(st.routineLink)desc+="\nRoutine course : onglet Routine course de l'appli.";
     desc+="\nValide la séance et ta vitesse dans l'appli Prépa Diag.";
     L.push("BEGIN:VEVENT","UID:"+ymd(d)+"-"+mode+"@prepa-diag-2030","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(d),"DTEND;VALUE=DATE:"+ymd(P.addDays(d,1)),

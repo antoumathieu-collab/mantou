@@ -62,9 +62,10 @@ const PRO=(function(){
     return{score:s,level,why,hasData,pain:!!pain};
   }
   /* Multiplie les durées d'un texte ("2 h 15", "45 min") */
-  function scaleText(t,f){if(f===1||!t)return t;
-    return String(t).replace(/(\d+)\s*h\s*(\d+)?(?!\s*min)/g,(m,h,mm)=>{const tot=Math.round(((+h)*60+(+mm||0))*f/5)*5;const H=Math.floor(tot/60),M=tot%60;return H?H+" h"+(M?" "+String(M).padStart(2,"0"):""):M+" min"})
-      .replace(/(\d+)\s*min/g,(m,x)=>Math.max(10,Math.round((+x)*f/5)*5)+" min")}
+  /* Multiplie les durées d'un libellé ("2 h 15", "45 min") en UN seul passage (avant : « 1 h » × 0,5 donnait 15 min).
+     À n'appliquer qu'à la durée, jamais au texte (« départ à 2 h », « 4 × 8 min » ne changent pas). floor : plancher en min. */
+  function scaleText(t,f,floor){if(f===1||!t)return t;const fl=floor||10;
+    return String(t).replace(/(\d+)\s*h(?:\s*(\d+))?(?![\d\w])|(\d+)\s*min/g,(m,h,mm,mi)=>{const tot=Math.max(fl,Math.round((h!=null?(+h)*60+(+mm||0):+mi)*f/5)*5);const H=Math.floor(tot/60),M=tot%60;return H?H+" h"+(M?" "+String(M).padStart(2,"0"):""):M+" min"})}
   /* Adapte une séance selon la forme du jour */
   function adapt(s,level){
     if(!s||level==="vert"||s.kind==="rest")return null;
@@ -75,13 +76,13 @@ const PRO=(function(){
       return{title:"Repos ou footing très facile",kind:"easy",dur:"30 min",text:"Repos complet, ou 30 min en Z1 si tu te sens mieux en bougeant. Pas d'intensité. On reprend le plan dès que la forme revient au vert."};
     }
     if(s.kind==="hard")return{title:"Endurance à la place de la qualité",kind:"easy",dur:"45 min",text:"Forme moyenne : remplace la séance de qualité par 45 min en Z2. Décale la qualité à un jour où tu es au vert, sans l'empiler avec la sortie longue."};
-    if(s.kind==="easy"&&/Sortie longue/.test(s.title))return{title:"Sortie longue raccourcie",kind:"easy",dur:scaleText(s.dur,0.75),text:scaleText(s.text,0.75)+" Forme moyenne : durée réduite de 25 %, Z2 strict."};
+    if(s.kind==="easy"&&/Sortie longue/.test(s.title))return{title:"Sortie longue raccourcie",kind:"easy",dur:scaleText(s.dur,0.75,30),text:s.text+" Forme moyenne : durée réduite à "+scaleText(s.dur,0.75,30)+", Z2 strict."};
     if(s.kind==="gym")return{title:s.title+" (allégée)",kind:"gym",dur:s.dur,text:"Forme moyenne : fais la séance à 70 % de la charge, une série de moins."};
-    if(s.kind==="easy")return{title:s.title+" (raccourcie)",kind:"easy",dur:scaleText(s.dur,0.8),text:scaleText(s.text,0.8)+" Forme moyenne : 20 % plus court, Z1-Z2."};
+    if(s.kind==="easy")return{title:s.title+" (raccourcie)",kind:"easy",dur:scaleText(s.dur,0.8,30),text:s.text+" Forme moyenne : durée réduite à "+scaleText(s.dur,0.8,30)+", Z1-Z2."};
     return null;
   }
   /* Jours de récupération après une course, selon le km-effort */
-  const recoveryDays=ke=>clamp(Math.round(ke/6),2,28);
+  const recoveryDays=ke=>clamp(Math.round(ke/8),2,21); /* ~9 j après 70 km-effort (avant ke/6 = 12 j) */
   /* Récupération après course pilotée par la montre.
      Base : N0 jours selon le km-effort. Chaque matin depuis la course, la VFC nocturne et la FC au repos sont comparées
      à ta moyenne des 28 jours AVANT la course (la course elle-même fausse la moyenne glissante).

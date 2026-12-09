@@ -106,60 +106,78 @@ const hm=m=>{const H=Math.floor(m/60),M=m%60;return H?H+" h"+(M?" "+String(M).pa
 const REV_START="2026-11-30",REV_END="2026-12-18";
 const pm=t=>{const m=String(t).match(/(\d+) h(?: (\d+))?|(\d+) min/);return m?(m[3]?+m[3]:(+m[1])*60+(+(m[2]||0))):0};
 const dayIso=(mon,dow)=>new Date(Date.parse(mon+"T00:00:00Z")+dow*864e5).toISOString().slice(0,10);
-function weekDurs(h){return{q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:h<10?75:90}}
+/* À Tarbes (soirs de cours) : 1 h 15 au plus en semaine */
+function weekDurs(h,site){const D={q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:h<10?75:90};if(site==="t"){D.q=Math.min(D.q,75);D.thu=Math.min(D.thu,75)}return D}
+/* Jours fériés : salles fermées */
+const HOLI=["2026-12-25","2027-01-01"];
+/* Cible glucides des sorties longues, selon le bloc */
+function fuelFor(phase){return /Fondation|Base/.test(phase)?"30-40":/Volume/.test(phase)?"40-50":/Côtes/.test(phase)?"50-60":/Durée/.test(phase)?"60-70":/Spécifique|Affûtage/.test(phase)?"70-80":"40-50"}
 function baseSession(w,dow,site){
   const [n,mon,phase,h,dp,tue,sat,sun]=w;
   const taper=/Affûtage/.test(phase);
   const light=/Allégée|Récup|Course|Reprise/.test(phase);
-  const P=site==="p";const D=weekDurs(h);const winter=mon<WINTER_END;
+  const P=site==="p";const D=weekDurs(h,site);const winter=mon<WINTER_END;
   const satRace=sat.startsWith("RACE:");
   const school=site==="t"&&h>3;const rev=dayIso(mon,dow)>=REV_START&&dayIso(mon,dow)<=REV_END;
   if(dow===0) return S("rest","Repos","—","Repos. Option : 15 min de mobilité chevilles et hanches.");
   if(dow===1){
-    if(tue.startsWith("EASY:")) {const d=durOf(tue.slice(5));return S("easy","Footing facile",d==="—"?"1 h":d,tue.slice(5))}
+    if(tue.startsWith("EASY:")) {const d=durOf(tue.slice(5));return S("easy",/^Marche/.test(tue.slice(5))?"Marche ou vélo léger":"Footing facile",d==="—"?"1 h":d,tue.slice(5)+".")}
     const big=P&&!light&&!taper&&w[8];const qq=big?w[8]:tue;
     const dq=light?60:D.q+(big?15:0);
-    return S("hard",big?"Grosse séance de qualité":"Séance de qualité",hm(dq),(big?"Semaine en entreprise : séance plus longue qu'à Tarbes. ":"")+"Échauffement 20 min Z1-Z2, puis "+qq+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+". "+(P?"Sur le plat ou sur ta plus longue côte de Périgueux.":"En montée si la séance le dit, sinon sur le plat."),"Si les jambes ne sont pas revenues de la sortie longue, fais 1 h Z2 à la place.","Qualité · "+qq);
+    return S("hard",big?"Grosse séance de qualité":"Séance de qualité",hm(dq),"Échauffement 20 min Z1-Z2, puis "+qq+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+".","Terrain : "+(P?"sur le plat ou sur ta plus longue côte de Périgueux.":"en montée si la séance le dit, sinon sur le plat.")+" Plan B : jambes lourdes → 1 h Z2.","Qualité · "+qq);
   }
   if(dow===2){
     if(h<=3) return S("rest","Repos","—","Repos ou marche.");
     /* salle A (jambes) toute l'année ; à partir de mars, une semaine sur deux full body coureur */
     const t=winter||n%2===0?"A":"C";
-    if(school&&!light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),"1 h","15 min de footing pour t'échauffer, puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+" : "+gymLines(t,taper)+". "+(rev?"Révisions : pas de footing en plus ce soir.":"Semaine de cours : le footing d'1 h du mercredi passe au dimanche, pour rentrer avant 20 h."),"","💪 Salle "+t+(rev?"":" · footing reporté dimanche"));g.gymType=t;return g}
-    if(light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+" (allégée)","45 min",(t==="A"?"Jambes à 60 % de la charge : ":"Full body allégé : ")+gymLines(t,true)+". Pas de footing : semaine allégée.","","💪 Salle "+t+" allégée");g.gymType=t;return g}
-    const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),hm(D.wed+(taper?35:45)),"Footing "+hm(D.wed)+" en Z2 (le matin, ou juste avant la salle), puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+" : "+gymLines(t,taper)+". "+(P?"Option : finis par 10 min de tapis incliné à 12-15 %.":""),"Le footing compte dans ton volume : ne le saute pas, même si la salle est courte.","💪 Footing "+hm(D.wed)+" + Salle "+t);g.gymType=t;g.withRun=true;return g;
+    if(school&&!light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),"1 h","15 min de footing pour t'échauffer, puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+"."+(rev?" Révisions : pas de footing en plus ce soir.":""),"","Salle "+t);g.gymType=t;return g}
+    if(light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+" (allégée)","45 min",(t==="A"?"Jambes à 60 % de la charge.":"Full body allégé.")+" Pas de footing : semaine allégée.","","Salle "+t+" allégée");g.gymType=t;return g}
+    const tapis=P&&/Durée/.test(phase);
+    const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),hm(D.wed+(taper?35:45)),"Footing "+hm(D.wed)+" en Z2 (le matin, ou juste avant la salle), puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+"."+(tapis?" Puis 20 min de marche rapide sur tapis à 15 %, 5,5-6 km/h (~250 m D+).":P?" Option : finis par 10 min de tapis incliné à 12-15 %.":""),"","Footing "+hm(D.wed)+" + Salle "+t);g.gymType=t;g.withRun=true;return g;
   }
   if(dow===3){
     if(h<=3) return S("easy","Footing libre","40 min","Au ressenti, Z1-Z2.");
     const d=light?60:D.thu;
-    return S("easy","Footing Z2",hm(d),"Z2, aisance respiratoire, "+hm(d)+" minimum. "+(P?"Parcours vallonné, avec 6-8 lignes droites de 20 s à la fin.":"Parcours vallonné : marche dans les montées qui te font sortir de Z2."),"Toujours facile, même si tu te sens bien : c'est le volume qui construit l'endurance.","Footing Z2 · "+hm(d));
+    const heat=taper&&mon>="2027-06-21";
+    return S("easy","Footing Z2",hm(d),"Z2, aisance respiratoire, "+hm(d)+". "+(P?"Parcours vallonné, avec 6-8 lignes droites de 20 s à la fin.":"Parcours vallonné : marche dans les montées qui te font sortir de Z2.")+(heat?" Chaleur : cours aux heures chaudes (ou habillé plus chaud), 500-700 mg de sodium par heure.":""),"","Footing Z2 · "+hm(d));
   }
   if(dow===4){
     if(satRace) return S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
+    const holi=HOLI.includes(dayIso(mon,dow));
     if(school&&rev&&!light) return S("rest","Repos","—","Révisions et DS : pas de salle ce vendredi, garde la soirée pour réviser et dormir.");
     /* Semaines en entreprise à Périgueux : soirées plus libres, une 6e sortie le vendredi pour charger ces semaines */
     if(P&&!light&&!taper&&h>3){const df=h<8?45:60;
+      /* S10 (sortie des révisions) : pas de 6e sortie, on reprend progressivement le volume. Jour férié : salle fermée → version maison */
+      if(winter&&n===10){const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;const t=["C","D","E","B"][k%4];
+        const g=S("gym","Salle · "+GYM_NAMES[t],"45 min",GYM_NAMES[t]+", puis 10 min de mobilité. Pas de footing : on reprend progressivement le volume."+(holi?" Jour férié : salle fermée, version maison.":""),"","Salle · "+GYM_NAMES[t]);g.gymType=t;if(holi)g.forceHome=true;return g}
+      /* jour férié : salles fermées → footing seul */
+      if(holi)return S("easy","Footing Z2",hm(df),"Z2, "+hm(df)+". Jour férié : salle fermée, pas de renfo aujourd'hui.","","Footing Z2 · "+hm(df));
       if(winter){const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;const t=["C","D","E","B"][k%4];
-        const g=S("gym","Footing + Salle · "+GYM_NAMES[t],hm(df+45),"Footing "+hm(df)+" en Z2, puis "+GYM_NAMES[t].toLowerCase()+" : "+gymLines(t,false)+". Semaine en entreprise : ce footing en plus charge la semaine, en restant facile.","","💪 Footing "+hm(df)+" + Salle");g.gymType=t;g.withRun=true;return g}
-      return S("easy","Footing Z2",hm(df),"Z2, "+hm(df)+". Semaine en entreprise : 6e sortie pour charger la semaine, toujours facile, la veille de la sortie longue.","Si les jambes sont lourdes, saute-le : la sortie longue passe avant.","Footing Z2 · "+hm(df))}
+        const g=S("gym","Footing + Salle · "+GYM_NAMES[t],hm(df+45),"Footing "+hm(df)+" en Z2, puis "+GYM_NAMES[t].toLowerCase()+".","","Footing "+hm(df)+" + Salle");g.gymType=t;g.withRun=true;return g}
+      return S("easy","Footing Z2",hm(df),"Z2, "+hm(df)+", la veille de la sortie longue : toujours facile.","Plan B : jambes lourdes → saute-le, la sortie longue passe avant.","Footing Z2 · "+hm(df))}
+    /* Tarbes, de mars à juin : 5e sortie le vendredi (45 min Z1 ou marche rapide avec bâtons) */
+    if(site==="t"&&!winter&&!light&&!taper&&h>3) return S("easy","Footing Z1","45 min","45 min Z1, ou 40 min de marche rapide en côte avec bâtons.","","Footing Z1 · 45 min");
+    if(holi&&winter&&!light&&!taper&&h>3) return S("rest","Repos","—","Jour férié : salle fermée. Repos, ou 30 min de mobilité à la maison.");
     if(light||taper||h<=3||!winter) return S("rest","Repos","—",winter?"Repos (semaine allégée : une seule séance de salle).":"Repos : à partir de mars, une seule séance de salle par semaine pour laisser la place au volume de course.");
     /* rotation sur les vendredis réellement travaillés de l'hiver */
     const k=BASE.filter(x=>x[0]<n&&x[1]<WINTER_END&&!/Allégée|Récup|Affûtage|Course|Reprise/.test(x[2])&&x[3]>3).length;
     const t=["C","D","E","B"][k%4];
-    const g=S("gym","Salle · "+GYM_NAMES[t],t==="C"?"50 min":"45 min",GYM_NAMES[t]+" : "+gymLines(t,false)+". Puis 10 min de mobilité.","","💪 Salle · "+GYM_NAMES[t]);g.gymType=t;return g;
+    const g=S("gym","Salle · "+GYM_NAMES[t],t==="C"?"50 min":"45 min",GYM_NAMES[t]+", puis 10 min de mobilité.","","Salle · "+GYM_NAMES[t]);g.gymType=t;return g;
   }
   const val=dow===5?sat:sun;
   if(val.startsWith("RACE:")){const [t,txt]=val.slice(5).split("|");return S("race",t,"Course",txt||t,"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+t)}
   if(val==="Repos") return S("rest",dow===6&&satRace?"Lendemain de course":"Repos","—",dow===6&&satRace?"Repos ou 30 min de marche / Z1 très facile.":"Repos.");
-  const dplus=P?Math.round(dp/2/100)*100:dp;
+  /* D+ réel du lieu (plus de division par deux à Périgueux) ; objectif donné POUR LA SORTIE (45 % du D+ de la semaine) */
+  const dSL=String(Math.round(dp*0.45/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
   if(dow===5){
-    const isSL=val.startsWith("SL");
-    return S("easy",isSL?"Sortie longue":"Sortie",durOf(val),val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0?(P?"Parcours le plus vallonné, avec des répétitions de côtes, pour viser ~"+dplus+" m D+ sur la semaine.":"En montagne : vise ~"+dplus+" m D+ sur la semaine, marche dès que tu sors de Z2."):""),h>=8?"Mange dès la 1re heure : la cible est dans l'onglet Calcul nutrition.":"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
+    const isSL=val.startsWith("SL");const d=durOf(val);
+    const desc=(/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"";
+    const sl=S("easy",isSL?"Sortie longue":"Sortie",d,val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0&&!/D\+/.test(val)?(P?"Parcours le plus vallonné, avec des côtes répétées : ~"+dSL+" m D+ sur cette sortie.":"En montagne : ~"+dSL+" m D+ sur cette sortie, marche dès que tu sors de Z2."):"")+desc,"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
+    if(isSL&&pm(d)>=150)sl.fuel=fuelFor(phase);
+    return sl;
   }
   const enchain=/enchaînement/.test(val);
-  if(school&&!light&&!rev&&!/Course|Affûtage/.test(phase)){const o=pm(durOf(val));const m=Math.min(o+weekDurs(h).wed,Math.max(o,210));const d=hm(m);
-    return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",d,"Sortie de "+d+" en Z2 : elle inclut le footing d'1 h du mercredi, reporté ici parce que tes soirs de cours sont trop courts."+(enchain?" Sur les jambes de la sortie longue de la veille.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"Tu peux aussi la couper en deux : une partie le matin, l'autre l'après-midi.","Sortie Z2 · "+d)}
-  return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
+  return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+"."+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
 }
 function lookup(d,mode){
   for(const w of weeksFor(mode)){const diff=Math.round((d-parse(w[1]))/864e5);if(diff>=0&&diff<7)return{w,dow:diff}}
@@ -173,20 +191,27 @@ function sessionFor(date,ctx){
   const w=L.w,dow=L.dow;let s=null;
   const r=raceOn(date,ctx);
   if(r){ s=S("race",r[1],"Course",r[2],"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+r[1]); s.raceDate=r[0]; }
+  const k=iso(date);
+  /* Cas particuliers du RT100K : voyage vers la Corse, veille d'une course qui part à 2 h du matin */
+  if(!s&&k===shiftIso(OBJ_DATE,-2)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("easy","Voyage","30 min","Voyage vers la Corse. 20-30 min Z1 à l'arrivée pour dérouiller les jambes.","","Voyage · 30 min Z1");
+  if(!s&&k===shiftIso(OBJ_DATE,-1)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("easy","Veille du RT100K","20 min","20 min Z1 le matin + 3 lignes droites. Sieste de 14 h à 16 h 30, dîner riche en glucides vers 18 h 30, coucher à 20 h, lever à 0 h 30, petit-déjeuner à 0 h 45.","Départ à 2 h du matin : cette veille, c'est déjà la nuit de course.","Veille du RT100K · 20 min Z1");
+  /* Veille et lendemain de course, trouvés à partir des courses (même si la course est codée RACE: dans la semaine) */
   if(!s){
-    const wr=raceInWeek(w,ctx);
-    if(wr && !/^RACE:/.test(w[6])&&!/^RACE:/.test(w[7])){
-      const rd=(parse(wr[0])-parse(w[1]))/864e5;
-      if(dow===5 && rd===6) s=S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
-      else if(dow===6 && rd===5) s=S("rest","Lendemain de course","—","Repos ou 30 min Z1 très facile.");
-    }
+    const nx=raceOn(addDays(date,1),ctx),pv=raceOn(addDays(date,-1),ctx);
+    if(nx){const prep=!nx[3]&&/préparation|contrôle/i.test(nx[2]||"");
+      s=prep?S("easy","Veille de course","40 min","40 min Z1-Z2 + 4 lignes droites de 20 s. Course de préparation : pas d'objectif de temps.","","Veille de course · 40 min")
+            :S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1")}
+    else if(pv&&dow!==0) s=S("rest","Lendemain de course","—","Repos ou 30 min de marche / Z1 très facile.");
   }
-  if(!s && dow===1){
+  if(!s && dow===1 && !/^EASY:/.test(w[5]||"")){
     const pr=raceOn(addDays(date,-2),ctx)||raceOn(addDays(date,-3),ctx);
-    if(pr && pr[3] && pr[1]!=="10 km route") s=S("easy","Footing de récupération","1 h","Après une course longue : 1 h en Z1-Z2 à la place de la qualité, en marchant dans les montées.","On reprend la séance de qualité la semaine suivante.","Récup · footing 1 h");
+    if(pr && pr[3] && pr[1]!=="10 km route") s=S("easy","Footing de récupération","40 min","Après une course longue : 40 min en Z1, marche dans les montées. Pas de qualité.","On reprend la séance de qualité la semaine suivante.","Récup · footing 40 min");
   }
   if(!s) s=baseSession(w,dow,ctx.site);
+  if(s.kind==="easy"&&/^Marche libre/.test(s.text||"")&&s.dur==="—"){s.kind="rest";s.title="Marche libre";}
+  if(s.kind==="easy"&&s.dur==="—"){s.title=s.title==="Sortie"?"Marche libre":s.title;s.kind="rest"}
   s.week=w;s.dow=dow;
+  describe(s);
   s.run=((s.kind==="easy"||s.kind==="hard"||s.kind==="race") && s.dur!=="—")||!!s.withRun;
   /* sport par défaut pour la saisie de vitesse */
   if(s.kind==="race") s.sport=/10 km route/.test(s.title)?"route":"trail";
@@ -198,7 +223,51 @@ function sessionFor(date,ctx){
   s.routineLink=s.kind==="race"||/Veille de course/.test(s.title)||/Affûtage|Course/.test(w[2])||!!raceInWeek(w,ctx);
   return s;
 }
+function shiftIso(k,n){return iso(addDays(parse(k),n))}
+/* Zones cardiaques (Guide) : Z1 < 140, Z2 140-155, Z3 156-170, Z4 171-182, Z5 > 182 */
+const ZONES={z1:"< 140 bpm",z2:"140-155 bpm",z3:"156-170 bpm",z4:"171-182 bpm",z5:"> 182 bpm"};
+/* Carte séance : titre court, zone en bpm et phrase de but, déduits du type de séance (une table, pas du texte écrit à la main) */
+function describe(s){
+  const t=s.text||"",T=s.title||"";let head=T,zone="",goal="",cat=s.kind;
+  const rep=t.match(/(\d+\s*×\s*\d+(?:[.,]\d+)?\s*(?:min|km|m|s)\b)/);
+  if(s.kind==="race"){head="Course";zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
+  else if(s.kind==="rest"){head=T;goal=/Marche/.test(T)?"Bouger sans fatiguer.":"Le repos fait partie du plan."}
+  else if(s.kind==="gym"){head=/Footing \+/.test(T)?"Footing + salle":"Salle";
+    const g=s.gymType;zone=s.withRun?ZONES.z2+" (footing)":"";
+    if(s.home)head=/Footing|Course/.test(T)?"Footing + renfo maison":"Renfo maison";
+    goal=g==="A"?"Des cuisses qui encaissent 3 950 m de descente.":g==="B"?"Un tronc solide pour garder la posture en fin de course.":"Un corps solide qui tient 12 h de course."}
+  else if(s.kind==="hard"){
+    if(/Côte test/.test(t)){head="Côte test";zone="À fond, régulier";goal="Mesurer ta force en montée."}
+    else if(/marche rapide/i.test(t)){head="Marche rapide"+(rep?" · "+rep[1]:"");zone="156-175 bpm";goal="Monter vite sans courir, comme au RT100K."}
+    else if(/seuil|tempo/i.test(t)){head="Seuil"+(rep?" · "+rep[1]:"");zone=ZONES.z4;goal="Repousser l'allure que tu tiens longtemps."}
+    else if(/côte/i.test(t)){head="Côtes"+(rep?" · "+rep[1]:"");zone=ZONES.z4+" dans les côtes, Z1 en descente";goal="Gagner de la force en montée sans casser les jambes."}
+    else if(/allure course/i.test(t)){head="Allure course"+(rep?" · "+rep[1]:"");zone=ZONES.z3;goal="Caler l'allure du jour J."}
+    else {head="Fractionné"+(rep?" · "+rep[1]:"");zone=ZONES.z4+" et plus";goal="Garder de la vitesse pour courir facile plus vite."}
+  } else {
+    if(/Veille/.test(T)){zone=ZONES.z1;goal="Arriver frais et prêt."}
+    else if(/^Marche/.test(T)){zone=ZONES.z1;goal="Bouger sans fatiguer."}
+    else if(/Voyage/.test(T)){zone=ZONES.z1;goal="Dérouiller les jambes après le voyage."}
+    else if(/récup/i.test(T)){zone=ZONES.z1;goal="Faire circuler le sang, rien de plus."}
+    else if(/Sortie longue/.test(T)){zone=/de nuit/.test(t)?ZONES.z2+" · de nuit":ZONES.z2;goal=/nuit|frontale/.test(t)?"Apprendre à courir de nuit, frontale et ventre compris.":"Apprendre à durer : jambes, ventre et tête."}
+    else if(/enchaînement/.test(T)){head="Sortie sur jambes fatiguées";zone=ZONES.z2;goal="Courir comme dans la 2e moitié du RT100K."}
+    else if(/Z1/.test(T+" "+t.slice(0,12))){zone=ZONES.z1;goal="Du volume en plus, sans fatigue."}
+    else {zone=ZONES.z2;goal="Construire l'endurance sans fatigue : lent, c'est voulu."}
+  }
+  s.head=head;s.zone=zone;s.goal=goal;
+  const m=t.match(/~(\d[\d ]*) m D\+ sur cette sortie/);s.dplusTarget=m?+m[1].replace(/ /g,""):null;
+  return s;
+}
+/* Heures de course PRÉVUES d'une semaine = somme des séances générées (w[3] n'est que le paramètre d'entrée) */
+const _wh={};
+function weekRunMin(w,ctx){const out=[];let m=0;
+  for(let i=0;i<7;i++){const d=addDays(parse(w[1]),i);const c=Object.assign({mode:"race",hidden:[],extra:[]},ctx||{});if(!c.site){const b=ENIT_BLOCKS.find(x=>x.from<=iso(d)&&iso(d)<=x.to);c.site=b?b.site:"t"}
+    const s=sessionFor(d,c);if(!s)continue;let mm=0;
+    if(s.kind==="easy"||s.kind==="hard")mm=pm(s.dur);
+    if(s.withRun){const x=String(s.text).match(/Footing (\d+ h(?: \d+)?|\d+ min)/);mm=x?pm(x[1]):0}
+    m+=mm}
+  return m}
+function weekHrs(w){const k=w[1];if(_wh[k]==null)_wh[k]=weekRunMin(w)/60;return _wh[k]}
 /* Nombre de séances (hors repos) prévues sur une semaine */
 function plannedInWeek(w,ctx){let n=0;for(let i=0;i<7;i++){const s=sessionFor(addDays(parse(w[1]),i),ctx);if(s&&s.kind!=="rest")n++}return n}
 
-return {OBJ_DATE,WINTER_END,GYM,HOME,LIGHT_HA,homeLines,GYM_NAMES,gymLines,ENIT_BLOCKS,activeRaces,BASE,EXT,RACES,CHECK,parse,iso,addDays,MONTHS,DAYS,SITE,weeksFor,raceOn,raceInWeek,lookup,range,sessionFor,plannedInWeek};
+return {weekHrs,weekRunMin,ZONES,describe,HOLI,fuelFor,OBJ_DATE,WINTER_END,GYM,HOME,LIGHT_HA,homeLines,GYM_NAMES,gymLines,ENIT_BLOCKS,activeRaces,BASE,EXT,RACES,CHECK,parse,iso,addDays,MONTHS,DAYS,SITE,weeksFor,raceOn,raceInWeek,lookup,range,sessionFor,plannedInWeek};
