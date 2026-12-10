@@ -711,6 +711,12 @@ body:not(.home) .large-title{padding-top:calc(var(--safe-t) + var(--navbar-h))}
 p.banner{display:block;font:var(--t-subhead);color:var(--label)}
 .strat ul{margin:0;padding-left:20px;display:grid;gap:4px;font:var(--t-subhead)}
 .calc h3,.calc .lbl{font:var(--t-headline)}
+/* ---------- Page poussée (iOS) ---------- */
+body.animating{overflow-x:hidden}
+@keyframes push-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pop-in{from{transform:translateX(-28%);opacity:.5}to{transform:none;opacity:1}}
+.anim-push{animation:push-in 320ms var(--ease) both}
+.anim-pop{animation:pop-in 280ms var(--ease) both}
 
 </style>
 </head>
@@ -773,6 +779,8 @@ p.banner{display:block;font:var(--t-subhead);color:var(--label)}
 
   <!-- DÉTAIL DE SÉANCE -->
   <section class="view" id="v-seance" hidden><div id="seance-body" class="stack"></div></section>
+  <section class="view" id="v-course" hidden><div id="course-body" class="stack"></div></section>
+  <section class="view" id="v-graph" hidden><div id="graph-body" class="stack"></div></section>
 
   <!-- PLAN · CALENDRIER -->
   <section class="view" id="v-planning" hidden>
@@ -3403,42 +3411,80 @@ const GROUPS=[
   {id:"entrainement",name:"Plan",icon:"calendar",views:[["planning","Calendrier"],["blocs","Blocs"],["plan","Guide"]]},
   {id:"courses",name:"Courses",icon:"flag",views:[["mescourses","Mes courses"],["strategie","Stratégie"],["routine","Jour J"],["calcul","Nutrition"]]},
   {id:"progres",name:"Progrès",icon:"chart",views:[["progres","Progrès"]]},
-  {id:"reglages",name:"Réglages",hidden:true,views:[["reglages","Réglages"]]},
-  {id:"seance",name:"Séance",hidden:true,views:[["seance","Séance"]]}
+  {id:"reglages",name:"Réglages",hidden:true,push:true,views:[["reglages","Réglages"]]},
+  {id:"seance",name:"Séance",hidden:true,push:true,views:[["seance","Séance"]]},
+  {id:"course",name:"Course",hidden:true,push:true,views:[["course","Course"]]},
+  {id:"graph",name:"Graphique",hidden:true,push:true,views:[["graph","Graphique"]]}
 ];
 const VIEWS=GROUPS.flatMap(g=>g.views.map(v=>v[0]));
 const groupOf=v=>GROUPS.find(g=>g.views.some(x=>x[0]===v));
-let curView="accueil",prevHash="#accueil",seanceDate=null;
+const isPushView=v=>{const g=groupOf(v);return!!(g&&g.push)};
+let curView="accueil",seanceDate=null,courseDate=null,graphId=null;
+/* Pile de navigation « page poussée » (comme iOS) : on mémorise l'écran d'où l'on vient pour le bouton retour */
+const navStack=[];let navDir=null;
 function buildNav(){
   const nav=document.getElementById("nav-main");nav.innerHTML="";
-  GROUPS.filter(g=>!g.hidden).forEach(g=>{const a=el("a",{href:"#"+g.views[0][0],"data-g":g.id},ico(g.icon),el("span",{text:g.name}));nav.append(a)});
+  GROUPS.filter(g=>!g.hidden).forEach(g=>{const a=el("a",{href:"#"+g.views[0][0],"data-g":g.id},ico(g.icon),el("span",{text:g.name}));
+    a.onclick=()=>{navStack.length=0};nav.append(a)});
+  const av=document.getElementById("avatar");if(av)av.onclick=e=>{e.preventDefault();pushTo("reglages")};
 }
-function openSeance(date){seanceDate=date;if(curView!=="seance")prevHash="#"+curView;location.hash="#seance";if(curView==="seance")show()}
+function pushTo(v){if(curView===v){show();return}navStack.push(curView);navDir="push";location.hash="#"+v}
+function goBack(){if(navStack.length){navDir="pop";const v=navStack.pop();location.hash="#"+v}else{navDir="pop";location.hash="#accueil"}}
+function openSeance(date){seanceDate=date;pushTo("seance")}
+function openCourse(date){courseDate=date;pushTo("course")}
+function openGraph(id){graphId=id;pushTo("graph")}
+function viewLabel(v){if(v==="seance"&&seanceDate){const s=effSession(seanceDate);return s?sessTitle(s):"Séance"}if(v==="course")return"Course";if(v==="graph")return"Graphique";const g=groupOf(v);return g?g.name:"Retour"}
+function animateView(dir){
+  const els=[document.getElementById("main"),document.getElementById("lt-box"),document.getElementById("nav-sub")];
+  if(!dir||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  document.body.classList.add("animating");
+  els.forEach(e=>{if(!e)return;e.classList.remove("anim-push","anim-pop");void e.offsetWidth;e.classList.add(dir==="push"?"anim-push":"anim-pop")});
+  clearTimeout(animateView.t);animateView.t=setTimeout(()=>{document.body.classList.remove("animating");els.forEach(e=>e&&e.classList.remove("anim-push","anim-pop"))},360);
+}
 function show(){
   let v=(location.hash||"").slice(1);if(!VIEWS.includes(v))v="accueil";
   if(v==="seance"&&!seanceDate)seanceDate=TODAY;
+  if(v==="course"&&!courseDate){v="mescourses"}
+  if(v==="graph"&&!graphId){v="progres"}
+  /* retour navigateur (sans passer par le bouton) : dépile si l'on revient à l'écran précédent */
+  if(!navDir&&navStack.length&&navStack.at(-1)===v){navStack.pop();navDir="pop"}
+  if(!isPushView(v)&&navDir!=="pop")navStack.length=0;
+  const dir=navDir;navDir=null;
   curView=v;const g=groupOf(v);closeSheet();
   VIEWS.forEach(x=>{const e=document.getElementById("v-"+x);if(e)e.hidden=x!==v});
-  const navG=g.id==="seance"?groupOf(prevHash.slice(1))||GROUPS[0]:g.id==="reglages"?GROUPS[0]:g;
+  const base=[...navStack].reverse().find(x=>!isPushView(x))||"accueil";
+  const navG=g.push?groupOf(base)||GROUPS[0]:g;
   document.querySelectorAll("#nav-main a").forEach(a=>{if(a.dataset.g===navG.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const sub=document.getElementById("nav-sub");sub.innerHTML="";sub.hidden=g.views.length<2;
   g.views.forEach(([id,name])=>sub.append(el("button",{type:"button",role:"tab","aria-pressed":String(id===v),"aria-selected":String(id===v),text:name,onclick:()=>{location.hash="#"+id}})));
-  const push=g.id==="reglages"||g.id==="seance";document.body.classList.toggle("push",push);document.body.classList.toggle("home",v==="accueil");
+  const push=!!g.push;document.body.classList.toggle("push",push);document.body.classList.toggle("home",v==="accueil");
   const back=document.getElementById("nav-back");back.hidden=!push;
-  document.getElementById("nav-back-t").textContent=g.id==="reglages"?"Aujourd'hui":(groupOf(prevHash.slice(1))||GROUPS[0]).name;
-  back.onclick=()=>{location.hash=g.id==="reglages"?"#accueil":prevHash};
+  document.getElementById("nav-back-t").textContent=viewLabel(navStack.at(-1)||"accueil");
+  back.onclick=goBack;
   const right=document.getElementById("nav-right");right.innerHTML="";
   let title=g.name,eyebrow="";
   if(v==="accueil")eyebrow=dayLong(TODAY);
   if(v==="planning"){right.append(el("button",{type:"button",class:"btn plain",text:"Aujourd'hui",onclick:()=>{selected=(TODAY>=FIRST&&TODAY<=LAST)?TODAY:FIRST;view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};renderPlanning()}}))}
   if(v==="mescourses")right.append(el("button",{type:"button",class:"icon-btn","aria-label":"Ajouter une course",onclick:()=>{const b=document.getElementById("mc-add");if(b){b.scrollIntoView({behavior:"smooth",block:"center"});const i=b.querySelector("input");if(i)i.focus({preventScroll:true})}}},ico("plus")));
   if(v==="seance"){const s=effSession(seanceDate);title=s?sessTitle(s):"Séance";eyebrow=dayLong(seanceDate)}
+  if(v==="course"){const ri=raceInfo(courseDate);title=ri?shortRace(ri.name):"Course";eyebrow=dayLong(parse(courseDate))+" "+courseDate.slice(0,4)}
+  if(v==="graph"){const G=GRAPHS.find(x=>x.id===graphId);title=G?G.title:"Graphique"}
   document.getElementById("lt").textContent=title;document.getElementById("nav-title").textContent=title;
   const eb=document.getElementById("lt-eyebrow");eb.textContent=eyebrow;eb.hidden=!eyebrow;
   document.getElementById("avatar").hidden=v!=="accueil";
-  const R={accueil:renderHome,planning:()=>{view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};renderPlanning()},progres:renderProgress,calcul:renderCalc,mescourses:renderMesCourses,strategie:renderStrategy,reglages:renderReglages,blocs:renderBlocs,seance:()=>renderSeance(seanceDate),routine:renderChecklist};
+  const R={accueil:renderHome,planning:()=>{view={y:selected.getUTCFullYear(),m:selected.getUTCMonth()};renderPlanning()},progres:renderProgress,calcul:renderCalc,mescourses:renderMesCourses,strategie:renderStrategy,reglages:renderReglages,blocs:renderBlocs,
+    seance:()=>renderSeance(seanceDate),course:()=>renderCourse(courseDate),graph:()=>renderGraph(graphId),routine:renderChecklist};
   if(R[v])try{R[v]()}catch(e){console.error(e)}
+  animateView(dir);
 }
+/* Geste retour : balayage depuis le bord gauche sur une page poussée */
+(function edgeSwipe(){
+  let x0=null,y0=0,dx=0;const M=()=>document.getElementById("main");
+  document.addEventListener("touchstart",e=>{if(!document.body.classList.contains("push")||document.getElementById("sheet"))return;const t=e.touches[0];if(t.clientX>24)return;x0=t.clientX;y0=t.clientY;dx=0},{passive:true});
+  document.addEventListener("touchmove",e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;if(Math.abs(t.clientY-y0)>Math.abs(dx)&&dx<20){x0=null;M().style.transform="";return}
+    if(dx>0){M().style.transform="translateX("+dx+"px)";document.body.classList.add("animating")}},{passive:true});
+  document.addEventListener("touchend",()=>{if(x0==null)return;const m=M();x0=null;m.style.transform="";document.body.classList.remove("animating");if(dx>90){navDir="pop";goBack()}});
+})();
 
 /* =====================================================================
    AUJOURD'HUI
@@ -3857,7 +3903,7 @@ function renderMesCourses(){
   if(obj){const g=goalFor(obj.date);const card=el("article",{class:"card hero"},el("div",{class:"obj-top"},el("div",{},el("div",{class:"card-head",style:"--card-tint:var(--race)"},ico("flag"),"Objectif A"),el("h2",{class:"t-title2",text:"RT100K · Corte"})),el("div",{class:"countdown"},el("b",{text:jx(daysTo(obj.date))})),
       el("p",{class:"card-meta obj-meta num",text:nb(dayShort(parse(obj.date))+" "+obj.date.slice(0,4)+" · "+fr(obj.dist,0)+" km · "+fmtInt(obj.dplus)+" m D+ · départ à 2 h")})));
     if(g)card.append(el("div",{class:"stats"},statEl("Objectif A",PREDICT.fmt(g.a)),statEl("Objectif B",PREDICT.fmt(g.b))));
-    card.append(el("div",{class:"btn-row"},el("a",{class:"btn tinted small",href:"#strategie",text:"Stratégie",onclick:()=>{stratRace=obj.date;store.set("stratRace",obj.date)}}),el("a",{class:"btn tinted small",href:"#calcul",text:"Nutrition",onclick:()=>presetFromRace(obj.date)})));
+    card.append(el("div",{class:"btn-row"},el("button",{type:"button",class:"btn tinted small",text:"Fiche",onclick:()=>openCourse(obj.date)}),el("a",{class:"btn tinted small",href:"#strategie",text:"Stratégie",onclick:()=>{stratRace=obj.date;store.set("stratRace",obj.date)}}),el("a",{class:"btn tinted small",href:"#calcul",text:"Nutrition",onclick:()=>presetFromRace(obj.date)})));
     box.append(card)}
   const cps=races.filter(r=>r.date!==PLAN.OBJ_DATE&&GOALS[r.date]),others=races.filter(r=>r.date!==PLAN.OBJ_DATE&&!GOALS[r.date]);
   const grp=list=>{const g=el("div",{class:"group"});list.forEach(r=>g.append(raceCell(r)));return g};
@@ -3866,27 +3912,41 @@ function renderMesCourses(){
   initAddRace();
 }
 function raceCell(r){
-  const d=parse(r.date);const past=d<TODAY;const n=daysTo(r.date);const b=bestTen();const p=b&&r.dist?PREDICT.timeFor(b.t10,r.dist,r.dplus||0,r.terrain||"roulant"):null;
+  const d=parse(r.date);const past=d<TODAY;const n=daysTo(r.date);
   const tile=el("span",{class:"date-tile"},el("small",{text:MABR[d.getUTCMonth()].replace(".","")}),el("b",{text:String(d.getUTCDate())}));
-  const sum=el("summary",{class:"cell"+(r.hidden?" race-off":"")},tile,el("div",{class:"cell-body"},el("span",{class:"cell-title wrap",text:shortRace(r.name)}),
-    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?" · courue":" · "+jx(n))+(r.hidden?" · retirée":""))})),
+  const c=el("a",{class:"cell link"+(r.hidden?" race-off":""),href:"#course",onclick:e=>{e.preventDefault();openCourse(r.date)}},tile,el("div",{class:"cell-body"},el("span",{class:"cell-title wrap",text:shortRace(r.name)}),
+    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?(raceResults[r.date]?" · "+PREDICT.fmt(raceResults[r.date].sec):" · courue"):" · "+jx(n))+(r.hidden?" · retirée":""))})),
     el("span",{class:"pill "+((r.prio||"C")==="C"?"neutral":"race"),text:r.prio||"C"}));
-  const body=el("div",{class:"d-body"});
-  const g0=goalFor(r.date);if(g0&&!r.hidden)body.append(el("p",{text:nb("Objectif A "+PREDICT.fmtLong(g0.a)+" · B "+PREDICT.fmtLong(g0.b)+(g0.c?" · C "+g0.c:"")+" · UTMB Index visé ≈ "+g0.idx[0]+"-"+g0.idx[1])}));
-  const res=raceResults[r.date];
-  if(res)body.append(el("p",{text:nb("Réalisé en "+PREDICT.fmtLong(res.sec)+(res.score?" · score UTMB "+res.score:"")+(res.rank?" · "+res.rank:"")+(p?" · "+(res.sec>p.sec?"+":"")+Math.round((res.sec/p.sec-1)*100)+" % vs théorique":""))}));
-  else if(p&&!r.hidden)body.append(el("p",{class:"c-2",text:nb("Temps théorique "+PREDICT.fmt(p.sec)+" ("+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+")")}));
-  if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)body.append(bannerEl(tp.ok?"good":"info","Fraîcheur prévue le jour J",(tp.tsb>=0?"+":"")+Math.round(tp.tsb)+" (cible +"+tp.tg.lo+" à +"+tp.tg.hi+")"))}
-  const parts=r.name.split(",");if(parts.length>1)body.append(el("p",{class:"c-2",text:r.name}));
-  const act=el("div",{class:"btn-row"});
-  if(past&&r.dist&&!r.hidden)act.append(el("button",{type:"button",class:"btn small tinted",text:res?"Modifier le bilan":"Faire le bilan",onclick:()=>bilanForm(r,body)}));
-  if(r.dist&&!r.hidden&&!past)act.append(el("a",{class:"btn small tinted",href:"#strategie",text:"Stratégie",onclick:()=>{stratRace=r.date;store.set("stratRace",r.date)}}),el("a",{class:"btn small tinted",href:"#calcul",text:"Nutrition",onclick:()=>presetFromRace(r.date)}));
-  if(r.url&&!past&&!r.hidden)act.append(el("a",{class:"btn small",href:r.url,target:"_blank",rel:"noopener",text:"Inscription"}));
-  act.append(el("button",{type:"button",class:"btn small",text:"Modifier",onclick:()=>editRace(r,body)}));
-  if(r.user)act.append(el("button",{type:"button",class:"btn small destructive",text:"Supprimer",onclick:()=>{userRaces=userRaces.filter(x=>x.id!==r.id);saveRaces();renderMesCourses()}}));
-  else act.append(el("button",{type:"button",class:"btn small "+(r.hidden?"tinted":"destructive"),text:r.hidden?"Remettre":"Je ne la fais pas",onclick:()=>{raceEdits[r.date]=Object.assign({},raceEdits[r.date],{hidden:!r.hidden});saveRaces();renderMesCourses()}}));
-  body.append(act);
-  return el("details",{class:"cell-d"},sum,body);
+  return c;
+}
+/* Fiche course (page poussée) */
+function renderCourse(date){
+  const host=document.getElementById("course-body");if(!host)return;host.innerHTML="";
+  const r=allRaceInfos().find(x=>x.date===date);if(!r){host.append(el("div",{class:"card"},el("p",{text:"Course introuvable."})));return}
+  const past=parse(r.date)<TODAY;const b=bestTen();const p=b&&r.dist?PREDICT.timeFor(b.t10,r.dist,r.dplus||0,r.terrain||"roulant"):null;const g0=goalFor(r.date);const res=raceResults[r.date];
+  host.append(el("div",{class:"pills"},el("span",{class:"pill "+((r.prio||"C")==="C"?"neutral":"race"),text:"Priorité "+(r.prio||"C")}),el("span",{class:"pill neutral",text:PREDICT.TERRAINS[r.terrain||"roulant"].name}),past?el("span",{class:"pill neutral",text:"Courue"}):el("span",{class:"pill race",text:jx(daysTo(r.date))}),r.hidden?el("span",{class:"pill neutral",text:"Retirée du plan"}):null));
+  const card=el("div",{class:"card"},el("div",{class:"stats"},statEl("Distance",r.dist?fr(r.dist,r.dist%1?1:0):"—","km"),statEl("Dénivelé",fmtInt(r.dplus||0),"m"),
+    res?statEl("Réalisé",PREDICT.fmt(res.sec)):p?statEl("Théorique",PREDICT.fmt(p.sec)):null));
+  if(p&&!res)card.append(el("p",{class:"card-meta",text:nb("Fourchette "+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+", d'après tes références sur route.")}));
+  if(res)card.append(el("p",{class:"card-meta",text:nb([res.score?"Score UTMB "+res.score:"",res.rank||"",p?(res.sec>p.sec?"+":"")+Math.round((res.sec/p.sec-1)*100)+" % vs théorique":"",res.gi&&res.gi!=="Aucun souci"?res.gi:""].filter(Boolean).join(" · "))}));
+  host.append(card);
+  if(g0&&!r.hidden){const g=el("div",{class:"group"},cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmtLong(g0.a)}),cellEl({glyph:ico("flag","c-race"),title:"Objectif B",value:PREDICT.fmtLong(g0.b)}));
+    if(g0.c)g.append(cellEl({glyph:ico("flag"),title:"Objectif C",value:String(g0.c)}));g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
+    host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
+  if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)host.append(bannerEl(tp.ok?"good":"info","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+". "+(tp.advice||"")))}
+  const act=el("div",{class:"group"});
+  if(r.dist&&!r.hidden&&!past)act.append(cellEl({glyph:ico("flag"),title:"Stratégie de course",href:"#strategie",onclick:()=>{stratRace=r.date;store.set("stratRace",r.date)}}),cellEl({glyph:ico("fork"),title:"Plan de nutrition",href:"#calcul",onclick:()=>presetFromRace(r.date)}));
+  if(!past)act.append(cellEl({glyph:ico("check-circle"),title:"Routine du jour J",href:"#routine"}));
+  if(r.url&&!past&&!r.hidden){const c=cellEl({glyph:ico("link"),title:r.urlLabel||"Site officiel",href:r.url});c.target="_blank";c.rel="noopener";act.append(c)}
+  if(act.childNodes.length)host.append(sectionEl("Préparer",{small:true,kids:[act]}));
+  host.append(el("p",{class:"section-footer",text:r.name}));
+  const edit=el("div",{class:"stack"});
+  const btns=el("div",{class:"stack"});
+  if(past&&r.dist&&!r.hidden)btns.append(el("button",{type:"button",class:"btn primary block",text:res?"Modifier le bilan":"Faire le bilan",onclick:()=>{bilanForm(r,edit,()=>renderCourse(date))}}));
+  btns.append(el("button",{type:"button",class:"btn block",text:"Modifier la course",onclick:()=>editRace(r,edit,()=>renderCourse(date))}));
+  if(r.user)btns.append(el("button",{type:"button",class:"btn destructive block",text:"Supprimer la course",onclick:()=>{if(!confirm("Supprimer cette course ?"))return;userRaces=userRaces.filter(x=>x.id!==r.id);saveRaces();goBack()}}));
+  else btns.append(el("button",{type:"button",class:"btn block "+(r.hidden?"tinted":"destructive"),text:r.hidden?"Remettre dans le plan":"Je ne la fais pas",onclick:()=>{raceEdits[r.date]=Object.assign({},raceEdits[r.date],{hidden:!r.hidden});saveRaces();uploadIcs();renderCourse(date)}}));
+  host.append(edit,btns);
 }
 function raceForm(r,onSave,onCancel){
   const f=el("form",{class:"form-grid"});const id=(r&&r.id)||("u"+Date.now().toString(36));
@@ -3902,12 +3962,12 @@ function raceForm(r,onSave,onCancel){
   f.onsubmit=e=>{e.preventDefault();onSave({id,name:nm.value.trim(),date:dt.value,dist:+di.value,dplus:+dp.value||0,terrain:te.value,prio:pr.value})};
   return f;
 }
-function editRace(r,host){host.innerHTML="";host.append(raceForm(r,v=>{if(r.user){userRaces=userRaces.map(x=>x.id===r.id?v:x)}else{raceEdits[r.date]=Object.assign({},raceEdits[r.date],{dist:v.dist,dplus:v.dplus,terrain:v.terrain,prio:v.prio,est:false})}saveRaces();renderMesCourses()},()=>renderMesCourses()))}
+function editRace(r,host,done){done=done||renderMesCourses;host.innerHTML="";host.append(el("div",{class:"card"},raceForm(r,v=>{if(r.user){userRaces=userRaces.map(x=>x.id===r.id?v:x)}else{raceEdits[r.date]=Object.assign({},raceEdits[r.date],{dist:v.dist,dplus:v.dplus,terrain:v.terrain,prio:v.prio,est:false})}saveRaces();uploadIcs();if(r.user&&v.date!==r.date&&curView==="course")courseDate=v.date;done()},()=>done())));host.scrollIntoView({behavior:"smooth",block:"start"})}
 function initAddRace(){
   const box=document.getElementById("mc-add");if(!box)return;box.innerHTML="";
   box.append(raceForm(null,v=>{userRaces.push(v);saveRaces();renderMesCourses();document.getElementById("mc-msg").textContent=v.name+" ajoutée : elle apparaît dans le plan."}));
 }
-function bilanForm(r,host){
+function bilanForm(r,host,done){done=done||renderMesCourses;
   const res=raceResults[r.date]||{};const sec=res.sec||0;const f=el("form",{class:"form-grid"});
   const H=el("input",{type:"number",id:"bh-"+r.date,min:"0",value:sec?Math.floor(sec/3600):""}),M=el("input",{type:"number",id:"bm-"+r.date,min:"0",max:"59",value:sec?Math.floor(sec%3600/60):""}),Sx=el("input",{type:"number",id:"bs-"+r.date,min:"0",max:"59",value:sec?sec%60:""});
   const rank=el("input",{type:"text",id:"br-"+r.date,placeholder:"152/890",value:res.rank||""}),score=el("input",{type:"number",id:"bu-"+r.date,min:"0",max:"1000",placeholder:"612",value:res.score||""});
@@ -3915,13 +3975,13 @@ function bilanForm(r,host){
   const gi=el("select",{id:"bg-"+r.date},...["Aucun souci","Petite gêne","Gros problème digestif"].map(t=>el("option",{value:t,text:t})));gi.value=res.gi||"Aucun souci";
   const notes=el("textarea",{id:"bn-"+r.date,rows:"3",placeholder:"Ce qui a marché, ce qu'il faut changer"});notes.value=res.notes||"";
   f.append(el("div",{class:"field-row"},el("label",{for:H.id},"Heures",H),el("label",{for:M.id},"Minutes",M),el("label",{for:Sx.id},"Secondes",Sx)),el("label",{for:rank.id},"Classement",rank),el("label",{for:score.id},"Score UTMB",score),el("label",{for:rpe.id},"Effort (1-10)",rpe),el("label",{for:gi.id},"Estomac",gi),el("label",{for:notes.id},"Notes",notes),
-    el("div",{class:"btn-row"},el("button",{class:"btn primary",type:"submit",text:"Enregistrer le bilan"}),el("button",{class:"btn",type:"button",text:"Annuler",onclick:()=>renderMesCourses()})));
+    el("div",{class:"btn-row"},el("button",{class:"btn primary",type:"submit",text:"Enregistrer le bilan"}),el("button",{class:"btn",type:"button",text:"Annuler",onclick:()=>done()})));
   f.onsubmit=e=>{e.preventDefault();const s=(+H.value||0)*3600+(+M.value||0)*60+(+Sx.value||0);if(!s)return;
     raceResults[r.date]={sec:s,rank:rank.value.trim(),score:+score.value||null,rpe:+rpe.value,gi:gi.value,notes:notes.value.trim()};saveResults();
     const sport=r.terrain==="route"?"route":"trail";const target=logs[r.date]&&logs[r.date].done?r.date:r.date+"~race";
     logs[target]=Object.assign({},logs[target],{done:true,race:true,sport,dist:r.dist,dplus:r.dplus||0,time:s,pace:Math.round(s/r.dist),rpe:+rpe.value,title:"Course : "+r.name,free:target.includes("~")});
-    saveLogs();renderMesCourses()};
-  host.innerHTML="";host.append(f);
+    saveLogs();done()};
+  host.innerHTML="";host.append(el("div",{class:"card"},f));host.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderChecklist(){
   const box=document.getElementById("checklist");if(!box)return;box.innerHTML="";const st=store.json("check",{})||{};
@@ -3930,6 +3990,9 @@ function renderChecklist(){
   const rs=document.getElementById("check-reset");if(rs)rs.onclick=()=>{store.setJson("check",{});renderChecklist()};
 }
 
+/* Sous-pages des graphiques : voir GRAPHS (Progrès) */
+const GRAPHS=[];
+function renderGraph(id){}
 /* =====================================================================
    PROGRÈS (modèle : Résumé de Santé)
    ===================================================================== */

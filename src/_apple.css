@@ -269,3 +269,9 @@ body:not(.home) .large-title{padding-top:calc(var(--safe-t) + var(--navbar-h))}
 p.banner{display:block;font:var(--t-subhead);color:var(--label)}
 .strat ul{margin:0;padding-left:20px;display:grid;gap:4px;font:var(--t-subhead)}
 .calc h3,.calc .lbl{font:var(--t-headline)}
+/* ---------- Page poussée (iOS) ---------- */
+body.animating{overflow-x:hidden}
+@keyframes push-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pop-in{from{transform:translateX(-28%);opacity:.5}to{transform:none;opacity:1}}
+.anim-push{animation:push-in 320ms var(--ease) both}
+.anim-pop{animation:pop-in 280ms var(--ease) both}
