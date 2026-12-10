@@ -134,6 +134,7 @@ const REF_RE=/\btest\b|\brace\b|compétition|competition|\bsemi\b|marathon/i;
 function recordFrom(a,sport){
   const km=a.dist/1000;const r={done:true,load:a.load!=null?Math.round(a.load):null,sport,dist:Math.round(km*100)/100,dplus:Math.round(a.dplus||0),time:Math.round(a.time||0),hr:a.hr?Math.round(a.hr):null,garmin:{id:a.id,name:a.name}};
   if(a.start||(a.date&&a.date.length>=16))r.start=a.start||a.date.slice(11,16);
+  if(Array.isArray(a.hrZoneTimes)&&a.hrZoneTimes.some(x=>x>0))r.hrZ={t:a.hrZoneTimes,b:Array.isArray(a.hrZones)?a.hrZones:null};
   if(isRunSport(sport))r.pace=Math.round(a.time/km);
   if(sport==="velo")r.kmh=Math.round(km/(a.time/3600)*10)/10;
   if(sport==="natation")r.p100=Math.round(a.time/(a.dist/100));
@@ -935,8 +936,8 @@ function evalCrit(b,c){
   switch(c.type){
     case"runsWeek":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const ok=full.filter(m=>wk(m).length>=c.min).length;
       return{done:full.length>0&&ok===full.length,ok:full.length?ok===full.length:null,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
-    case"z2share":{const R=runs.filter(r=>r.hr&&!isIntervalLog(r.v)&&!isRaceLog(r));const T=R.reduce((a,r)=>a+r.sec,0);const z=R.filter(r=>r.hr<=155).reduce((a,r)=>a+r.sec,0);
-      const sh=T?z/T:null;return{done:sh!=null&&sh>=c.min&&R.length>=6,val:sh==null?"pas encore de données":Math.round(sh*100)+" %"}}
+    case"z2share":{const R=runs.filter(r=>r.hr&&!isIntervalLog(r.v)&&!isRaceLog(r));const e=METRICS.easyOf(R.map(r=>({v:r.v,sec:r.sec,hr:r.hr})),155);
+      const sh=e.share;return{done:sh!=null&&sh>=c.min&&R.length>=6,val:sh==null?"pas encore de données":Math.round(sh*100)+" %"+(e.zones?" (temps en zone)":"")}}
     case"longest":{const m=runs.filter(r=>!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
     case"aero":{const v=aeroAt(hi);return{done:v!=null&&v<=c.max&&hi>=b.from,val:v?fmtPace(v)+"/km":"—"}}
     case"race":{const r=raceResults[c.date];const g=GOALS[c.date];const mx=c.max||(g&&g.b)||Infinity;return{done:!!(r&&r.sec&&r.sec<=mx),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))+(g?" · B "+PREDICT.fmt(g.b):"")}}

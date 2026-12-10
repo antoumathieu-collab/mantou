@@ -24,7 +24,10 @@ export default async (req) => {
       const st = String(a.start_date_local||"");
       out.push({id:a.id, name:a.name||a.type, type:a.type, date:a.start_date_local, start:st.length>=16?st.slice(11,16):null,
         dist:a.distance, time:a.moving_time||a.elapsed_time, elapsed:a.elapsed_time||null, dplus:a.total_elevation_gain||0,
-        hr:a.average_heartrate||null, hrMax:a.max_heartrate||null, load:a.icu_training_load??null, laps:null});
+        hr:a.average_heartrate||null, hrMax:a.max_heartrate||null, load:a.icu_training_load??null, laps:null,
+        /* temps par zone cardiaque (secondes par zone) et bornes des zones (bpm), si intervals.icu les fournit */
+        hrZoneTimes:Array.isArray(a.icu_hr_zone_times)?a.icu_hr_zone_times.map(x=>Math.round(+x||0)):null,
+        hrZones:Array.isArray(a.icu_hr_zones)?a.icu_hr_zones.map(x=>+x||0):null});
     }
     const want = out.filter(o => RUN.has(o.type) && o.time>=900 && !have.has(String(o.id)))
       .sort((x,y) => String(y.date).localeCompare(String(x.date))).slice(0, 60);

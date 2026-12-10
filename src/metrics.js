@@ -114,14 +114,25 @@ function weeks(runs, from, to, plan = []) {
    somme des secondes en Z1-Z2 / total. Méthode B (aujourd'hui, approximative) : séances entières classées
    par FC moyenne ≤ hrEasy. B surestime la part facile d'une séance mixte et sous-estime celle d'une sortie
    montagne à FC moyenne haute : à remplacer par A. */
+/* Secondes sous un seuil de FC à partir du temps par zone (bornes = FC haute de chaque zone ; la zone à cheval est répartie au prorata) */
+function secBelow(hrZ, thr) {
+  if (!hrZ || !Array.isArray(hrZ.t)) return null;
+  const T = hrZ.t, B = Array.isArray(hrZ.b) && hrZ.b.length ? hrZ.b : [140, 155, 170, 182, 999];
+  let s = 0, lo = 0;
+  for (let i = 0; i < T.length; i++) { const hi = B[i] != null ? B[i] : 999; if (hi <= thr) s += T[i]; else if (lo < thr) s += T[i] * (thr - lo) / Math.max(1, hi - lo); lo = hi; }
+  return s;
+}
+/* Part du temps « facile » : temps en zone pour les sorties qui l'ont, sinon FC moyenne de la sortie (repli) */
+function easyOf(R, thr = CFG.hrEasy) {
+  let T = 0, z = 0, zones = 0;
+  R.forEach(r => { const b = r.v && r.v.hrZ ? secBelow(r.v.hrZ, thr) : null; const tot = r.v && r.v.hrZ ? r.v.hrZ.t.reduce((a, x) => a + x, 0) : 0;
+    if (b != null && tot > 0) { T += r.sec; z += r.sec * b / tot; zones++; } else if (r.hr) { T += r.sec; if (r.hr <= thr) z += r.sec; } });
+  return { share: T ? z / T : null, zones, n: R.length };
+}
 function easyShare(runs, day, days = 28, thr = CFG.hrEasy) {
-  const R = runs.filter(r => r.kind === "easy" && r.d > shift(day, -days) && r.d <= day && r.sec >= 600);
-  if (R.some(r => Array.isArray(r.v.hrZoneTimes))) {          // méthode A
-    let z = 0, t = 0; R.forEach(r => { const Z = r.v.hrZoneTimes || []; t += Z.reduce((a, x) => a + x, 0); z += (Z[0] || 0) + (Z[1] || 0); });
-    return t ? { share: z / t, method: "zones", n: R.length } : null;
-  }
-  const H = R.filter(r => r.hr); const T = H.reduce((a, r) => a + r.sec, 0);
-  return T ? { share: H.filter(r => r.hr <= thr).reduce((a, r) => a + r.sec, 0) / T, method: "fc-moyenne", n: H.length } : null;
+  const R = runs.filter(r => r.kind === "easy" && r.d > shift(day, -days) && r.d <= day && r.sec >= 600 && (r.hr || (r.v && r.v.hrZ)));
+  const e = easyOf(R, thr); if (e.share == null) return null;
+  return { share: e.share, method: e.zones ? (e.zones === R.length ? "zones" : "zones+fc") : "fc-moyenne", n: R.length };
 }
 /* Charge par heure sur les footings : 100 × IF². Facile ≈ 45-58 /h ; 70+ = footing en tempo. */
 function loadPerHour(runs, day, days = 28) {
@@ -263,6 +274,6 @@ function computeAll(logs, plan, day) {
 }
 
 
-  return { CFG, cleanRuns, isRealIntervals, dailyLoads, pmc, seedFrom, weeks, easyShare, loadPerHour, aeroOfRun, aeroOfLaps, aeroSeries, aeroAt, longest, dplus4w, regularity, planLongMin, planCtl, trajectoryIndex, sentences, computeAll, fmtPace, fmtH, setRaceDates: d => { GOALS_DATES = d; } };
+  return { CFG, secBelow, easyOf, cleanRuns, isRealIntervals, dailyLoads, pmc, seedFrom, weeks, easyShare, loadPerHour, aeroOfRun, aeroOfLaps, aeroSeries, aeroAt, longest, dplus4w, regularity, planLongMin, planCtl, trajectoryIndex, sentences, computeAll, fmtPace, fmtH, setRaceDates: d => { GOALS_DATES = d; } };
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=METRICS;
