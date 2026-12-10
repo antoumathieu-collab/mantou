@@ -1056,7 +1056,7 @@ const BASE=[
 [16,"2027-02-01","Volume",9.75,1200,"6 × 3 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2","8 × 3 min en côte, récup en descente"],
 [17,"2027-02-08","Volume",10,1300,"6 × 4 min en côte, récup en descente","SL 3 h 30","1 h 30 Z2","8 × 4 min en côte, récup en descente"],
 [18,"2027-02-15","Volume",8.25,1200,"3 × 12 min seuil, récup 3'","Sortie 1 h 15 Z2","RACE:Hivernal Trail de Grand Brassac, 20 km|Course de préparation (non indexée) · Grand Brassac (24), 20 km, 495 m D+. À courir en contrôle, Z3 au maximum, comme une grosse sortie : pas d'objectif de temps, on garde les jambes pour la suite du bloc.","4 × 12 min seuil, récup 3'"],
-[19,"2027-02-22","Côtes et montagne",7,1400,"5 × 5 min de marche rapide en côte raide, avec bâtons","SL 3 h en montagne avec bâtons","1 h 30 Z2"],
+[19,"2027-02-22","Côtes et montagne",7,1400,"5 × 5 min de marche rapide en côte raide, avec bâtons","SL 3 h en montagne avec bâtons, dont 4 × 5 min de marche rapide dans la plus longue montée","1 h 30 Z2"],
 [20,"2027-03-01","Côtes et montagne",8.5,1600,"Côte test : 15-20 min à fond, régulier","SL 3 h 30 en montagne avec bâtons","1 h 45 Z2"],
 [21,"2027-03-08","Côtes et montagne",9,1800,"4 × 10 min de marche rapide avec bâtons, pente 20-30 %","SL 3 h 45 en montagne, 30 min de descente technique à la fin","2 h Z2 (enchaînement)"],
 [22,"2027-03-15","Côtes et montagne",9.25,2000,"Côte test (2e passage), puis 2 × 10 min seuil en montée","SL 4 h en montagne avec bâtons","2 h Z2 (enchaînement)"],
@@ -1071,11 +1071,11 @@ const BASE=[
 [31,"2027-05-17","Spécifique (choc)",11.25,3000,"5 × 8 min de marche rapide avec bâtons, pente 20-30 %","SL 5 h 30 en montagne, 70 g de glucides par heure","2 h 30 Z2 (enchaînement)"],
 [32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 3 · Course UTMB Index (50K) · Objectif A 7 h 15, B 7 h 30 · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
 [33,"2027-05-31","Récup",7.5,1200,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[34,"2027-06-07","Spécifique (choc)",10.75,3000,"5 × 6 min en côte","SL 5 h en montagne avec tout le matériel et la nutrition de course","2 h 30 Z2 (enchaînement)"],
+[34,"2027-06-07","Spécifique (choc)",10.75,3000,"5 × 6 min en côte","SL 5 h en montagne avec tout le matériel et la nutrition de course (plan B : 4 h si le Hautacam a fait mal)","2 h 30 Z2 (enchaînement)"],
 [35,"2027-06-14","Spécifique (choc)",10.75,3000,"3 × 15 min seuil en montée","SL 6 h de nuit, départ à 2 h comme au RT100K","1 h 30 Z1"],
 [36,"2027-06-21","Affûtage",8,1500,"3 × 8 min seuil","SL 3 h, 1 000 m D+","1 h 30 Z2"],
 [37,"2027-06-28","Affûtage",6,800,"4 × 4 min à allure course","SL 2 h","1 h Z2"],
-[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min de rappel (court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
+[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min à allure course (rappel court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
 [39,"2027-07-12","Récup après le RT100K",2,0,"EASY:Marche ou vélo léger 45 min","Marche libre","Repos"],
 [40,"2027-07-19","Reprise",3,200,"EASY:Footing 40 min Z1-Z2","Footing 1 h Z2","Repos"]
 ];
@@ -1220,7 +1220,7 @@ function weekDurs(h,site){const D={q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:
 /* Jours fériés : salles fermées */
 const HOLI=["2026-12-25","2027-01-01"];
 /* Cible glucides des sorties longues, selon le bloc */
-function fuelFor(phase){return /Fondation|Base/.test(phase)?"30-40":/Volume/.test(phase)?"40-50":/Côtes/.test(phase)?"50-60":/Durée/.test(phase)?"60-70":/Spécifique|Affûtage/.test(phase)?"70-80":"40-50"}
+function fuelFor(mon){return mon<"2027-01-18"?"30-40":mon<"2027-02-22"?"40-50":mon<"2027-04-05"?"50-60":mon<"2027-05-10"?"60-70":"70-80"}
 function baseSession(w,dow,site){
   const [n,mon,phase,h,dp,tue,sat,sun]=w;
   const taper=/Affûtage/.test(phase);
@@ -1277,12 +1277,13 @@ function baseSession(w,dow,site){
   if(val.startsWith("RACE:")){const [t,txt]=val.slice(5).split("|");return S("race",t,"Course",txt||t,"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+t)}
   if(val==="Repos") return S("rest",dow===6&&satRace?"Lendemain de course":"Repos","—",dow===6&&satRace?"Repos ou 30 min de marche / Z1 très facile.":"Repos.");
   /* D+ réel du lieu (plus de division par deux à Périgueux) ; objectif donné POUR LA SORTIE (45 % du D+ de la semaine) */
-  const dSL=String(Math.round(dp*0.45/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+  const dSL=String(Math.round(dp*(P?0.45:0.6)/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
   if(dow===5){
     const isSL=val.startsWith("SL");const d=durOf(val);
-    const desc=(/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"";
+    const desc=((/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"")
+      +(taper&&mon>="2027-06-21"?" Chaleur : pars en fin de matinée, 500-750 ml d'eau et 500-700 mg de sodium par heure.":"");
     const sl=S("easy",isSL?"Sortie longue":"Sortie",d,val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0&&!/D\+/.test(val)?(P?"Parcours le plus vallonné, avec des côtes répétées : ~"+dSL+" m D+ sur cette sortie.":"En montagne : ~"+dSL+" m D+ sur cette sortie, marche dès que tu sors de Z2."):"")+desc,"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
-    if(isSL&&pm(d)>=150)sl.fuel=fuelFor(phase);
+    if(isSL&&pm(d)>=150)sl.fuel=fuelFor(mon);
     return sl;
   }
   const enchain=/enchaînement/.test(val);
@@ -1339,8 +1340,9 @@ const ZONES={z1:"< 140 bpm",z2:"140-155 bpm",z3:"156-170 bpm",z4:"171-182 bpm",z
 function describe(s){
   const t=s.text||"",T=s.title||"";let head=T,zone="",goal="",cat=s.kind;
   const rep=t.match(/(\d+\s*×\s*\d+(?:[.,]\d+)?\s*(?:min|km|m|s)\b)/);
-  if(s.kind==="race"){head="Course";zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
+  if(s.kind==="race"){head=T.split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Hivernal Trail de /,"").trim();zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
   else if(s.kind==="rest"){head=T;goal=/Marche/.test(T)?"Bouger sans fatiguer.":"Le repos fait partie du plan."}
+  else if(s.kind==="gym"&&/Mobilité/.test(T)){head=T;zone="";goal="Récupérer : mobilité douce, pas de charge."}
   else if(s.kind==="gym"){head=T.replace(/^Footing \+ /,"Footing + ").replace(/ \(allégée\)$/," (allégée)");
     const g=s.gymType;zone=s.withRun?ZONES.z2+" (footing)":"";
     if(s.home)head=/Footing|Course/.test(T)?"Footing + renfo maison":"Renfo maison";
@@ -1354,10 +1356,10 @@ function describe(s){
     else {head="Fractionné"+(rep?" · "+rep[1]:"");zone=ZONES.z4+" et plus";goal="Garder de la vitesse pour courir facile plus vite."}
   } else {
     if(/Veille/.test(T)){zone=ZONES.z1;goal="Arriver frais et prêt."}
+    else if(/récup|très facile/i.test(T+" "+t)){zone=ZONES.z1;goal="Faire circuler le sang, rien de plus."}
     else if(/^Marche/.test(T)){zone=ZONES.z1;goal="Bouger sans fatiguer."}
     else if(/Voyage/.test(T)){zone=ZONES.z1;goal="Dérouiller les jambes après le voyage."}
-    else if(/récup/i.test(T)){zone=ZONES.z1;goal="Faire circuler le sang, rien de plus."}
-    else if(/Sortie longue/.test(T)){zone=/de nuit/.test(t)?ZONES.z2+" · de nuit":ZONES.z2;goal=/nuit|frontale/.test(t)?"Apprendre à courir de nuit, frontale et ventre compris.":"Apprendre à durer : jambes, ventre et tête."}
+    else if(/Sortie longue/.test(T)&&!/très facile|Z1-Z2 seulement/i.test(t)){zone=/de nuit/.test(t)?ZONES.z2+" · de nuit":ZONES.z2;goal=/nuit|frontale/.test(t)?"Apprendre à courir de nuit, frontale et ventre compris.":"Apprendre à durer : jambes, ventre et tête."}
     else if(/enchaînement/.test(T)){head="Sortie sur jambes fatiguées";zone=ZONES.z2;goal="Courir comme dans la 2e moitié du RT100K."}
     else if(/Z1/.test(T+" "+t.slice(0,12))){zone=ZONES.z1;goal="Du volume en plus, sans fatigue."}
     else {zone=ZONES.z2;goal="Construire l'endurance sans fatigue : lent, c'est voulu."}
@@ -2357,9 +2359,13 @@ let homeDays=store.json("homeDays",{});
 const isHome=date=>{const v=homeDays[iso(date)];return v!=null?v:store.get("gymDefault","salle")==="maison"};
 function setHome(date,v){homeDays[iso(date)]=v;store.setJson("homeDays",homeDays);uploadIcs();show()}
 function applyHome(s){
-  const type=s.gymType||"A";const light=/60 %/.test(s.text);
-  Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},title:"Footing + renfo maison · "+PLAN.GYM_NAMES[type],dur:light?"50 min":"1 h 05",
-    text:"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison "+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",withRun:true});
+  /* version maison : on ne rajoute un footing que si la séance de salle en avait un */
+  const type=s.gymType||"A";const light=/60 %/.test(s.text);const run=!!s.withRun;
+  Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},
+    title:(run?"Footing + renfo maison · ":"Renfo maison · ")+PLAN.GYM_NAMES[type],
+    dur:run?(light?"50 min":"1 h 05"):"30 min",
+    text:(run?"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",
+    withRun:run});
 }
 function lastGym(id,beforeKey){const ks=Object.keys(logs).filter(k=>k<beforeKey&&logs[k].gym&&logs[k].gym[id]&&logs[k].gym[id].some(x=>x&&x.r)).sort();
   if(!ks.length)return null;return{key:ks.at(-1),sets:logs[ks.at(-1)].gym[id].filter(x=>x&&x.r)}}
@@ -2691,6 +2697,7 @@ function effSession(date,noReady){
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
       if(ad){s.planned={title:s.title,dur:s.dur};s.head=null;if(s.home&&ad.title)ad.title=ad.title.replace("Salle sans les jambes","Renfo maison sans les jambes");Object.assign(s,ad);s.adapted=r.level;s.banners.push([r.level==="rouge"||r.pain>=2?"bad":"warn",ad.flag+" · forme "+r.score+"/100"])}}}
+  if(s.kind!==s0.kind||s.title!==s0.title||s.dur!==s0.dur){s.head=null;s.dplusTarget=null;PLAN.describe(s)}
   sortBanners(s);
   return s;
 }

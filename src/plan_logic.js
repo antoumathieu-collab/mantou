@@ -111,7 +111,7 @@ function weekDurs(h,site){const D={q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:
 /* Jours fériés : salles fermées */
 const HOLI=["2026-12-25","2027-01-01"];
 /* Cible glucides des sorties longues, selon le bloc */
-function fuelFor(phase){return /Fondation|Base/.test(phase)?"30-40":/Volume/.test(phase)?"40-50":/Côtes/.test(phase)?"50-60":/Durée/.test(phase)?"60-70":/Spécifique|Affûtage/.test(phase)?"70-80":"40-50"}
+function fuelFor(mon){return mon<"2027-01-18"?"30-40":mon<"2027-02-22"?"40-50":mon<"2027-04-05"?"50-60":mon<"2027-05-10"?"60-70":"70-80"}
 function baseSession(w,dow,site){
   const [n,mon,phase,h,dp,tue,sat,sun]=w;
   const taper=/Affûtage/.test(phase);
@@ -168,12 +168,13 @@ function baseSession(w,dow,site){
   if(val.startsWith("RACE:")){const [t,txt]=val.slice(5).split("|");return S("race",t,"Course",txt||t,"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+t)}
   if(val==="Repos") return S("rest",dow===6&&satRace?"Lendemain de course":"Repos","—",dow===6&&satRace?"Repos ou 30 min de marche / Z1 très facile.":"Repos.");
   /* D+ réel du lieu (plus de division par deux à Périgueux) ; objectif donné POUR LA SORTIE (45 % du D+ de la semaine) */
-  const dSL=String(Math.round(dp*0.45/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+  const dSL=String(Math.round(dp*(P?0.45:0.6)/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
   if(dow===5){
     const isSL=val.startsWith("SL");const d=durOf(val);
-    const desc=(/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"";
+    const desc=((/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"")
+      +(taper&&mon>="2027-06-21"?" Chaleur : pars en fin de matinée, 500-750 ml d'eau et 500-700 mg de sodium par heure.":"");
     const sl=S("easy",isSL?"Sortie longue":"Sortie",d,val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0&&!/D\+/.test(val)?(P?"Parcours le plus vallonné, avec des côtes répétées : ~"+dSL+" m D+ sur cette sortie.":"En montagne : ~"+dSL+" m D+ sur cette sortie, marche dès que tu sors de Z2."):"")+desc,"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
-    if(isSL&&pm(d)>=150)sl.fuel=fuelFor(phase);
+    if(isSL&&pm(d)>=150)sl.fuel=fuelFor(mon);
     return sl;
   }
   const enchain=/enchaînement/.test(val);
@@ -230,8 +231,9 @@ const ZONES={z1:"< 140 bpm",z2:"140-155 bpm",z3:"156-170 bpm",z4:"171-182 bpm",z
 function describe(s){
   const t=s.text||"",T=s.title||"";let head=T,zone="",goal="",cat=s.kind;
   const rep=t.match(/(\d+\s*×\s*\d+(?:[.,]\d+)?\s*(?:min|km|m|s)\b)/);
-  if(s.kind==="race"){head="Course";zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
+  if(s.kind==="race"){head=T.split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Hivernal Trail de /,"").trim();zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
   else if(s.kind==="rest"){head=T;goal=/Marche/.test(T)?"Bouger sans fatiguer.":"Le repos fait partie du plan."}
+  else if(s.kind==="gym"&&/Mobilité/.test(T)){head=T;zone="";goal="Récupérer : mobilité douce, pas de charge."}
   else if(s.kind==="gym"){head=T.replace(/^Footing \+ /,"Footing + ").replace(/ \(allégée\)$/," (allégée)");
     const g=s.gymType;zone=s.withRun?ZONES.z2+" (footing)":"";
     if(s.home)head=/Footing|Course/.test(T)?"Footing + renfo maison":"Renfo maison";
@@ -245,10 +247,10 @@ function describe(s){
     else {head="Fractionné"+(rep?" · "+rep[1]:"");zone=ZONES.z4+" et plus";goal="Garder de la vitesse pour courir facile plus vite."}
   } else {
     if(/Veille/.test(T)){zone=ZONES.z1;goal="Arriver frais et prêt."}
+    else if(/récup|très facile/i.test(T+" "+t)){zone=ZONES.z1;goal="Faire circuler le sang, rien de plus."}
     else if(/^Marche/.test(T)){zone=ZONES.z1;goal="Bouger sans fatiguer."}
     else if(/Voyage/.test(T)){zone=ZONES.z1;goal="Dérouiller les jambes après le voyage."}
-    else if(/récup/i.test(T)){zone=ZONES.z1;goal="Faire circuler le sang, rien de plus."}
-    else if(/Sortie longue/.test(T)){zone=/de nuit/.test(t)?ZONES.z2+" · de nuit":ZONES.z2;goal=/nuit|frontale/.test(t)?"Apprendre à courir de nuit, frontale et ventre compris.":"Apprendre à durer : jambes, ventre et tête."}
+    else if(/Sortie longue/.test(T)&&!/très facile|Z1-Z2 seulement/i.test(t)){zone=/de nuit/.test(t)?ZONES.z2+" · de nuit":ZONES.z2;goal=/nuit|frontale/.test(t)?"Apprendre à courir de nuit, frontale et ventre compris.":"Apprendre à durer : jambes, ventre et tête."}
     else if(/enchaînement/.test(T)){head="Sortie sur jambes fatiguées";zone=ZONES.z2;goal="Courir comme dans la 2e moitié du RT100K."}
     else if(/Z1/.test(T+" "+t.slice(0,12))){zone=ZONES.z1;goal="Du volume en plus, sans fatigue."}
     else {zone=ZONES.z2;goal="Construire l'endurance sans fatigue : lent, c'est voulu."}

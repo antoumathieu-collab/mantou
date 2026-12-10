@@ -93,9 +93,13 @@ let homeDays=store.json("homeDays",{});
 const isHome=date=>{const v=homeDays[iso(date)];return v!=null?v:store.get("gymDefault","salle")==="maison"};
 function setHome(date,v){homeDays[iso(date)]=v;store.setJson("homeDays",homeDays);uploadIcs();show()}
 function applyHome(s){
-  const type=s.gymType||"A";const light=/60 %/.test(s.text);
-  Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},title:"Footing + renfo maison · "+PLAN.GYM_NAMES[type],dur:light?"50 min":"1 h 05",
-    text:"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison "+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",withRun:true});
+  /* version maison : on ne rajoute un footing que si la séance de salle en avait un */
+  const type=s.gymType||"A";const light=/60 %/.test(s.text);const run=!!s.withRun;
+  Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},
+    title:(run?"Footing + renfo maison · ":"Renfo maison · ")+PLAN.GYM_NAMES[type],
+    dur:run?(light?"50 min":"1 h 05"):"30 min",
+    text:(run?"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",
+    withRun:run});
 }
 function lastGym(id,beforeKey){const ks=Object.keys(logs).filter(k=>k<beforeKey&&logs[k].gym&&logs[k].gym[id]&&logs[k].gym[id].some(x=>x&&x.r)).sort();
   if(!ks.length)return null;return{key:ks.at(-1),sets:logs[ks.at(-1)].gym[id].filter(x=>x&&x.r)}}
@@ -427,6 +431,7 @@ function effSession(date,noReady){
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
       if(ad){s.planned={title:s.title,dur:s.dur};s.head=null;if(s.home&&ad.title)ad.title=ad.title.replace("Salle sans les jambes","Renfo maison sans les jambes");Object.assign(s,ad);s.adapted=r.level;s.banners.push([r.level==="rouge"||r.pain>=2?"bad":"warn",ad.flag+" · forme "+r.score+"/100"])}}}
+  if(s.kind!==s0.kind||s.title!==s0.title||s.dur!==s0.dur){s.head=null;s.dplusTarget=null;PLAN.describe(s)}
   sortBanners(s);
   return s;
 }

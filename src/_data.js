@@ -17,7 +17,7 @@ const BASE=[
 [16,"2027-02-01","Volume",9.75,1200,"6 × 3 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2","8 × 3 min en côte, récup en descente"],
 [17,"2027-02-08","Volume",10,1300,"6 × 4 min en côte, récup en descente","SL 3 h 30","1 h 30 Z2","8 × 4 min en côte, récup en descente"],
 [18,"2027-02-15","Volume",8.25,1200,"3 × 12 min seuil, récup 3'","Sortie 1 h 15 Z2","RACE:Hivernal Trail de Grand Brassac, 20 km|Course de préparation (non indexée) · Grand Brassac (24), 20 km, 495 m D+. À courir en contrôle, Z3 au maximum, comme une grosse sortie : pas d'objectif de temps, on garde les jambes pour la suite du bloc.","4 × 12 min seuil, récup 3'"],
-[19,"2027-02-22","Côtes et montagne",7,1400,"5 × 5 min de marche rapide en côte raide, avec bâtons","SL 3 h en montagne avec bâtons","1 h 30 Z2"],
+[19,"2027-02-22","Côtes et montagne",7,1400,"5 × 5 min de marche rapide en côte raide, avec bâtons","SL 3 h en montagne avec bâtons, dont 4 × 5 min de marche rapide dans la plus longue montée","1 h 30 Z2"],
 [20,"2027-03-01","Côtes et montagne",8.5,1600,"Côte test : 15-20 min à fond, régulier","SL 3 h 30 en montagne avec bâtons","1 h 45 Z2"],
 [21,"2027-03-08","Côtes et montagne",9,1800,"4 × 10 min de marche rapide avec bâtons, pente 20-30 %","SL 3 h 45 en montagne, 30 min de descente technique à la fin","2 h Z2 (enchaînement)"],
 [22,"2027-03-15","Côtes et montagne",9.25,2000,"Côte test (2e passage), puis 2 × 10 min seuil en montée","SL 4 h en montagne avec bâtons","2 h Z2 (enchaînement)"],
@@ -32,11 +32,11 @@ const BASE=[
 [31,"2027-05-17","Spécifique (choc)",11.25,3000,"5 × 8 min de marche rapide avec bâtons, pente 20-30 %","SL 5 h 30 en montagne, 70 g de glucides par heure","2 h 30 Z2 (enchaînement)"],
 [32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 3 · Course UTMB Index (50K) · Objectif A 7 h 15, B 7 h 30 · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
 [33,"2027-05-31","Récup",7.5,1200,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[34,"2027-06-07","Spécifique (choc)",10.75,3000,"5 × 6 min en côte","SL 5 h en montagne avec tout le matériel et la nutrition de course","2 h 30 Z2 (enchaînement)"],
+[34,"2027-06-07","Spécifique (choc)",10.75,3000,"5 × 6 min en côte","SL 5 h en montagne avec tout le matériel et la nutrition de course (plan B : 4 h si le Hautacam a fait mal)","2 h 30 Z2 (enchaînement)"],
 [35,"2027-06-14","Spécifique (choc)",10.75,3000,"3 × 15 min seuil en montée","SL 6 h de nuit, départ à 2 h comme au RT100K","1 h 30 Z1"],
 [36,"2027-06-21","Affûtage",8,1500,"3 × 8 min seuil","SL 3 h, 1 000 m D+","1 h 30 Z2"],
 [37,"2027-06-28","Affûtage",6,800,"4 × 4 min à allure course","SL 2 h","1 h Z2"],
-[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min de rappel (court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
+[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min à allure course (rappel court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
 [39,"2027-07-12","Récup après le RT100K",2,0,"EASY:Marche ou vélo léger 45 min","Marche libre","Repos"],
 [40,"2027-07-19","Reprise",3,200,"EASY:Footing 40 min Z1-Z2","Footing 1 h Z2","Repos"]
 ];
