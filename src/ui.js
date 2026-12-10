@@ -711,6 +711,122 @@ function renderChecklist(){
   const rs=document.getElementById("check-reset");if(rs)rs.onclick=()=>{store.setJson("check",{});renderChecklist()};
 }
 
+/* ---------- Nutrition (mêmes calculs : NUTRI.compute) ---------- */
+function stepperCell(label,val,txt,dec,inc,id){
+  const c=el("div",{class:"cell"},el("span",{class:"cell-body cell-title",text:label}));
+  const b1=el("button",{type:"button",class:"step","aria-label":"Moins : "+label,text:"−",onclick:dec}),b2=el("button",{type:"button",class:"step","aria-label":"Plus : "+label,text:"+",onclick:inc});
+  c.append(el("span",{class:"cell-value num",id,text:txt}),el("span",{class:"stepper"},b1,b2));return c;
+}
+function menuCell(label,obj,cur,onSet,id){const sel=el("select",{class:"menu",id});Object.entries(obj).forEach(([v,t])=>sel.append(el("option",{value:v,text:t})));sel.value=cur;sel.onchange=()=>onSet(sel.value);
+  return el("label",{class:"cell",for:id},el("span",{class:"cell-body cell-title",text:label}),sel)}
+const saveNI=()=>{store.setJson("nutri",NI);renderCalc()};
+function renderCalc(){
+  const f=document.getElementById("calc-form");if(!f)return;f.innerHTML="";
+  const chips=el("div",{class:"chip-row"});
+  const nx=stratRaces()[0];if(nx)chips.append(el("button",{type:"button",class:"chip strong",text:shortRace(nx.name),onclick:()=>{presetFromRace(nx.date);renderCalc()}}));
+  PRESETS.forEach(([n,pr])=>chips.append(el("button",{type:"button",class:"chip",text:n,onclick:()=>{Object.assign(NI,pr,{unit:defaultUnit(pr.sport)});saveNI()}})));
+  f.append(sectionEl("Charger un exemple",{small:true,kids:[chips]}));
+  const sw=NI.sport==="natation";const g=el("div",{class:"group"});
+  g.append(menuCell("Sport",NUTRI.SPORTS,NI.sport,v=>{NI.sport=v;NI.unit=defaultUnit(v);if(v==="natation"&&NI.dist>10)NI.dist=2;saveNI()},"c-sport"));
+  const dStep=sw?0.1:NI.dist<15?0.5:1;
+  g.append(stepperCell("Distance",NI.dist,sw?Math.round(NI.dist*1000)+" m":fr(NI.dist,NI.dist%1?1:0)+" km",()=>{NI.dist=Math.max(dStep,Math.round((NI.dist-dStep)*10)/10);saveNI()},()=>{NI.dist=Math.round((NI.dist+dStep)*10)/10;saveNI()},"c-dist"));
+  if(!sw)g.append(stepperCell("Dénivelé positif",NI.dplus,fmtInt(NI.dplus||0)+" m",()=>{NI.dplus=Math.max(0,(+NI.dplus||0)-100);saveNI()},()=>{NI.dplus=(+NI.dplus||0)+100;saveNI()},"c-dplus"));
+  /* vitesse : allure (min/km), km/h (vélo) ou min/100 m (natation) — même stockage (NI.pace = s/km) */
+  const unit=sw?"min100":NI.sport==="velo"?"kmh":"minkm";NI.unit=unit;
+  const kmh=3600/NI.pace;
+  const spTxt=unit==="kmh"?fr(kmh,1)+" km/h":unit==="min100"?fmtPace(NI.pace/10)+" /100 m":fmtPace(NI.pace)+" /km";
+  const stepS=unit==="kmh"?null:unit==="min100"?50:10;
+  g.append(stepperCell(NI.sport==="trail"?"Allure moyenne réelle":unit==="kmh"?"Vitesse moyenne":"Allure moyenne",NI.pace,spTxt,
+    ()=>{if(unit==="kmh")NI.pace=3600/(kmh+1);else NI.pace=Math.max(120,NI.pace-stepS);saveNI()},()=>{if(unit==="kmh")NI.pace=3600/Math.max(5,kmh-1);else NI.pace=NI.pace+stepS;saveNI()},"c-pace"));
+  f.append(sectionEl("Ton effort",{small:true,kids:[g],footer:NI.sport==="trail"?"Allure moyenne montées comprises : "+fr(kmh,1)+" km/h.":null}));
+  const g2=el("div",{class:"group"});
+  g2.append(menuCell("Effort prévu",{facile:"Facile (Z1-Z2)",endurance:"Endurance (Z2)",tempo:"Soutenu (Z3)",competition:"Compétition"},NI.effort,v=>{NI.effort=v;saveNI()},"c-effort"),menuCell("Météo",NUTRI.TEMPS,NI.temp,v=>{NI.temp=v;saveNI()},"c-temp"));
+  const ctx=el("div",{class:"cell"},el("span",{class:"cell-body cell-title",text:"Contexte"}),el("div",{class:"seg seg-inline",role:"radiogroup","aria-label":"Contexte"},...[["entrainement","Entraînement"],["course","Course"]].map(([v,t])=>el("button",{type:"button","aria-pressed":String(NI.context===v),text:t,onclick:()=>{NI.context=v;saveNI()}}))));
+  const gut=el("input",{type:"checkbox",class:"switch",id:"c-gut"});gut.checked=NI.gut==="entraine";gut.onchange=()=>{NI.gut=gut.checked?"entraine":"debutant";saveNI()};
+  g2.append(ctx,el("label",{class:"cell",for:"c-gut"},el("span",{class:"cell-body cell-title",text:"Estomac entraîné à manger en courant"}),gut));
+  const wv=NI.weight||latestWeight();const wIn=el("input",{type:"number",inputmode:"decimal",step:"0.1",min:"30",id:"c-weight",value:wv});wIn.onchange=()=>{NI.weight=+wIn.value||null;saveNI()};
+  const sIn=el("input",{type:"number",inputmode:"decimal",step:"0.1",min:"0",placeholder:"inconnue",id:"c-sweat",value:NI.sweat});sIn.onchange=()=>{NI.sweat=sIn.value;saveNI()};
+  g2.append(el("label",{class:"cell",for:"c-weight"},el("span",{class:"cell-body cell-title",text:"Poids (kg)"}),wIn),el("label",{class:"cell",for:"c-sweat"},el("span",{class:"cell-body cell-title",text:"Sudation (L/h)"}),sIn));
+  f.append(sectionEl("Conditions",{small:true,kids:[g2],footer:"Sudation : pèse-toi avant et après 1 h de course sans boire ; 1 kg perdu ≈ 1 L/h."}));
+  renderCalcResult();
+}
+function renderCalcResult(){
+  const out=document.getElementById("calc-out");if(!out)return;out.innerHTML="";
+  const kmh=3600/NI.pace;
+  if(!(NI.dist>0)||!(kmh>0)){out.append(bannerEl("info",null,"Indique une distance et une vitesse."));return}
+  const r=NUTRI.compute({sport:NI.sport,dist:NI.dist,dplus:NI.sport==="natation"?0:(+NI.dplus||0),speedKmh:kmh,effort:NI.effort,temp:NI.temp,context:NI.context,gut:NI.gut,weight:NI.weight||latestWeight(),sweat:+NI.sweat||0});
+  const hero=el("article",{class:"card hero"},el("div",{class:"card-head",style:"--card-tint:var(--quality)"},ico("fork"),"Pendant l'effort",el("span",{class:"when num",text:r.durTxt.replace(":"," h ")})));
+  hero.append(el("div",{class:"big-num"},el("b",{class:"num",text:r.carb.target?String(r.carb.target):"0"}),el("span",{text:r.carb.target?"g de glucides par heure":"rien à manger pendant"})));
+  hero.append(el("div",{class:"stats stats3"},statEl("Eau",r.fluid.needed?r.fluid.lo+"-"+r.fluid.hi:"—",r.fluid.needed?"ml/h":""),statEl("Sodium",r.sodium.needed?r.sodium.lo+"-"+r.sodium.hi:"—",r.sodium.needed?"mg/h":""),statEl("Dépense",fmtInt(r.kcal),"kcal")));
+  hero.append(el("p",{class:"card-meta",text:nb(r.why)}));
+  out.append(hero);
+  const t=el("div",{class:"group"});
+  if(r.carb.target)t.append(cellEl({tile:"tile-quality",icon:"fork",title:"Glucides : "+r.carb.lo+"-"+r.carb.hi+" g/h",sub:"1re prise à "+NUTRI.hm(r.carb.start)+", puis toutes les "+(NI.sport==="natation"?30:20)+" min",wrap:true}));
+  else t.append(cellEl({tile:"tile-quality",icon:"fork",title:"Glucides : pas nécessaires",sub:r.carb.tier==="rinse"?"Option : rinçage de bouche":"Le repas d'avant suffit",wrap:true}));
+  t.append(cellEl({tile:"tile-endurance",icon:"drop",title:r.fluid.needed?"Eau : "+r.fluid.lo+"-"+r.fluid.hi+" ml/h":"Eau : bois avant et après",sub:r.fluid.needed?"Petites gorgées régulières, selon ta soif":null,wrap:true}));
+  t.append(cellEl({tile:"tile-rest",icon:"drop",title:r.sodium.needed?"Sodium : "+r.sodium.lo+"-"+r.sodium.hi+" mg/h":"Sodium : pas nécessaire",sub:r.sodium.needed?"500-700 mg par litre bu (pastilles ou boisson salée)":null,wrap:true}));
+  if(r.protein)t.append(cellEl({tile:"tile-gym",icon:"fork",title:"Protéines : "+r.protein.lo+"-"+r.protein.hi+" g/h",sub:"Au ravito : fromage, jambon, boisson de récup",wrap:true}));
+  out.append(sectionEl("Les cibles",{small:true,kids:[t],footer:r.carb.target?nb("Ces "+r.carb.target+" g/h apportent ~"+r.intakeKcalH+" kcal/h, soit "+r.coverPct+" % de ta dépense : on ne compense jamais tout, on retarde l'épuisement des réserves."+(r.kmEffort&&NI.sport==="trail"?" "+fr(r.kmEffort)+" km-effort.":"")):null}));
+  if(r.schedule.length){
+    const byH={};r.schedule.forEach(x=>{const h=Math.floor(x.t/60);(byH[h]=byH[h]||[]).push(x)});
+    const plan=el("div",{class:"stack"});
+    Object.keys(byH).forEach(h=>{const g=el("div",{class:"group"});byH[h].forEach(x=>g.append(cellEl({lead:el("span",{class:"clock num",text:x.clock}),title:[x.drink?x.drink+" ml de boisson":"",x.food.join(" ")].filter(Boolean).join(" + "),wrap:true})));
+      plan.append(sectionEl("Heure "+(+h+1),{small:true,kids:[g]}))});
+    out.append(sectionEl("Quand manger et boire",{kids:[plan],footer:r.where?"Moment idéal pour une prise : "+r.where+". Boisson dosée à "+r.drinkConc+" g/L.":null}));
+    const sh=r.shopping,L=el("div",{class:"group"});
+    if(sh.drinkLiters)L.append(cellEl({glyph:ico("drop"),title:"Boisson d'effort",value:fr(sh.drinkLiters)+" L"}));
+    if(sh.gel)L.append(cellEl({glyph:ico("bolt"),title:"Gels",value:String(sh.gel)}));
+    if(sh.pate)L.append(cellEl({glyph:ico("fork"),title:"Pâtes de fruits ou ½ barres",value:String(sh.pate)}));
+    if(sh.sale)L.append(cellEl({glyph:ico("fork"),title:"Portions de salé",value:String(sh.sale)}));
+    if(sh.cafeine)L.append(cellEl({glyph:ico("bolt"),title:"Gels caféinés",value:String(sh.cafeine)}));
+    if(L.childNodes.length)out.append(sectionEl("À prévoir",{small:true,kids:[L],footer:"Prends 1 ou 2 gels de secours en plus."+(sh.powder?" Poudre : ~"+sh.powder+" g.":"")}));
+  }
+  const lst=(title,rows,foot)=>{const g=el("div",{class:"group"});rows.forEach(x=>g.append(cellEl({title:x[1],sub:x[0],wrap:true})));out.append(sectionEl(title,{small:true,kids:[g],footer:foot}))};
+  lst("Avant",r.pre.map(x=>[x.when,x.what]));
+  if(r.caffeine.length)lst("Caféine (facultatif)",r.caffeine.map(x=>[x.when,x.dose]),"À tester à l'entraînement d'abord, 400 mg au plus sur la journée.");
+  lst("Après",r.post.map(x=>[x.when,x.what]));
+  if(r.notes.length){const ul=el("ul");r.notes.forEach(n=>ul.append(el("li",{text:n})));out.append(sectionEl("Conseils du coach",{small:true,kids:[el("div",{class:"card reading t-subhead"},ul)]}))}
+  out.append(el("p",{class:"section-footer",text:"Estimations à ±10-15 % (0,95 kcal/kg/km sur le plat, +10 % en trail, +0,6 kcal/kg par 100 m de D+), pas des valeurs médicales."}));
+}
+/* ---------- Stratégie de course (mêmes calculs : PREDICT, STRAT, taperFor) ---------- */
+function renderStrategy(){
+  const box=document.getElementById("st-body");if(!box)return;box.innerHTML="";
+  const sel=document.getElementById("st-race");sel.innerHTML="";const races=stratRaces();
+  if(!races.length){box.append(bannerEl("info",null,"Aucune course à venir avec une distance. Ajoute-en une dans Mes courses."));return}
+  races.forEach(r=>sel.append(el("option",{value:r.date,text:shortRace(r.name)+" · "+shortDate(parse(r.date))})));
+  if(!races.some(r=>r.date===stratRace))stratRace=races[0].date;sel.value=stratRace;sel.onchange=()=>{stratRace=sel.value;store.set("stratRace",stratRace);renderStrategy()};
+  const ri=raceInfo(stratRace);const pr=predictRace(ri);const ke=ri.dist+(ri.dplus||0)/100;const kind=raceKind(ri);const S=STRAT[kind];const road=kind.startsWith("route");
+  const hero=el("article",{class:"card hero"},el("div",{class:"card-head",style:"--card-tint:var(--race)"},ico("flag"),shortRace(ri.name),el("span",{class:"when",text:jx(daysTo(ri.date))})),
+    el("p",{class:"card-meta num",text:nb(fr(ri.dist,1)+" km · "+fmtInt(ri.dplus||0)+" m D+ · "+fr(ke)+" km-effort · "+PREDICT.TERRAINS[ri.terrain||"roulant"].name)}));
+  if(pr){hero.append(el("div",{class:"stats stats3"},...[["A",pr.lo,"jour parfait"],["B",pr.sec,"réaliste"],["C",pr.hi,"finir"]].map(([k,t,l])=>el("div",{class:"stat"+(k==="B"?" stat-main":"")},el("span",{text:"Objectif "+k}),el("b",{class:"num",text:road?PREDICT.fmtLong(t):PREDICT.fmt(t)}),el("span",{text:l+" · "+fr(ri.dist/(t/3600),1)+" km/h"})))));
+    hero.append(el("p",{class:"card-meta",text:"Tu pars sur B. Tu ne vises A qu'après la moitié, si tout va bien. C est ta limite pour finir sans te blesser."}))}
+  else hero.append(el("p",{class:"card-meta",text:"Ajoute une référence sur route (séance à fond avec distance) pour obtenir des objectifs de temps."}));
+  box.append(hero);
+  {const tp=taperFor(ri);if(tp&&!tp.far)box.append(bannerEl(tp.ok?"good":"warn","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+" (course "+(ri.prio||"C")+"). "+tp.advice));
+    else if(tp&&tp.far)box.append(el("p",{class:"section-footer",text:"Fraîcheur : l'estimation sera fiable à moins de 8 semaines de la course. Cible +"+tp.tg.lo+" à +"+tp.tg.hi+"."}))}
+  {const g=el("div",{class:"group"});S.phases.forEach(([ph,t])=>g.append(cellEl({title:ph,sub:t,wrap:true})));box.append(sectionEl("Le déroulé",{small:true,kids:[g]}))}
+  /* temps de passage par section */
+  const st=el("input",{type:"time",id:"st-start",value:raceStart[stratRace]||(road?"09:30":"06:00")});st.onchange=()=>{raceStart[stratRace]=st.value;saveCP();renderStrategy()};
+  let cps=raceCP[stratRace];const auto=!cps||!cps.length;
+  if(auto){const step=ri.dist<=12?2:ri.dist<=25?5:ri.dist<=60?10:20;cps=[];for(let d=step;d<ri.dist-0.5;d+=step)cps.push({name:"km "+d,km:d,dplus:Math.round((ri.dplus||0)*d/ri.dist)})}
+  const all=[...cps].sort((a,b)=>a.km-b.km).concat([{name:"Arrivée",km:ri.dist,dplus:ri.dplus||0,finish:true}]);
+  const [hh,mm]=(st.value||"06:00").split(":").map(Number);const t0=hh*3600+mm*60;
+  const clock=x=>{x=Math.round(t0+x)%86400;return String(Math.floor(x/3600)).padStart(2,"0")+":"+String(Math.floor(x%3600/60)).padStart(2,"0")};
+  const g=el("div",{class:"group"},el("label",{class:"cell",for:"st-start"},el("span",{class:"cell-body cell-title",text:"Heure de départ"}),st));
+  if(pr){let prev=0,prevKm=0;
+    all.forEach(c=>{const x=Math.min(1,(c.km+(c.dplus||0)/100)/ke);const t=PREDICT.elapsed(pr.sec,ke,x);const seg=t-prev;const segKm=c.km-prevKm;prev=t;prevKm=c.km;
+      const cell=cellEl({lead:el("span",{class:"clock num",text:clock(t)}),title:c.name,sub:nb(fr(c.km,1)+" km"+(ri.dplus?" · "+fmtInt(c.dplus||0)+" m D+":"")+(segKm>0?" · "+(road?fmtPace(seg/segKm)+"/km":fr(segKm/(seg/3600),1)+" km/h")+" sur le tronçon":"")),value:PREDICT.fmt(t)});
+      if(!c.finish&&!auto)cell.append(el("button",{type:"button",class:"del","aria-label":"Supprimer "+c.name,text:"Suppr.",onclick:()=>{raceCP[stratRace]=raceCP[stratRace].filter(z=>z!==c);saveCP();renderStrategy()}}));
+      g.append(cell)})}
+  box.append(sectionEl("Plan par section",{small:true,kids:[g],footer:(auto?"Points automatiques : ajoute les vrais ravitos (distance et D+ cumulés) pour un plan précis. ":"")+(pr?"Les temps intègrent un ralentissement progressif de "+Math.round(PREDICT.fade(ke)*100)+" % sur la course.":"")}));
+  {const nm=el("input",{type:"text",id:"cp-name",placeholder:"Ravito 1"}),km=el("input",{type:"number",id:"cp-km",inputmode:"decimal",step:"0.1",min:"0",placeholder:"0"}),dp=el("input",{type:"number",id:"cp-dp",inputmode:"numeric",step:"10",min:"0",placeholder:"0"});
+    const add=el("form",{class:"group"},el("label",{class:"cell",for:"cp-name"},el("span",{class:"cell-body cell-title",text:"Point de passage"}),nm),el("label",{class:"cell",for:"cp-km"},el("span",{class:"cell-body cell-title",text:"Km"}),km),el("label",{class:"cell",for:"cp-dp"},el("span",{class:"cell-body cell-title",text:"D+ cumulé (m)"}),dp),el("button",{class:"cell",type:"submit"},el("span",{class:"cell-body cell-title c-accent",text:"Ajouter le point"})));
+    add.onsubmit=e=>{e.preventDefault();if(!(+km.value>0))return;raceCP[stratRace]=(raceCP[stratRace]||[]).concat([{name:nm.value.trim()||"Point "+km.value,km:+km.value,dplus:+dp.value||0}]);saveCP();renderStrategy()};
+    box.append(sectionEl("Ajouter un ravito",{small:true,kids:[add]}))}
+  {const g2=el("div",{class:"group"});S.tips.forEach(t=>g2.append(cellEl({glyph:ico("check-circle","c-accent"),title:t,wrap:true})));box.append(sectionEl("Les clés de cette course",{small:true,kids:[g2]}))}
+  if(ri.terrain!=="route"){const g3=el("div",{class:"group"});["Marche dès que la pente dépasse environ 15 % ou que tu sors de Z2 : une marche active à 5-6 km/h coûte bien moins qu'une course lente.","Bâtons : pousse avec les deux en même temps dans les raidards, range-les sur le plat.","Descente : petits appuis rapides, bras écartés pour l'équilibre, ne bloque pas les genoux.","Au sommet d'une montée, trottine 1 min pour relancer avant de dérouler la descente."].forEach(t=>g3.append(cellEl({glyph:ico("mountain","c-tarbes"),title:t,wrap:true})));box.append(sectionEl("En montée et en descente",{small:true,kids:[g3]}))}
+  box.append(el("div",{class:"group"},cellEl({glyph:ico("fork"),title:"Plan de nutrition de cette course",href:"#calcul",onclick:()=>presetFromRace(stratRace)}),cellEl({glyph:ico("check-circle"),title:"Routine du jour J",href:"#routine"})));
+}
 /* Sous-pages des graphiques : voir GRAPHS (Progrès) */
 /* =====================================================================
    PROGRÈS (modèle : Résumé de Santé)
