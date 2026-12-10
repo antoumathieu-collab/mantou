@@ -275,3 +275,7 @@ body.animating{overflow-x:hidden}
 @keyframes pop-in{from{transform:translateX(-28%);opacity:.5}to{transform:none;opacity:1}}
 .anim-push{animation:push-in 320ms var(--ease) both}
 .anim-pop{animation:pop-in 280ms var(--ease) both}
+a.sumcard{color:inherit;text-decoration:none}
+a.sumcard:active{opacity:.7}
+.sum .k-val{display:block}
+.sum p{margin-top:2px}

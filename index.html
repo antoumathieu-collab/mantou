@@ -717,6 +717,10 @@ body.animating{overflow-x:hidden}
 @keyframes pop-in{from{transform:translateX(-28%);opacity:.5}to{transform:none;opacity:1}}
 .anim-push{animation:push-in 320ms var(--ease) both}
 .anim-pop{animation:pop-in 280ms var(--ease) both}
+a.sumcard{color:inherit;text-decoration:none}
+a.sumcard:active{opacity:.7}
+.sum .k-val{display:block}
+.sum p{margin-top:2px}
 
 </style>
 </head>
@@ -3991,17 +3995,107 @@ function renderChecklist(){
 }
 
 /* Sous-pages des graphiques : voir GRAPHS (Progrès) */
-const GRAPHS=[];
-function renderGraph(id){}
 /* =====================================================================
    PROGRÈS (modèle : Résumé de Santé)
    ===================================================================== */
+const mondayIso=k=>{const d=parse(k);return iso(addDays(d,-((d.getUTCDay()+6)%7)))};
 function weeklySeries(from){
-  const out=[];const cur=iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7)));const runs=runList();
-  for(let m=from;m<=cur;m=PRO.shift(m,7)){const R=runs.filter(r=>r.d>=m&&r.d<=PRO.shift(m,6));
+  const out=[];const cur=mondayIso(iso(TODAY));const runs=runList();
+  for(let m=mondayIso(from);m<=cur;m=PRO.shift(m,7)){const R=runs.filter(r=>r.d>=m&&r.d<=PRO.shift(m,6));
+    const E=R.filter(r=>(r.hr||r.v.hrZ)&&!isIntervalLog(r.v)&&!isRaceLog(r)&&r.sec>=600);const e=METRICS.easyOf(E.map(r=>({v:r.v,sec:r.sec,hr:r.hr})),155);
     out.push({mon:m,x:parse(PRO.shift(m,3)),sec:R.reduce((a,r)=>a+r.sec,0),dp:R.reduce((a,r)=>a+r.dp,0),long:R.filter(r=>!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0),
-      easyT:R.filter(r=>r.hr&&!isIntervalLog(r.v)&&!isRaceLog(r)&&r.sec>=600).reduce((a,r)=>a+r.sec,0),easyZ:R.filter(r=>r.hr&&r.hr<=155&&!isIntervalLog(r.v)&&!isRaceLog(r)&&r.sec>=600).reduce((a,r)=>a+r.sec,0),current:m===cur})}
+      easy:e.share,current:m===cur})}
   return out;
+}
+/* ---------- Graphiques de Progrès : un registre, une carte-résumé et une sous-page chacun ---------- */
+const PERIODS=[["4s","4 sem."],["3m","3 mois"],["saison","Saison"]];
+let graphPeriod="3m";
+const periodFrom=pp=>pp==="4s"?PRO.shift(iso(TODAY),-27):pp==="3m"?PRO.shift(iso(TODAY),-90):SEASON_START;
+const periodTxt=pp=>pp==="4s"?"sur 4 semaines":pp==="3m"?"sur 3 mois":"depuis le 1er septembre";
+const meanOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const planW=m=>PLAN.weeksFor("base").find(x=>x[1]===m);
+const slMinOf=w=>{const m=String(w[6]||"").match(/SL (\d+) h(?: (\d+))?/);return m?(+m[1])*60+(+m[2]||0):null};
+const GRAPHS=[
+ {id:"forme",title:"Forme",icon:"chart",color:"var(--m-load)",tint:"var(--accent)",
+  sum(M){const T=trajectory();const pt=T.plan.find(x=>x.d===iso(TODAY));return{val:String(Math.round(T.last.ctl)),unit:"",sub:"plan à cette date : "+(pt?Math.round(pt.ctl):"—"),spark:T.real.slice(-56).map(x=>x.ctl)}},
+  detail(pp,M){const T=trajectory();const from=periodFrom(pp);const pt=T.plan.find(x=>x.d===iso(TODAY));const real=T.real.filter(x=>x.d>=from);const r0=real[0];
+    const wk=arr=>arr.filter((x,i)=>parse(x.d).getUTCDay()===0||i===arr.length-1);const plan=T.plan.filter(x=>x.d>=from&&(pp==="saison"||x.d<=iso(TODAY)));
+    const S=M.sentences.find(x=>x.id==="ramp")||M.sentences.find(x=>x.id==="tsb");
+    return{kpi:["Aujourd'hui",String(Math.round(T.last.ctl)),"",(r0?(T.last.ctl-r0.ctl>=0?"+":"")+Math.round(T.last.ctl-r0.ctl)+" "+periodTxt(pp)+" · ":"")+"plan : "+(pt?Math.round(pt.ctl):"—")],
+      chart:{type:"line",label:"Forme réelle et prévue",yFmt:v=>String(Math.round(v)),zero:true,x1:pp==="saison"?parse(PLAN.OBJ_DATE):null,vmarks:[{x:TODAY,today:true}],
+        series:[{name:"Plan",plan:true,points:wk(plan).map(x=>({x:parse(x.d),y:x.ctl,tip:String(Math.round(x.ctl))}))},{name:"Ta forme",color:"var(--m-load)",area:true,points:wk(real).map(x=>({x:parse(x.d),y:x.ctl,tip:String(Math.round(x.ctl))}))}]},
+      sentence:S?S.text:"Ta forme suit le plan : garde la régularité.",
+      about:"La forme est la charge d'entraînement moyenne des 42 derniers jours (la « fitness » d'intervals.icu). La courbe du plan est construite à 55 de charge par heure : elle ne récompense pas les footings trop rapides. Les creux avant chaque course sont voulus : c'est l'affûtage. Visée au départ de Corte : "+Math.round(T.plan.at(-1).ctl)+"."}}},
+ {id:"aero",title:"Allure à 150 bpm",icon:"heart",color:"var(--m-pace)",tint:"var(--m-pace)",
+  sum(M){const a=M.aero;return{val:a?fmtPace(a.value):"—",unit:a?" /km":"",sub:a?"± "+Math.round(a.pm)+" s":"pas encore assez de footings",spark:M.aeroSeason.slice(-12).map(x=>-x.a)}},
+  detail(pp,M){const from=periodFrom(pp);const pts=M.aeroSeason.filter(x=>x.d>=from);const a=M.aero;const a0=METRICS.aeroAt(M.aeroPoints,PRO.shift(from,0));
+    const roll=pts.map(x=>{const r=METRICS.aeroAt(M.aeroPoints,x.d);return r?{x:parse(x.d),y:r.value,tip:fmtPace(r.value)+" /km"}:null}).filter(Boolean);
+    const S=M.sentences.find(x=>x.id==="aero");
+    return{kpi:["Tendance",a?fmtPace(a.value):"—",a?" /km":"",a?"± "+Math.round(a.pm)+" s · "+pts.length+" footings "+periodTxt(pp)+(a0&&a?" · "+sgn(a.value-a0.value)+" depuis le début":""):""],
+      chart:{type:"line",invert:true,paceTicks:true,label:"Allure à 150 bpm",yFmt:v=>fmtPace(v),target:{y:325},empty:"Pas de footing plat avec la fréquence cardiaque sur cette période.",
+        series:[{name:"Footing",color:"var(--m-pace)",dots:true,noLine:true,opacity:.45,noLast:true,points:pts.map(x=>({x:parse(x.d),y:x.a,tip:fmtPace(x.a)+" /km",sub:fmtPace(x.pace)+"/km à "+Math.round(x.hr)+" bpm"}))},{name:"Tendance",color:"var(--m-pace)",points:roll}]},
+      sentence:S?S.text:"Il faut au moins 3 footings plats avec la fréquence cardiaque.",
+      about:"Ton allure ramenée à 150 bpm sur chaque footing plat de 30 min ou plus (pente fixe de 0,020 m/s par battement, correction douce du dénivelé, tours de 1 km quand ils existent). La tendance est la médiane des 6 derniers footings ; une seule sortie varie de ± 20 s/km. Ligne pointillée : 5'25 /km, repère du bloc Fondation. Plus haut = plus rapide pour le même effort du cœur."}}},
+ {id:"volume",title:"Volume",icon:"clock",color:"var(--m-volume)",tint:"var(--endurance)",
+  sum(M){const W=weeklySeries(PRO.shift(iso(TODAY),-83));return{val:fmtH(M.reg.hours4||0),unit:" /sem.",sub:M.reg.held4+" semaines tenues sur 4",spark:W.map(w=>w.sec)}},
+  detail(pp,M){const W=weeklySeries(periodFrom(pp));const full=W.filter(w=>!w.current);const pl=full.map(w=>planW(w.mon)).filter(Boolean);
+    const S=M.sentences.find(x=>x.id==="yoyo")||M.sentences.find(x=>x.id==="reg");
+    return{kpi:["Moyenne",fmtH(meanOf(full.map(w=>w.sec/3600))),"/sem.",(pl.length?"plan : "+fmtH(meanOf(pl.map(w=>PLAN.weekHrs(w))))+" · ":"")+M.reg.held4+" semaines tenues sur 4"+(M.reg.streak?" · série "+M.reg.streak:"")],
+      chart:{type:"bar",label:"Heures de course par semaine",yFmt:v=>Math.round(v)+" h",
+        series:[{name:"Couru",color:"var(--m-volume)",points:W.map(w=>({x:w.x,y:w.sec/3600,dim:w.current,tip:fmtHM(w.sec)}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=planW(w.mon);return p?{x:w.x,y:PLAN.weekHrs(p),tip:fmtH(PLAN.weekHrs(p))+" prévues"}:null}).filter(Boolean)}]},
+      sentence:S?S.text:"Volume régulier : continue comme ça.",
+      about:"Heures de course par semaine, tous terrains : en trail, une heure en montagne vaut bien plus que 8 km. Une semaine est tenue avec au moins 3 sorties et 80 % des heures prévues. Variation conseillée d'une semaine de charge à l'autre : 15 % au plus. Barre pâle : semaine en cours."}}},
+ {id:"easy",title:"Footings faciles",icon:"run",color:"var(--endurance-fill)",tint:"var(--endurance)",
+  sum(M){const e=M.easy;const W=weeklySeries(PRO.shift(iso(TODAY),-83)).filter(w=>w.easy!=null);return{val:e?String(Math.round(e.share*100)):"—",unit:e?" %":"",sub:"sous 155 bpm · objectif 80 %",spark:W.map(w=>w.easy)}},
+  detail(pp,M){const from=periodFrom(pp);const W=weeklySeries(from).filter(w=>w.easy!=null);
+    const R=METRICS.cleanRuns(logs).filter(r=>r.kind==="easy"&&r.d>=from&&r.sec>=600&&(r.hr||r.v.hrZ));const e=METRICS.easyOf(R,155);const S=M.sentences.find(x=>x.id==="easy");
+    return{kpi:["Sous 155 bpm",e.share!=null?String(Math.round(e.share*100)):"—",e.share!=null?" %":"",R.length+" footings "+periodTxt(pp)+" · "+(e.zones?"temps en zone":"FC moyenne")],
+      chart:{type:"bar",label:"Part du temps de footing sous 155 bpm par semaine",yFmt:v=>Math.round(v)+" %",target:{y:80},
+        series:[{name:"Sous 155 bpm",color:"var(--endurance-fill)",points:W.map(w=>({x:w.x,y:w.easy*100,dim:w.current,tip:Math.round(w.easy*100)+" %"}))}]},
+      sentence:S?S.text:"",
+      about:"Part du temps de footing passé sous 155 bpm (fractionné et courses exclus). Quand la montre fournit le temps par zone cardiaque, c'est lui qui compte ; sinon l'appli se replie sur la FC moyenne de chaque sortie, moins précise. 155 bpm ≈ 83 % de ton seuil estimé : c'est en dessous que se construit l'endurance du RT100K. Ligne pointillée : objectif 80 %."}}},
+ {id:"long",title:"Sortie longue",icon:"mountain",color:"var(--endurance-fill)",tint:"var(--endurance)",
+  sum(M){const W=weeklySeries(PRO.shift(iso(TODAY),-83));return{val:fmtHM((M.long||0)*60),unit:"",sub:"palier : "+(M.longPlan?fmtHM(M.longPlan*60):"—"),spark:W.map(w=>w.long)}},
+  detail(pp,M){const from=periodFrom(pp);const W=weeklySeries(from);const best=W.reduce((a,w)=>Math.max(a,w.long),0);const S=M.sentences.find(x=>x.id==="long");
+    const plan=PLAN.weeksFor("base").filter(w=>w[1]>=mondayIso(from)&&w[1]<=(pp==="saison"?PLAN.OBJ_DATE:iso(TODAY))&&slMinOf(w));
+    return{kpi:["Plus longue",fmtHM(best),"",periodTxt(pp)+" · palier actuel : "+(M.longPlan?fmtHM(M.longPlan*60):"—")+" · record : "+fmtHM((M.longestEver||0)*60)],
+      chart:{type:"bar",label:"Plus longue sortie par semaine",yFmt:v=>Math.round(v/60)+" h",x1:pp==="saison"?parse(PLAN.OBJ_DATE):null,
+        series:[{name:"Plus longue",color:"var(--endurance-fill)",points:W.filter(w=>w.long>0).map(w=>({x:w.x,y:w.long/60,dim:w.current,tip:fmtHM(w.long)}))},{name:"Palier",plan:true,step:true,points:plan.map(w=>({x:parse(PRO.shift(w[1],3)),y:slMinOf(w),tip:fmtHM(slMinOf(w)*60)}))}]},
+      sentence:S?S.text:"",
+      about:"La plus longue sortie de chaque semaine (courses exclues), et en pointillé les paliers du plan : 2 h 45 mi-janvier, 3 h 30 en février, 5 h en avril-mai, 6 h de nuit en juin. C'est elle qui compte le plus pour tenir 69 km. En « Saison », la courbe montre toute la montée jusqu'à Corte."}}},
+ {id:"dplus",title:"Dénivelé",icon:"mountain",color:"var(--m-dplus)",tint:"var(--tarbes)",
+  sum(M){const W=weeklySeries(PRO.shift(iso(TODAY),-83));return{val:fmtInt(M.dp4.real||0),unit:" m",sub:"par semaine · plan "+fmtInt(M.dp4.plan||0)+" m",spark:W.map(w=>w.dp)}},
+  detail(pp,M){const W=weeklySeries(periodFrom(pp));const full=W.filter(w=>!w.current);const pl=full.map(w=>planW(w.mon)).filter(Boolean);const S=M.sentences.find(x=>x.id==="dp");
+    return{kpi:["Moyenne",fmtInt(meanOf(full.map(w=>w.dp)))," m",(pl.length?"plan : "+fmtInt(meanOf(pl.map(w=>w[4])))+" m · ":"")+"record : "+fmtInt(W.reduce((a,w)=>Math.max(a,w.dp),0))+" m"],
+      chart:{type:"bar",label:"Dénivelé positif par semaine",yFmt:v=>fmtInt(v)+" m",yW:44,
+        series:[{name:"D+",color:"var(--m-dplus)",points:W.map(w=>({x:w.x,y:w.dp,dim:w.current,tip:fmtInt(w.dp)+" m"}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=planW(w.mon);return p?{x:w.x,y:p[4],tip:fmtInt(p[4])+" m prévus"}:null}).filter(Boolean)}]},
+      sentence:S?S.text:"Le RT100K, c'est 57 m de D+ par km : chaque côte compte.",
+      about:"Dénivelé positif cumulé par semaine. Le RT100K fait 3 950 m pour 69 km (108 km-effort). Cibles : 1 500 m par semaine au bloc Côtes, 2 500 à 3 000 m au bloc Spécifique."}}}
+];
+function sparkSvg(vals,color){
+  const v=vals.filter(x=>x!=null&&isFinite(x));const s=document.createElementNS(SVGNS,"svg");s.setAttribute("class","spark");s.setAttribute("viewBox","0 0 96 40");s.setAttribute("aria-hidden","true");
+  if(v.length<2)return s;const lo=Math.min(...v),hi=Math.max(...v);const X=i=>2+i*(92/(v.length-1)),Y=x=>36-(hi>lo?(x-lo)/(hi-lo):0.5)*32;
+  const d=v.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x).toFixed(1)).join(" ");const pth=sv("path",{d,fill:"none","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"});pth.style.stroke=color;
+  const dot=sv("circle",{cx:X(v.length-1),cy:Y(v.at(-1)),r:3});dot.style.fill=color;s.append(pth,dot);return s;
+}
+function graphCard(G,M){
+  const S=G.sum(M);
+  const card=el("a",{class:"card sumcard",href:"#graph",onclick:e=>{e.preventDefault();openGraph(G.id)},"aria-label":G.title+" : "+S.val+(S.unit||"")});
+  card.append(el("div",{class:"card-head link",style:"--card-tint:"+G.tint},ico(G.icon),G.title));
+  card.append(el("div",{class:"sum"},el("div",{},el("span",{class:"k-val num"},S.val,S.unit?el("small",{text:S.unit}):null),el("p",{text:nb(S.sub)})),sparkSvg(S.spark||[],G.color)));
+  return card;
+}
+function renderGraph(id){
+  const host=document.getElementById("graph-body");if(!host)return;host.innerHTML="";
+  const G=GRAPHS.find(x=>x.id===id);if(!G)return;const M=metricsNow();
+  const seg=el("div",{class:"seg",role:"radiogroup","aria-label":"Période"});
+  PERIODS.forEach(([k,t])=>seg.append(el("button",{type:"button",role:"radio","aria-pressed":String(graphPeriod===k),"aria-checked":String(graphPeriod===k),text:t,onclick:()=>{graphPeriod=k;renderGraph(id)}})));
+  const D=G.detail(graphPeriod,M);
+  const card=el("article",{class:"card chart",style:"--c:"+G.color});const kpi=kpiEl(D.kpi[0],D.kpi[1],D.kpi[2],nb(D.kpi[3]||""));const ch=el("div");
+  card.append(kpi,ch);host.append(seg,card);
+  if(D.sentence)host.append(bannerEl(/Seulement|recul|yo-yo|vise|Fatigue|plan vise|ajoute/.test(D.sentence)?"warn":"info",null,nb(D.sentence)));
+  host.append(sectionEl("À propos",{small:true,kids:[el("div",{class:"card"},el("p",{class:"t-subhead",text:nb(D.about)}))]}));
+  requestAnimationFrame(()=>chart(ch,Object.assign({h:200,kpi:{host:kpi}},D.chart)));
 }
 function sumCard(o){
   const card=el("article",{class:"card chart",style:"--c:"+o.color});
@@ -4009,13 +4103,12 @@ function sumCard(o){
   const kpi=kpiEl(o.kLabel,o.kVal,o.kUnit,o.kSub);card.append(kpi);
   const host=el("div");card.append(host);
   if(o.sentence)card.append(el("p",{class:"card-meta",text:nb(o.sentence)}));
-  if(o.foot)card.append(el("p",{class:"t-footnote c-2",text:nb(o.foot)}));
   requestAnimationFrame(()=>{try{o.draw(host,kpi)}catch(e){console.warn(e)}});
   return card;
 }
 function renderProgress(){
   const box=document.getElementById("prog-body");if(!box)return;box.innerHTML="";
-  const M=metricsNow();const S=id=>{const x=M.sentences.find(s=>s.id===id);return x?x.text:null};
+  const M=metricsNow();
   const T=trajectory();const today=iso(TODAY);const pt=T.plan.find(x=>x.d===today)||T.plan.at(-1);const ratio=pt&&pt.ctl?T.last.ctl/pt.ctl:1;
   if(ratio<0.9&&today>=TRAJ_START)box.append(bannerEl("warn","Sous la trajectoire : "+Math.round(ratio*100)+" %","Ta forme est en dessous de celle prévue aujourd'hui. Priorité à la sortie longue et à la régularité, sans rattraper."));
   /* Indice « écart au plan » */
@@ -4026,42 +4119,7 @@ function renderProgress(){
     const tips={regul:"tenir 3 sorties et 80 % des heures prévues chaque semaine.",long:"allonger la sortie longue jusqu'au palier du plan.",dplus:"ajouter une côte à chaque sortie.",forme:"suivre le volume prévu, sans rattraper."};
     card.append(el("p",{class:"card-meta",text:nb("Ce qui te ferait gagner le plus : "+(tips[I.weakest.id]||I.weakest.label))}),el("p",{class:"t-footnote c-2",text:"Ce n'est pas un pronostic de chrono : c'est où tu en es par rapport à là où le plan voulait que tu sois aujourd'hui (forme, sortie longue, dénivelé, régularité)."}));
     box.append(card)}
-  /* Forme */
-  box.append(sumCard({title:"Forme",icon:"chart",color:"var(--m-load)",tint:"var(--accent)",kLabel:"Aujourd'hui",kVal:String(Math.round(T.last.ctl)),kSub:"plan à cette date : "+(pt?Math.round(pt.ctl):"—")+" · visée au départ de Corte : "+Math.round(T.plan.at(-1).ctl),
-    sentence:S("ramp")||S("tsb")||"Forme = charge moyenne des 42 derniers jours. Les creux avant chaque course sont voulus : c'est l'affûtage.",
-    draw:(host,kpi)=>{const wk=arr=>arr.filter((x,i)=>parse(x.d).getUTCDay()===0||i===arr.length-1);
-      chart(host,{type:"line",label:"Forme réelle et forme prévue jusqu'au RT100K",yFmt:v=>String(Math.round(v)),zero:true,x1:parse(PLAN.OBJ_DATE),kpi:{host:kpi},
-        vmarks:[{x:TODAY,today:true}],
-        series:[{name:"Plan",plan:true,points:wk(T.plan).map(x=>({x:parse(x.d),y:x.ctl,tip:String(Math.round(x.ctl))})),noScrub:false},{name:"Ta forme",color:"var(--m-load)",area:true,points:wk(T.real).map(x=>({x:parse(x.d),y:x.ctl,tip:String(Math.round(x.ctl))}))}]})}}));
-  /* Allure à 150 bpm */
-  {const a=M.aero;box.append(sumCard({title:"Allure à 150 bpm",icon:"heart",color:"var(--m-pace)",tint:"var(--m-pace)",kLabel:"Tendance",kVal:a?fmtPace(a.value):"—",kUnit:a?" /km":"",kSub:a?"± "+Math.round(a.pm)+" s · médiane des "+a.n+" derniers footings plats":"Il faut au moins 3 footings plats avec la FC.",
-    sentence:S("aero"),foot:"Plus haut = plus rapide pour le même effort du cœur. Une seule sortie varie de ± 20 s : on regarde la tendance.",
-    draw:(host,kpi)=>{const pts=M.aeroSeason;const roll=pts.map(x=>{const r=METRICS.aeroAt(M.aeroPoints,x.d);return r?{x:parse(x.d),y:r.value,tip:fmtPace(r.value)+" /km"}:null}).filter(Boolean);
-      chart(host,{type:"line",invert:true,paceTicks:true,label:"Allure à 150 bpm",yFmt:v=>fmtPace(v),kpi:{host:kpi},target:{y:325},empty:"Pas encore assez de footings plats avec la fréquence cardiaque.",
-        series:[{name:"Footing",color:"var(--m-pace)",dots:true,noLine:true,opacity:.45,noLast:true,points:pts.map(x=>({x:parse(x.d),y:x.a,tip:fmtPace(x.a)+" /km",sub:fmtPace(x.pace)+"/km à "+Math.round(x.hr)+" bpm"}))},{name:"Tendance",color:"var(--m-pace)",points:roll}]})}}))}
-  /* Volume */
-  {const W=weeklySeries(PRO.shift(iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7))),-7*13));const reg=M.reg;const plan=PLAN.weeksFor("base");
-    box.append(sumCard({title:"Volume",icon:"clock",color:"var(--m-volume)",tint:"var(--endurance)",kLabel:"Moyenne 4 semaines",kVal:fmtH(reg.hours4||0),kUnit:" /sem.",kSub:"plan : "+fmtH(reg.plan4||0)+" · "+reg.held4+" semaines tenues sur 4"+(reg.streak?" · série "+reg.streak:""),
-      sentence:S("yoyo")||S("reg")||null,foot:"Semaine tenue : au moins 3 sorties et 80 % des heures prévues.",
-      draw:(host,kpi)=>chart(host,{type:"bar",label:"Heures de course par semaine",yFmt:v=>Math.round(v)+" h",kpi:{host:kpi},
-        series:[{name:"Couru",color:"var(--m-volume)",points:W.map(w=>({x:w.x,y:w.sec/3600,dim:w.current,tip:fmtHM(w.sec)}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=plan.find(x=>x[1]===w.mon);return p?{x:w.x,y:PLAN.weekHrs(p),tip:fmtH(PLAN.weekHrs(p))+" prévues"}:null}).filter(Boolean)}]})}))}
-  /* Footings faciles */
-  {const e=M.easy;const W=weeklySeries(PRO.shift(iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7))),-7*11)).filter(w=>w.easyT>0);
-    box.append(sumCard({title:"Footings faciles",icon:"run",color:"var(--endurance-fill)",tint:"var(--endurance)",kLabel:"Sous 155 bpm · 28 jours",kVal:e?String(Math.round(e.share*100)):"—",kUnit:e?" %":"",kSub:"objectif 80 % · "+(M.loadPerHourEasy?Math.round(M.loadPerHourEasy)+" de charge par heure (facile ≤ 58)":""),
-      sentence:S("easy"),foot:"Calcul sur la FC moyenne de chaque footing (le temps par zone n'est pas encore synchronisé).",
-      draw:(host,kpi)=>chart(host,{type:"bar",label:"Part du temps de footing sous 155 bpm, par semaine",yFmt:v=>Math.round(v)+" %",kpi:{host:kpi},target:{y:80},
-        series:[{name:"Sous 155 bpm",color:"var(--endurance-fill)",points:W.map(w=>({x:w.x,y:w.easyZ/w.easyT*100,dim:w.current,tip:Math.round(w.easyZ/w.easyT*100)+" %"}))}]})}))}
-  /* Sortie longue */
-  {const W=weeklySeries(SEASON_START);const plan=PLAN.weeksFor("base").filter(w=>w[1]<=PLAN.OBJ_DATE);
-    const slMin=w=>{const m=String(w[6]||"").match(/SL (\d+) h(?: (\d+))?/);return m?(+m[1])*60+(+m[2]||0):null};
-    box.append(sumCard({title:"Sortie longue",icon:"mountain",color:"var(--endurance-fill)",tint:"var(--endurance)",kLabel:"Plus longue · 21 jours",kVal:fmtHM((M.long||0)*60),kSub:"palier du plan : "+(M.longPlan?fmtHM(M.longPlan*60):"—")+" · record : "+fmtHM((M.longestEver||0)*60),
-      sentence:S("long"),draw:(host,kpi)=>chart(host,{type:"bar",label:"Plus longue sortie par semaine et paliers du plan jusqu'en juillet",yFmt:v=>Math.round(v/60)+" h",kpi:{host:kpi},x1:parse(PLAN.OBJ_DATE),
-        series:[{name:"Plus longue",color:"var(--endurance-fill)",points:W.filter(w=>w.long>0).map(w=>({x:w.x,y:w.long/60,dim:w.current,tip:fmtHM(w.long)}))},{name:"Palier",plan:true,step:true,points:plan.filter(w=>slMin(w)).map(w=>({x:parse(PRO.shift(w[1],3)),y:slMin(w),tip:fmtHM(slMin(w)*60)}))}]})}))}
-  /* Dénivelé */
-  {const W=weeklySeries(PRO.shift(iso(addDays(TODAY,-((TODAY.getUTCDay()+6)%7))),-7*13));const plan=PLAN.weeksFor("base");const d4=M.dp4;
-    box.append(sumCard({title:"Dénivelé",icon:"mountain",color:"var(--m-dplus)",tint:"var(--tarbes)",kLabel:"Moyenne 4 semaines",kVal:fmtInt(d4.real||0),kUnit:" m",kSub:"plan : "+fmtInt(d4.plan||0)+" m · RT100K : 57 m par km",
-      sentence:S("dp"),draw:(host,kpi)=>chart(host,{type:"bar",label:"Dénivelé positif par semaine",yFmt:v=>fmtInt(v)+" m",yW:44,kpi:{host:kpi},
-        series:[{name:"D+",color:"var(--m-dplus)",points:W.map(w=>({x:w.x,y:w.dp,dim:w.current,tip:fmtInt(w.dp)+" m"}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=plan.find(x=>x[1]===w.mon);return p?{x:w.x,y:p[4],tip:fmtInt(p[4])+" m prévus"}:null}).filter(Boolean)}]})}))}
+  box.append(sectionEl("Indicateurs",{small:true,kids:[el("div",{class:"stack"},...GRAPHS.map(G=>graphCard(G,M)))],footer:"Touche une carte pour voir le graphique, la période et l'explication."}));
   /* Records */
   {const R=records();if(R.length){const g=el("div",{class:"records"});R.forEach(r=>g.append(el("div",{class:"rec"+(isFresh(r.d)?" fresh":"")},ico("trophy"),el("b",{class:"num",text:nb(r.val)}),el("span",{text:r.name}),el("span",{text:shortDate(parse(r.d))}))));
     box.append(sectionEl("Records",{small:true,kids:[g],footer:"Liseré vert : battu cette semaine. Chaque bloc doit en battre au moins un."}))}}
