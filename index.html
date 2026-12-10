@@ -2638,14 +2638,18 @@ function readinessFor(date){const k=iso(date);return SCORE.compute({date:k,ans:c
 /* Facteur de volume de la semaine en cours : régularité des 2 semaines passées, montée de charge, fatigue */
 /* Séance hors plan la veille, longue (course ≥ 1 h, vélo/natation ≥ 1 h 30) ou dure (RPE ≥ 8 ou charge ≥ 100) → pas d'intensité aujourd'hui */
 function extraBefore(date){
-  const y=iso(addDays(date,-1));let best=null;
-  for(const[k,r]of Object.entries(logs)){
-    if(!k.startsWith(y+"~")||!r||!r.free||!r.done)continue;
-    const sec=r.time||(isRunSport(r.sport)&&r.pace&&r.dist?r.pace*r.dist:0);
-    const hard=(r.rpe>=8)||(r.load>=100);const long=sec>=(isRunSport(r.sport)?3600:5400);
-    if(hard||long){const why=[long?fmtDur(sec):"",hard?(r.rpe>=8?"effort "+r.rpe+"/10":"charge "+Math.round(r.load)):""].filter(Boolean).join(", ");
-      if(!best||sec>best.sec)best={sec,name:r.title||"Activité",why}}
-  }
+  /* Séance intense ou longue faite en plus du plan la veille ou l'avant-veille (fractionné détecté compris) */
+  let best=null;
+  for(let n=1;n<=2;n++){const y=iso(addDays(date,-n));const bp=PLAN.sessionFor(parse(y),ctxFor(parse(y)));
+    for(const[k,r]of Object.entries(logs)){
+      if(!r||!r.done)continue;const extra=k.startsWith(y+"~")&&r.free;const own=k===y&&!(bp&&bp.kind==="hard")&&!/^Course/.test(r.title||"");
+      if(!extra&&!own)continue;
+      const sec=r.time||(isRunSport(r.sport)&&r.pace&&r.dist?r.pace*r.dist:0);const reps=isRunSport(r.sport)&&isIntervalLog(r);
+      const hard=reps||(r.rpe>=8)||(r.load>=100);const long=extra&&sec>=(isRunSport(r.sport)?3600:5400);
+      if(n===2&&!reps)continue; /* l'avant-veille : seul un fractionné compte */
+      if(hard||long){const why=[reps?(r.repKey?(r.reps||[]).length+" × "+r.repKey:"fractionné"):"",long&&!reps?fmtDur(sec):"",!reps&&hard?(r.rpe>=8?"effort "+r.rpe+"/10":"charge "+Math.round(r.load)):""].filter(Boolean).join(", ");
+        if(!best||sec>best.sec)best={sec,name:r.title||"Activité",why,reps,when:n===1?"hier":"avant-hier"}}
+    }}
   return best;
 }
 /* ---------- Jours off ajustés selon ce que tu as vraiment fait ---------- */
@@ -2659,7 +2663,11 @@ function didSomething(day){return (dayIdx()[day]||[]).some(([k,v])=>!k.includes(
 const keyDay=s=>s&&(s.kind==="hard"||s.kind==="race"||/Sortie longue|Sortie Z2|Sortie$/.test(s.title));
 /* Grosse activité hors plan la veille (≥ 2 h 30 de sport, ou charge ≥ 150) */
 function bigBefore(date){const y=iso(addDays(date,-1));let best=null;
-  for(const[k,v]of (dayIdx()[y]||[])){if(!v.free)continue;const sec=actSec(k,v);if(sec>=9000||(v.load||0)>=150){if(!best||sec>best.sec)best={sec,name:v.title||"Activité"}}}return best}
+  const bp=PLAN.sessionFor(parse(y),ctxFor(parse(y)));const planned=bp&&bp.dur?(PRO.parseMin(bp.dur)||0)*60:0;
+  for(const[k,v]of (dayIdx()[y]||[])){if(!v||!v.done)continue;
+    /* hors plan, ou séance du jour bien plus grosse que prévu (ex. 3 h 20 de trail à la place d'un footing d'1 h 15) ; jamais une sortie longue ou une course prévue */
+    const own=!k.includes("~");if(own&&(!bp||bp.kind==="race"||/Sortie longue/.test(bp.title)||actSec(k,v)<Math.max(7200,planned*1.8)))continue;if(!own&&!v.free)continue;
+    const sec=actSec(k,v);if(sec>=9000||(v.load||0)>=150||(own&&sec>=7200)){if(!best||sec>best.sec)best={sec,name:(own?(v.garmin&&v.garmin.name)||"Ta sortie":v.title)||"Activité"}}}return best}
 function restAdjust(s,date){
   if(siteFor(date)==="r")return; /* séjour à La Réunion : une rando de famille ne décale pas le plan */
   if(date<TODAY||s.kind==="race")return;
@@ -2733,8 +2741,10 @@ function effSession(date,noReady){
     s.banners.push(["warn","Récup "+shortRace(rec.name)+" · jour "+rec.i+"/"+rec.N+(rec.rp.delta?" ("+(rec.rp.delta<0?"raccourcie de "+(-rec.rp.delta):"prolongée de "+rec.rp.delta)+" j d'après ta montre)":"")+" : pas d'intensité."]);
   }
   const xb=date>=TODAY&&!rec&&!bigBefore(date)?extraBefore(date):null;
-  if(xb&&s.kind==="hard"){s.planned={title:s.title,dur:s.dur};Object.assign(s,{kind:"easy",title:"Footing facile",dur:"40 min",text:"Hier : « "+xb.name+" » ("+xb.why+") en plus du plan. La séance intense est remplacée par 40 min en Z1-Z2 pour ne pas empiler la fatigue. Elle n'est pas rattrapée : la suivante reprend normalement."});
-    s.banners.push(["warn","Séance hors plan hier ("+xb.why+") : qualité remplacée par un footing facile"])}
+  if(xb&&s.kind==="hard"){s.planned={title:s.title,dur:s.dur};
+    Object.assign(s,xb.reps?{kind:"easy",title:"Footing Z2",dur:"50 min",text:"Ta séance de qualité de la semaine est déjà faite ("+xb.why+", "+xb.when+"). Aujourd'hui footing en Z2 pour l'assimiler. Pas de rattrapage : la prochaine qualité reprend normalement."}
+      :{kind:"easy",title:"Footing facile",dur:"40 min",text:xb.when.charAt(0).toUpperCase()+xb.when.slice(1)+" : « "+xb.name+" » ("+xb.why+") en plus du plan. La séance intense est remplacée par 40 min en Z1-Z2 pour ne pas empiler la fatigue. Elle n'est pas rattrapée : la suivante reprend normalement."});
+    s.banners.push(["warn",xb.reps?"Qualité déjà faite "+xb.when+" ("+xb.why+") : footing Z2 à la place":"Séance hors plan "+xb.when+" ("+xb.why+") : qualité remplacée par un footing facile"])}
   if(date>=TODAY&&(s.kind==="easy"||s.kind==="hard")&&s.dur!=="—"&&!rec){const wf=weekFactor(s.week);
     if(wf.f!==1){s.dur=PRO.scaleText(s.dur,wf.f,30);s.text+=" Durée réduite à "+s.dur+".";s.banners.push(["warn","Semaine allégée de "+Math.round((1-wf.f)*100)+" % : "+wf.why])}}
   restAdjust(s,date);
@@ -2900,7 +2910,7 @@ function examAdapt(s,date){
   const k=iso(date),nx=iso(addDays(date,1));
   if(EXAMS[k]){
     if(s.kind==="hard")s.banners.push(["warn",""+EXAMS[k]+" : séance en fin de journée, une fois le DS passé. Si tu es vidé, remplace-la par 1 h Z2."]);
-    else if(s.kind==="easy")s.banners.push(["warn",""+EXAMS[k]+" : sors après le DS, 1 h Z2 tranquille pour décompresser."]);
+    else if(s.kind==="easy")s.banners.push(["warn",""+EXAMS[k]+" : sors après le DS"+(s.planned?", "+s.dur+" tranquille.":", 1 h Z2 tranquille pour décompresser.")]);
     else if(s.kind==="gym")s.banners.push(["warn",""+EXAMS[k]+" : salle légère après le DS, ou rien."]);
     else s.banners.push(["warn",""+EXAMS[k]+" : jour de repos."]);
   }
