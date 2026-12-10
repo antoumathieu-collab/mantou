@@ -104,7 +104,7 @@ function chart(host,o){
       const d=(s.step?P.map((p,i)=>{const x=X(p.x.getTime()),y=Y(p.y);return i?"H"+x.toFixed(1)+" V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1)}):P.map((p,i)=>(i?"L":"M")+X(p.x.getTime()).toFixed(1)+" "+Y(p.y).toFixed(1))).join(" ");
       if(s.area&&P.length>1){const a=sv("path",{d:d+" L"+X(P.at(-1).x.getTime()).toFixed(1)+" "+Y(o.invert?y1:y0)+" L"+X(P[0].x.getTime()).toFixed(1)+" "+Y(o.invert?y1:y0)+" Z",class:"area"});a.style.fill=s.color;svg.append(a)}
       if((P.length>1||s.plan)&&!s.noLine){const pa=sv("path",{d,class:"ln"+(s.plan?" plan":"")+(s.thin?" thin":"")});if(!s.plan)pa.style.stroke=s.color;if(s.dash)pa.style.strokeDasharray=s.dash;if(s.opacity)pa.style.opacity=s.opacity;svg.append(pa)}
-      P.forEach((p,i)=>{const x=X(p.x.getTime()),y=Y(p.y);if(s.dots||(i===P.length-1&&!s.plan&&!s.noLast)){const c=sv("circle",{cx:x,cy:y,r:s.dots?2.5:4,class:"pt"});c.style.fill=s.color;if(s.dots&&s.opacity)c.style.opacity=s.opacity;svg.append(c)}if(!s.noScrub)marks.push({x,y,p,s})});
+      P.forEach((p,i)=>{const x=X(p.x.getTime()),y=Y(p.y);if(s.dots||(i===P.length-1&&!s.plan&&!s.noLast)){const c=sv("circle",{cx:x,cy:y,r:s.dots?3.5:4,class:"pt"});c.style.fill=s.color;if(s.dots&&s.opacity)c.style.opacity=s.opacity;svg.append(c)}if(!s.noScrub)marks.push({x,y,p,s})});
     }
   });
   const cross=sv("line",{y1:m.t,y2:H-m.b,class:"cross",visibility:"hidden"});svg.append(cross);
@@ -646,13 +646,13 @@ function renderCourse(date){
   const r=allRaceInfos().find(x=>x.date===date);if(!r){host.append(el("div",{class:"card"},el("p",{text:"Course introuvable."})));return}
   const past=parse(r.date)<TODAY;const b=bestTen();const p=b&&r.dist?PREDICT.timeFor(b.t10,r.dist,r.dplus||0,r.terrain||"roulant"):null;const g0=goalFor(r.date);const res=raceResults[r.date];
   host.append(el("div",{class:"pills"},el("span",{class:"pill "+((r.prio||"C")==="C"?"neutral":"race"),text:"Priorité "+(r.prio||"C")}),el("span",{class:"pill neutral",text:PREDICT.TERRAINS[r.terrain||"roulant"].name}),past?el("span",{class:"pill neutral",text:"Courue"}):el("span",{class:"pill race",text:jx(daysTo(r.date))}),r.hidden?el("span",{class:"pill neutral",text:"Retirée du plan"}):null));
-  const card=el("div",{class:"card"},el("div",{class:"stats"},statEl("Distance",r.dist?fr(r.dist,r.dist%1?1:0):"—","km"),statEl("Dénivelé",fmtInt(r.dplus||0),"m"),
+  const card=el("div",{class:"card"},el("div",{class:"stats stats3"},statEl("Distance",r.dist?fr(r.dist,r.dist%1?1:0):"—","km"),statEl("Dénivelé",fmtInt(r.dplus||0),"m"),
     res?statEl("Réalisé",PREDICT.fmt(res.sec)):p?statEl("Théorique",PREDICT.fmt(p.sec)):null));
   if(p&&!res)card.append(el("p",{class:"card-meta",text:nb("Fourchette "+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+", d'après tes références sur route.")}));
   if(res)card.append(el("p",{class:"card-meta",text:nb([res.score?"Score UTMB "+res.score:"",res.rank||"",p?(res.sec>p.sec?"+":"")+Math.round((res.sec/p.sec-1)*100)+" % vs théorique":"",res.gi&&res.gi!=="Aucun souci"?res.gi:""].filter(Boolean).join(" · "))}));
   host.append(card);
-  if(g0&&!r.hidden){const g=el("div",{class:"group"},cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmtLong(g0.a)}),cellEl({glyph:ico("flag","c-race"),title:"Objectif B",value:PREDICT.fmtLong(g0.b)}));
-    if(g0.c)g.append(cellEl({glyph:ico("flag"),title:"Objectif C",value:String(g0.c)}));g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
+  if(g0&&!r.hidden){const g=el("div",{class:"group"},cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmt(g0.a)}),cellEl({glyph:ico("flag","c-race"),title:"Objectif B",value:PREDICT.fmt(g0.b)}));
+    if(g0.c)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif C",value:String(g0.c)}));g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
     host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
   if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)host.append(bannerEl(tp.ok?"good":"info","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+". "+(tp.advice||"")))}
   const act=el("div",{class:"group"});
