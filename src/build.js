@@ -82,7 +82,8 @@ function ics(mode){
     const st=where==="p"?sp0:st0,sp=where?st:sp0;
     const w=st.week;
     const summary=st.short+(st.dur&&st.dur!=="—"&&!st.short.includes(st.dur)&&st.kind!=="race"?" ("+st.dur+")":"");
-    let desc=where?(where==="t"?"À Tarbes (semaine école) : ":"À Périgueux (semaine entreprise) : ")+st.text:(st.text===sp.text?st.text:"Tarbes : "+st.text+"\n\nPérigueux : "+sp.text);
+    const SITE_LONG={t:"Tarbes (école)",p:"Périgueux (entreprise)",v:"Vacances (maison)",r:"La Réunion (séjour)",c:"Corse (course)"};
+    let desc=where?(SITE_LONG[where]||where)+" : "+st.text:(st.text===sp.text?st.text:"Tarbes : "+st.text+"\n\nPérigueux : "+sp.text);
     if(st.note)desc+="\n\n"+st.note;
     {const rr=mode==="race"&&P.RACES.find(x=>x[0]===k);if(rr&&rr[5])desc+="\n\nInscription ("+rr[6]+") : "+rr[5]}
     const hh=Math.round(w[3]*60/5)*5;

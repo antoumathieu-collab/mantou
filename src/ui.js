@@ -55,9 +55,18 @@ function kindInfo(s){
   if(s.kind==="hard")return{tile:"tile-quality",icon:"bolt",label:"Qualité",c:"var(--quality-fill)",soft:"var(--quality-soft)",tint:"var(--quality)",pill:"quality"};
   if(s.kind==="gym")return{tile:"tile-gym",icon:s.home?"home":"dumbbell",label:s.withRun?"Footing · renfo":"Salle · renfo",c:"var(--gym-fill)",soft:"var(--gym-soft)",tint:"var(--gym)",pill:"gym"};
   if(s.kind==="rest")return{tile:"tile-rest",icon:"moon",label:"Repos",c:"var(--rest-fill)",soft:"var(--rest-soft)",tint:"var(--label-2)",pill:"neutral"};
+  if(s.sport==="rando")return{tile:"tile-tarbes",icon:"mountain",label:"Randonnée",c:"var(--tarbes-fill)",soft:"var(--tarbes-soft)",tint:"var(--tarbes)",pill:"tarbes"};
+  if(s.daySpec==="TRAIL")return{tile:"tile-endurance",icon:"mountain",label:"Trail",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
   const long=/Sortie longue/.test(s.title);
   return{tile:"tile-endurance",icon:long?"mountain":"run",label:long?"Sortie longue":/Veille/.test(s.title)?"Veille de course":/récup/i.test(s.title)?"Récupération":"Endurance",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
 }
+/* Style par lieu (une couleur = un sens) : Tarbes indigo, Périgueux brun, vacances neutre, La Réunion et Corse violet course */
+const SITE_STYLE={t:{pill:"tarbes",tile:"tile-tarbes",icon:"mountain",fill:"--tarbes-fill",tint:"--tarbes"},
+ p:{pill:"perigueux",tile:"tile-perigueux",icon:"pin",fill:"--perigueux-fill",tint:"--perigueux"},
+ v:{pill:"neutral",tile:"tile-accent",icon:"home",fill:"--label-3",tint:"--accent"},
+ r:{pill:"race",tile:"tile-race",icon:"mountain",fill:"--race-fill",tint:"--race"},
+ c:{pill:"race",tile:"tile-race",icon:"flag",fill:"--race-fill",tint:"--race"}};
+const siteStyle=x=>SITE_STYLE[x]||SITE_STYLE.p;
 const sessTitle=s=>s.head||s.title;
 const sessMeta=(s,date,withSite)=>[s.dur&&s.dur!=="—"&&s.kind!=="race"?s.dur:"",s.zone||"",s.dplusTarget?"~"+fmtInt(s.dplusTarget)+" m D+":"",withSite?SITE[siteFor(date)]:""].filter(Boolean).join(" · ");
 const isDone=k=>!!(logs[k]&&logs[k].done);
@@ -214,7 +223,7 @@ function renderHome(){
   _pmc=null;
   [renderGoalCard,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
 }
-const MILES=[["2027-01-16","Nocturne","Lions Nocturne"],["2027-03-28","Aquaterra","Aquaterra"],["2027-05-29","Hautacam","Hautacam"]];
+const MILES=[["2027-02-21","Brassac","Grand-Brassac"],["2027-03-13","Écoliers","Trail des Écoliers"],["2027-05-08","PGT","Périgord Grand Trail"],["2027-05-29","Hautacam","Hautacam · jalon"],["2027-06-12","Marquisat","Marquisat · contrôlé"]];
 function renderGoalCard(){
   const box=document.getElementById("home-goal");if(!box)return;box.innerHTML="";
   const a=parse(SEASON_START),b=parse(PLAN.OBJ_DATE);const pos=d=>Math.max(0,Math.min(100,(d-a)/(b-a)*100));
@@ -228,7 +237,10 @@ function renderGoalCard(){
     el("p",{class:"card-meta obj-meta num",text:nb(dayShort(parse(target))+" "+target.slice(0,4)+" · "+fr(ri.dist,ri.dist%1?1:0)+" km · "+fmtInt(ri.dplus||0)+" m D+")}));
   const road=el("div",{class:"road","aria-hidden":"true"},el("div",{class:"track"}));
   const now=pos(TODAY);const done=el("div",{class:"done"});done.style.width=now+"%";road.append(done);
-  MILES.forEach(m=>{const p=pos(parse(m[0]));const cp=el("div",{class:"cp"+(m[0]<iso(TODAY)?" past":"")});cp.style.left=p+"%";road.append(cp);const l=el("span",{class:"lbl",text:m[1]});l.style.left=p+"%";road.append(l)});
+  {const nextM=MILES.find(m=>m[0]>=iso(TODAY));
+   MILES.forEach(m=>{const p=pos(parse(m[0]));const cp=el("div",{class:"cp"+(m[0]<iso(TODAY)?" past":"")});cp.style.left=p+"%";road.append(cp);
+     /* étiquettes : le prochain jalon et le Hautacam (jalon de décision), pour éviter qu'elles se chevauchent */
+     if(m===nextM||m[0]==="2027-05-29"){const l=el("span",{class:"lbl",text:m[1]});l.style.left=p+"%";road.append(l)}})}
   {const g=el("div",{class:"cp goal"});g.style.left="100%";road.append(g)}
   {const nw=el("div",{class:"now"});nw.style.left=now+"%";road.append(nw)}
   card.append(top,road);
@@ -299,7 +311,7 @@ function renderWeekCard(){
     b.onclick=()=>{if(x.s&&x.s.kind!=="rest")openSeance(x.d);else{selected=x.d;location.hash="#planning"}};days.append(b)});
   card.append(days);
   const site=siteFor(TODAY);
-  box.append(sectionEl("Cette semaine",{more:el("span",{class:"pill "+(site==="t"?"tarbes":"perigueux")},ico(site==="t"?"mountain":"pin"),SITE[site]+" · "+W.w[2].replace(/ \(.*\)/,"")),kids:[card]}));
+  box.append(sectionEl("Cette semaine",{more:el("span",{class:"pill "+siteStyle(site).pill},ico(siteStyle(site).icon),SITE[site]+" · "+W.w[2].replace(/ \(.*\)/,"")),kids:[card]}));
 }
 function lateSessions(){const late=[];for(let i=1;i<=6;i++){const dd=addDays(TODAY,-i);const s=effSession(dd);if(s&&(s.run||s.kind==="gym")&&!isDone(iso(dd))&&!extrasOf(iso(dd)).some(([k,v])=>actSec(k,v)>=1200))late.push([dd,s])}return late}
 function renderLate(){
@@ -391,7 +403,7 @@ function renderSeance(date){
   const ki=kindInfo(s);const w=s.week;const sp=siteFor(date);
   const pills=el("div",{class:"pills"},el("span",{class:"pill "+ki.pill},ico(ki.icon),ki.label));
   if(s.dur&&s.dur!=="—"&&s.kind!=="race")pills.append(el("span",{class:"pill neutral num",text:nb(s.dur)}));
-  pills.append(el("span",{class:"pill "+(sp==="t"?"tarbes":"perigueux"),text:SITE[sp]}),el("span",{class:"pill neutral",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}));
+  pills.append(el("span",{class:"pill "+siteStyle(sp).pill,text:SITE[sp]}),el("span",{class:"pill neutral",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}));
   if(isDone(k))pills.append(el("span",{class:"pill accent"},ico("check"),"Faite"));
   host.append(pills);
   const top=el("div",{class:"card"});
@@ -537,6 +549,8 @@ function renderPlanning(){
     if(k===iso(TODAY))b.classList.add("today");if(k===iso(selected))b.classList.add("sel");
     g.append(b);
   }
+  {const L=document.getElementById("cal-sites");if(L){L.innerHTML="";const seen=[...new Set([...Array(days)].map((_,i)=>siteFor(new Date(Date.UTC(view.y,view.m,i+1)))))];
+    seen.forEach(x=>L.append(el("span",{},el("i",{class:"dot",style:"--c:var("+siteStyle(x).fill+")"}),SITE[x]||x)))}}
   document.getElementById("prev").disabled=!(first>FIRST);
   document.getElementById("next").disabled=!(new Date(Date.UTC(view.y,view.m+1,1))<=LAST);
   document.getElementById("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderPlanning()};
@@ -553,7 +567,7 @@ function renderCalWeek(){
   const sub=el("div",{class:"group",style:"background:var(--surface-2)"},mk(mon,"cette semaine"),mk(addDays(mon,7),"la semaine suivante"));
   const keep=el("button",{type:"button",class:"btn small tinted",text:"Garder ce jour off toutes les semaines",onclick:()=>{restDays={def:restDowFor(iso(mon))};store.setJson("restDays",restDays);uploadIcs();toast("Jour off enregistré pour toutes les semaines.");renderPlanning()}});
   body.append(sub,keep);
-  const d=el("details",{class:"cell-d"},el("summary",{class:"cell has-icon"},el("span",{class:"icon-tile "+(siteFor(mon)==="t"?"tile-tarbes":"tile-perigueux")},ico("calendar")),el("div",{class:"cell-body"},el("span",{class:"cell-title",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}),el("span",{class:"cell-sub num",text:nb(fmtH(PLAN.weekHrs(w))+" de course · "+fmtInt(w[4])+" m D+ · "+SITE[siteFor(mon)])}))),body);
+  const d=el("details",{class:"cell-d"},el("summary",{class:"cell has-icon"},el("span",{class:"icon-tile "+siteStyle(siteFor(mon)).tile},ico("calendar")),el("div",{class:"cell-body"},el("span",{class:"cell-title",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}),el("span",{class:"cell-sub num",text:nb(fmtH(PLAN.weekHrs(w))+(siteFor(mon)==="r"?" sur les pieds · ":" de course · ")+fmtInt(w[4])+" m D+ · "+SITE[siteFor(mon)])}))),body);
   g.append(d);box.append(g);
 }
 function renderSelectedDay(){
@@ -636,9 +650,19 @@ function raceCell(r){
   const d=parse(r.date);const past=d<TODAY;const n=daysTo(r.date);
   const tile=el("span",{class:"date-tile"},el("small",{text:MABR[d.getUTCMonth()].replace(".","")}),el("b",{text:String(d.getUTCDate())}));
   const c=el("a",{class:"cell link"+(r.hidden?" race-off":""),href:"#course",onclick:e=>{e.preventDefault();openCourse(r.date)}},tile,el("div",{class:"cell-body"},el("span",{class:"cell-title wrap",text:shortRace(r.name)}),
-    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?(raceResults[r.date]?" · "+PREDICT.fmt(raceResults[r.date].sec):" · courue"):" · "+jx(n))+(r.hidden?" · retirée":""))})),
+    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?(raceResults[r.date]?" · "+PREDICT.fmt(raceResults[r.date].sec):" · courue"):" · "+jx(n))+(r.hidden?" · retirée":"")+({jalon:" · jalon",ctrl:" · contrôlée"}[(RACES.find(x=>x[0]===r.date)||[])[7]]||""))})),
     el("span",{class:"pill "+((r.prio||"C")==="C"?"neutral":"race"),text:r.prio||"C"}));
   return c;
+}
+/* Mode du RT100K (jalon du Hautacam) : affichage et choix manuel */
+function modeSection(){
+  const m=rtMode();const man=(raceEdits[PLAN.OBJ_DATE]||{}).mode;
+  const seg=el("div",{class:"seg",role:"radiogroup","aria-label":"Mode du RT100K"});
+  [["","Auto"],["perf","Performance"],["finish","Finish solide"]].forEach(([k,t])=>seg.append(el("button",{type:"button",role:"radio","aria-pressed":String((man||"")===k),"aria-checked":String((man||"")===k),text:t,onclick:()=>{
+    raceEdits[PLAN.OBJ_DATE]=Object.assign({},raceEdits[PLAN.OBJ_DATE]);if(k)raceEdits[PLAN.OBJ_DATE].mode=k;else delete raceEdits[PLAN.OBJ_DATE].mode;saveRaces();uploadIcs();show()}})));
+  const g=el("div",{class:"group"});
+  ["perf","finish"].forEach(k=>{const M=RT_MODES[k];g.append(cellEl({glyph:ico(m===k?"check-circle":"circle",m===k?"ok":"no"),title:M.label+" · "+M.goals,sub:M.allure+" Nutrition : "+M.nutri,wrap:true}))});
+  return sectionEl("Mode de course",{small:true,kids:[m?bannerEl("good",RT_MODES[m].label+(man?" (choisi par toi)":" (décidé au Hautacam)"),RT_MODES[m].card):bannerEl("info","Pas encore décidé",RT_MODE_PENDING),el("div",{style:"margin:12px 0"},seg),g],footer:"Auto : performance si Hautacam ≤ 7 h 30 sans douleur ≥ 2/3 dans les 2 semaines d'avant, sinon finish solide. Tu peux changer de mode."});
 }
 /* Fiche course (page poussée) */
 function renderCourse(date){
@@ -651,9 +675,14 @@ function renderCourse(date){
   if(p&&!res)card.append(el("p",{class:"card-meta",text:nb("Fourchette "+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+", d'après tes références sur route.")}));
   if(res)card.append(el("p",{class:"card-meta",text:nb([res.score?"Score UTMB "+res.score:"",res.rank||"",p?(res.sec>p.sec?"+":"")+Math.round((res.sec/p.sec-1)*100)+" % vs théorique":"",res.gi&&res.gi!=="Aucun souci"?res.gi:""].filter(Boolean).join(" · "))}));
   host.append(card);
-  if(g0&&!r.hidden){const g=el("div",{class:"group"},cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmt(g0.a)}),cellEl({glyph:ico("flag","c-race"),title:"Objectif B",value:PREDICT.fmt(g0.b)}));
-    if(g0.c)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif C",value:String(g0.c)}));g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
-    host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
+  if(g0&&!r.hidden){const g=el("div",{class:"group"});
+    if(!g0.ctrl)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmt(g0.a)}));
+    g.append(cellEl({glyph:ico("flag","c-race"),title:g0.ctrl?"Objectif (en contrôle)":"Objectif B",value:PREDICT.fmt(g0.b)}));
+    if(g0.c)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif C",value:String(g0.c)}));
+    if(g0.idx)g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
+    host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.ctrl?"Course en contrôle : seul l'objectif B compte, l'effort réel est pour le Hautacam.":g0.jalon?"Jalon de décision : ton temps ici fixe le mode du RT100K.":g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
+  if(r.date===PLAN.OBJ_DATE)host.append(modeSection());
+  {const rr=RACES.find(x=>x[0]===r.date);if(rr&&rr[7]==="ctrl")host.append(bannerEl("info","Sortie contrôlée","Pas de chrono : sous 170 bpm, marche dans les raidards, finis en réserve."))}
   if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)host.append(bannerEl(tp.ok?"good":"info","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+". "+(tp.advice||"")))}
   const act=el("div",{class:"group"});
   if(r.dist&&!r.hidden&&!past)act.append(cellEl({glyph:ico("flag"),title:"Stratégie de course",href:"#strategie",onclick:()=>{stratRace=r.date;store.set("stratRace",r.date)}}),cellEl({glyph:ico("fork"),title:"Plan de nutrition",href:"#calcul",onclick:()=>presetFromRace(r.date)}));
@@ -802,6 +831,7 @@ function renderStrategy(){
     hero.append(el("p",{class:"card-meta",text:"Tu pars sur B. Tu ne vises A qu'après la moitié, si tout va bien. C est ta limite pour finir sans te blesser."}))}
   else hero.append(el("p",{class:"card-meta",text:"Ajoute une référence sur route (séance à fond avec distance) pour obtenir des objectifs de temps."}));
   box.append(hero);
+  if(ri.date===PLAN.OBJ_DATE){const m=rtMode();box.append(bannerEl(m?"good":"info",m?"Mode "+RT_MODES[m].label.toLowerCase():"Mode à décider au Hautacam",m?RT_MODES[m].goals+". "+RT_MODES[m].allure:RT_MODE_PENDING))}
   {const tp=taperFor(ri);if(tp&&!tp.far)box.append(bannerEl(tp.ok?"good":"warn","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+" (course "+(ri.prio||"C")+"). "+tp.advice));
     else if(tp&&tp.far)box.append(el("p",{class:"section-footer",text:"Fraîcheur : l'estimation sera fiable à moins de 8 semaines de la course. Cible +"+tp.tg.lo+" à +"+tp.tg.hi+"."}))}
   {const g=el("div",{class:"group"});S.phases.forEach(([ph,t])=>g.append(cellEl({title:ph,sub:t,wrap:true})));box.append(sectionEl("Le déroulé",{small:true,kids:[g]}))}
@@ -895,7 +925,7 @@ const GRAPHS=[
       chart:{type:"bar",label:"Plus longue sortie par semaine",yFmt:v=>Math.round(v/60)+" h",x1:pp==="saison"?parse(PLAN.OBJ_DATE):null,
         series:[{name:"Plus longue",color:"var(--endurance-fill)",points:W.filter(w=>w.long>0).map(w=>({x:w.x,y:w.long/60,dim:w.current,tip:fmtHM(w.long)}))},{name:"Palier",plan:true,step:true,points:plan.map(w=>({x:parse(PRO.shift(w[1],3)),y:slMinOf(w),tip:fmtHM(slMinOf(w)*60)}))}]},
       sentence:S?S.text:"",
-      about:"La plus longue sortie de chaque semaine (courses exclues), et en pointillé les paliers du plan : 2 h 45 mi-janvier, 3 h 30 en février, 5 h en avril-mai, 6 h de nuit en juin. C'est elle qui compte le plus pour tenir 69 km. En « Saison », la courbe montre toute la montée jusqu'à Corte."}}},
+      about:"La plus longue sortie de chaque semaine (courses exclues), et en pointillé les paliers du plan : 2 h 15 à Noël, 3 h 15 mi-février, 3 h 45 fin mars, randonnées de 5-6 h 30 à La Réunion, 5 h de nuit en mai, 6 h de nuit le 19 juin. C'est elle qui compte le plus pour tenir 69 km. En « Saison », la courbe montre toute la montée jusqu'à Corte."}}},
  {id:"dplus",title:"Dénivelé",icon:"mountain",color:"var(--m-dplus)",tint:"var(--tarbes)",
   sum(M){const W=weeklySeries(PRO.shift(iso(TODAY),-83));return{val:fmtInt(M.dp4.real||0),unit:" m",sub:"par semaine · plan "+fmtInt(M.dp4.plan||0)+" m",spark:W.map(w=>w.dp)}},
   detail(pp,M){const W=weeklySeries(periodFrom(pp));const full=W.filter(w=>!w.current);const pl=full.map(w=>planW(w.mon)).filter(Boolean);const S=M.sentences.find(x=>x.id==="dp");
@@ -903,7 +933,7 @@ const GRAPHS=[
       chart:{type:"bar",label:"Dénivelé positif par semaine",yFmt:v=>fmtInt(v)+" m",yW:44,
         series:[{name:"D+",color:"var(--m-dplus)",points:W.map(w=>({x:w.x,y:w.dp,dim:w.current,tip:fmtInt(w.dp)+" m"}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=planW(w.mon);return p?{x:w.x,y:p[4],tip:fmtInt(p[4])+" m prévus"}:null}).filter(Boolean)}]},
       sentence:S?S.text:"Le RT100K, c'est 57 m de D+ par km : chaque côte compte.",
-      about:"Dénivelé positif cumulé par semaine. Le RT100K fait 3 950 m pour 69 km (108 km-effort). Cibles : 1 500 m par semaine au bloc Côtes, 2 500 à 3 000 m au bloc Spécifique."}}}
+      about:"Dénivelé positif cumulé par semaine. Le RT100K fait 3 950 m pour 69 km (108 km-effort). Cibles : 1 400-1 800 m par semaine au bloc Côtes (8 h maximum), 2 500-3 000 m à La Réunion et au bloc Spécifique."}}}
 ];
 function sparkSvg(vals,color){
   const v=vals.filter(x=>x!=null&&isFinite(x));const s=document.createElementNS(SVGNS,"svg");s.setAttribute("class","spark");s.setAttribute("viewBox","0 0 96 40");s.setAttribute("aria-hidden","true");
@@ -991,6 +1021,9 @@ function renderReglages(){
     off.onchange=()=>{restDays={def:+off.value};store.setJson("restDays",restDays);uploadIcs();toast("Jour off : "+DOW_FR[+off.value].toLowerCase()+".")};
     const sw=el("input",{type:"checkbox",class:"switch",id:"rg-home"});sw.checked=store.get("gymDefault","salle")==="maison";sw.onchange=()=>{store.set("gymDefault",sw.checked?"maison":"salle");homeDays={};store.setJson("homeDays",homeDays);uploadIcs()};
     const st=el("select",{id:"rg-site",class:"menu"},el("option",{value:"t",text:"Tarbes"}),el("option",{value:"p",text:"Périgueux"}));st.value=site;st.onchange=()=>{site=st.value;store.set("site",site);uploadIcs()};
+    const mr=el("input",{type:"checkbox",class:"switch",id:"rg-morning"});mr.checked=store.get("morningRun","1")!=="0";
+    mr.onchange=()=>{store.set("morningRun",mr.checked?"1":"0");PLAN.setOpt({morningRun:mr.checked});_M=null;uploadIcs();toast(mr.checked?"Footing du matin remis au pic (mai-juin).":"Footing du matin retiré : le pic redescend vers 10 h 45.")};
+    g.append(el("label",{class:"cell",for:"rg-morning"},el("span",{class:"cell-body"},el("span",{class:"cell-title",text:"Footing du matin au pic"}),el("span",{class:"cell-sub",text:"Mercredis du bloc 4 : 45 min avant les cours"})),mr));
     g.append(el("label",{class:"cell",for:"rg-off"},el("span",{class:"cell-body cell-title",text:"Jour off"}),off),el("label",{class:"cell",for:"rg-home"},el("span",{class:"cell-body cell-title",text:"Version maison par défaut"}),sw),el("label",{class:"cell",for:"rg-site"},el("span",{class:"cell-body cell-title",text:"Lieu hors alternance"}),st));
   }
   renderBlocks();
@@ -1015,13 +1048,13 @@ function icsInto(box){
 function renderBlocks(){
   const box=document.getElementById("alt-box");if(!box)return;box.innerHTML="";
   const g=el("div",{class:"group",style:"margin-top:var(--s-3)"});
-  [...blocks].sort((x,y)=>x.from<y.from?-1:1).forEach(b=>{const c=cellEl({tile:b.site==="t"?"tile-tarbes":"tile-perigueux",icon:b.site==="t"?"mountain":"pin",title:SITE[b.site],sub:shortDate(parse(b.from))+" → "+shortDate(parse(b.to))+" "+b.to.slice(0,4)});
-    c.append(el("button",{type:"button",class:"del","aria-label":"Supprimer la période du "+b.from,text:"Supprimer",onclick:()=>{blocks=blocks.filter(x=>x!==b);saveBlocks();renderBlocks()}}));g.append(c)});
+  [...blocks].sort((x,y)=>x.from<y.from?-1:1).forEach(b=>{const c=cellEl({tile:siteStyle(b.site).tile,icon:siteStyle(b.site).icon,title:SITE[b.site]||b.site,sub:shortDate(parse(b.from))+" → "+shortDate(parse(b.to))+" "+b.to.slice(0,4)});
+    c.append(el("button",{type:"button",class:"del","aria-label":"Supprimer la période du "+b.from,text:"Supprimer",onclick:()=>{blocks=blocks.filter(x=>x!==b);saveBlocks();store.set("blocksSeed","user");renderBlocks()}}));g.append(c)});
   const fr0=el("input",{type:"date",id:"alt-from",required:"required"}),to=el("input",{type:"date",id:"alt-to",required:"required"});
-  const sp=el("select",{id:"alt-site",class:"menu"},el("option",{value:"t",text:"Tarbes"}),el("option",{value:"p",text:"Périgueux"}));
+  const sp=el("select",{id:"alt-site",class:"menu"},...Object.entries(SITE).map(([k,t])=>el("option",{value:k,text:t})));
   const f=el("form",{class:"group",style:"margin-top:var(--s-3)"},el("label",{class:"cell",for:"alt-from"},el("span",{class:"cell-body cell-title",text:"Du"}),fr0),el("label",{class:"cell",for:"alt-to"},el("span",{class:"cell-body cell-title",text:"Au"}),to),el("label",{class:"cell",for:"alt-site"},el("span",{class:"cell-body cell-title",text:"Lieu"}),sp),el("button",{class:"cell",type:"submit"},el("span",{class:"cell-body cell-title c-accent",text:"Ajouter la période"})));
-  f.onsubmit=e=>{e.preventDefault();if(!fr0.value||!to.value||to.value<fr0.value)return;blocks.push({from:fr0.value,to:to.value,site:sp.value});saveBlocks();renderBlocks()};
-  box.append(el("div",{class:"section-header small",style:"margin-top:var(--s-4)"},el("h2",{text:"Périodes d'alternance"})),g,f,el("p",{class:"section-footer",text:"Chaque séance prend la version du lieu : Tarbes (montagne) ou Périgueux (volume)."}));
+  f.onsubmit=e=>{e.preventDefault();if(!fr0.value||!to.value||to.value<fr0.value)return;blocks.push({from:fr0.value,to:to.value,site:sp.value});saveBlocks();store.set("blocksSeed","user");renderBlocks()};
+  box.append(el("div",{class:"section-header small",style:"margin-top:var(--s-4)"},el("h2",{text:"Lieux de la saison"})),g,f,el("p",{class:"section-footer",text:"Chaque séance prend la version du lieu : Tarbes (montagne), Périgueux (volume), vacances, La Réunion, Corse."}));
 }
 function renderWeightList(){
   const box=document.getElementById("w-list");if(!box)return;box.innerHTML="";

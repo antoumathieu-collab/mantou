@@ -739,6 +739,8 @@ a.sumcard:active{opacity:.7}
 .cell input[type=time]{flex:0 1 auto;width:auto}
 .stats3{grid-template-columns:repeat(3,minmax(0,1fr))}.stats3 .stat b{font-size:20px;line-height:26px;white-space:nowrap}.stats3 .stat b small{font-size:13px}
 .cell .ico.c-accent{color:var(--accent)}.cell .ico.c-race{color:var(--race)}.cell .ico.c-tarbes{color:var(--tarbes)}.cell .ico.c-quality{color:var(--quality)}.cell .ico.ok{color:var(--accent)}.cell .ico.no{color:var(--label-4)}
+.cal .day.site-v{--sc:var(--label-3)} .cal .day.site-r,.cal .day.site-c{--sc:var(--race-fill)}
+.cal .day.site-v::before,.cal .day.site-r::before,.cal .day.site-c::before{content:"";position:absolute;left:6px;right:6px;bottom:0;height:2px;border-radius:1px;background:var(--sc);opacity:.3}
 
 </style>
 </head>
@@ -811,7 +813,7 @@ a.sumcard:active{opacity:.7}
       <div class="cal-head"><h2 id="month"></h2><div class="navs"><button class="icon-btn" type="button" id="prev" aria-label="Mois précédent"><svg class="ico"><use href="#i-back"/></svg></button><button class="icon-btn" type="button" id="next" aria-label="Mois suivant"><svg class="ico"><use href="#i-fwd"/></svg></button></div></div>
       <div class="cal" id="grid"></div>
       <div class="legend-inline"><span><i class="dot" style="--c:var(--quality-fill)"></i>Qualité</span><span><i class="dot" style="--c:var(--endurance-fill)"></i>Endurance</span><span><i class="dot" style="--c:var(--gym-fill)"></i>Salle</span><span><i class="dot" style="--c:var(--race-fill)"></i>Course</span></div>
-      <div class="legend-inline"><span><i class="dot" style="--c:var(--tarbes-fill)"></i>Tarbes</span><span><i class="dot" style="--c:var(--perigueux-fill)"></i>Périgueux</span></div>
+      <div class="legend-inline" id="cal-sites"></div>
     </div>
     <div id="card" aria-live="polite"></div>
   </section>
@@ -1034,7 +1036,7 @@ a.sumcard:active{opacity:.7}
 
 <nav class="tabbar" id="nav-main" aria-label="Navigation principale"></nav>
 
-<script>const IS_PWA=true;const APP_VERSION="37";</script>
+<script>const IS_PWA=true;const APP_VERSION="38";</script>
 <script>
 const PLAN=(function(){
 const BASE=[
@@ -1047,35 +1049,49 @@ const BASE=[
 [7,"2026-11-30","Base (révisions)",5.5,800,"3 × 8 min seuil, récup 2'","SL 2 h 15","1 h 15 Z2"],
 [8,"2026-12-07","Base (révisions)",5.5,900,"6 × 3 min en côte, récup en descente","SL 2 h 15 tôt le matin","1 h 15 Z2 tôt le matin"],
 [9,"2026-12-14","Allégée (DS)",5,500,"8 × 30 s vifs en côte","SL 1 h 45","1 h 15 Z2"],
-[10,"2026-12-21","Fondation",6.25,600,"6 × 3 min en côte, récup en descente","SL 2 h","1 h Z2","8 × 3 min en côte, récup en descente"],
-[11,"2026-12-28","Fondation",6.75,700,"3 × 10 min seuil, récup 2'","SL 2 h 15","1 h Z2","4 × 10 min seuil, récup 2'"],
-[12,"2027-01-04","Fondation",7.9,800,"5 × 1 km à 4'00, récup 1'30","SL 2 h 45","1 h 15 Z2","7 × 1 km à 4'00, récup 1'30"],
-[13,"2027-01-11","Allégée + course",5.25,1000,"3 × 5 min à allure course","RACE:Trail des Lions Nocturne, Grande Nocturne 25 km|Checkpoint 1 · Plauzat (63), près de Clermont-Ferrand, samedi 16 janvier, départ vers 17 h 45 (horaire 2026) : 25 km, 900 m D+, de nuit. Course UTMB Index (20K). Objectif A 2 h 35, B 2 h 45. Frontale puissante + piles de rechange, couches chaudes. Départ en Z3, marche dans les raidards, dernier tiers à fond. 30-40 g de glucides par heure. Repas de midi riche en glucides, collation légère vers 15 h.","Repos"],
-[14,"2027-01-18","Récup",5.75,700,"EASY:Footing 1 h Z2, pas de qualité","SL 2 h 15","1 h 30 Z2"],
-[15,"2027-01-25","Volume",9.25,1100,"4 × 8 min seuil, récup 2'","SL 3 h","1 h 30 Z2","5 × 8 min seuil, récup 2'"],
-[16,"2027-02-01","Volume",9.75,1200,"6 × 3 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2","8 × 3 min en côte, récup en descente"],
-[17,"2027-02-08","Volume",10,1300,"6 × 4 min en côte, récup en descente","SL 3 h 30","1 h 30 Z2","8 × 4 min en côte, récup en descente"],
-[18,"2027-02-15","Volume",8.25,1200,"3 × 12 min seuil, récup 3'","Sortie 1 h 15 Z2","RACE:Hivernal Trail de Grand Brassac, 20 km|Course de préparation (non indexée) · Grand Brassac (24), 20 km, 495 m D+. À courir en contrôle, Z3 au maximum, comme une grosse sortie : pas d'objectif de temps, on garde les jambes pour la suite du bloc.","4 × 12 min seuil, récup 3'"],
-[19,"2027-02-22","Côtes et montagne",7,1400,"5 × 5 min de marche rapide en côte raide, avec bâtons","SL 3 h en montagne avec bâtons, dont 4 × 5 min de marche rapide dans la plus longue montée","1 h 30 Z2"],
-[20,"2027-03-01","Côtes et montagne",8.5,1600,"Côte test : 15-20 min à fond, régulier","SL 3 h 30 en montagne avec bâtons","1 h 45 Z2"],
-[21,"2027-03-08","Côtes et montagne",9,1800,"4 × 10 min de marche rapide avec bâtons, pente 20-30 %","SL 3 h 45 en montagne, 30 min de descente technique à la fin","2 h Z2 (enchaînement)"],
-[22,"2027-03-15","Côtes et montagne",9.25,2000,"Côte test (2e passage), puis 2 × 10 min seuil en montée","SL 4 h en montagne avec bâtons","2 h Z2 (enchaînement)"],
-[23,"2027-03-22","Allégée + course",6.5,2000,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Aquaterra, la Puydomoise 50 km|Checkpoint 2 · Bort-les-Orgues (19), dimanche 28 mars : la Puydomoise, 50 km, 2 000 m D+ (≈ 70 km-effort), heure de départ à confirmer. Course UTMB Index (50K) : valide le bloc développement et fait le palier vers les 69 km du RT100K. Objectif A 6 h 30, B 7 h 00. Départ prudent (Z2-Z3) jusqu'au km 30, marche dans les raidards, puis relance. 50-60 g de glucides par heure dès la 1re heure."],
-[24,"2027-03-29","Récup",7,1000,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[25,"2027-04-05","Durée",11,1400,"5 × 6 min en côte","SL 3 h 30","2 h Z2","7 × 6 min en côte, récup en descente"],
-[26,"2027-04-12","Durée",12,1600,"3 × 15 min seuil, récup 3'","SL 4 h 15","2 h 15 Z2 (enchaînement)","3 × 15 min seuil, récup 3', puis 6 × 30 s vifs"],
-[27,"2027-04-19","Durée",12.75,1800,"8 × 3 min en côte + descente rapide contrôlée","SL 4 h 45","2 h 30 Z2 (enchaînement)","10 × 3 min en côte + descente rapide contrôlée"],
-[28,"2027-04-26","Allégée",7.5,1200,"8 × 1 min en côte","SL 3 h","2 h 30 Z2"],
-[29,"2027-05-03","Durée",13,1800,"4 × 10 min seuil, récup 3'","SL 5 h, départ à 4 h du matin à la frontale","2 h 30 Z2 (enchaînement)","4 × 12 min seuil, récup 3'"],
-[30,"2027-05-10","Spécifique montagne",10.75,2600,"4 × 10 min seuil en montée","SL 5 h en montagne avec bâtons","2 h 30 Z2 (enchaînement)"],
-[31,"2027-05-17","Spécifique (choc)",11.25,3000,"5 × 8 min de marche rapide avec bâtons, pente 20-30 %","SL 5 h 30 en montagne, 70 g de glucides par heure","2 h 30 Z2 (enchaînement)"],
-[32,"2027-05-24","Allégée + course",7,3000,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Checkpoint 3 · Course UTMB Index (50K) · Objectif A 7 h 15, B 7 h 30 · Beaucens (65), 45 km, environ 2 700 m D+. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons. Valide le bloc montagne.","Repos"],
-[33,"2027-05-31","Récup",7.5,1200,"EASY:Footing 1 h Z2, pas de qualité","SL 3 h","2 h Z2"],
-[34,"2027-06-07","Spécifique (choc)",10.75,3000,"5 × 6 min en côte","SL 5 h en montagne avec tout le matériel et la nutrition de course (plan B : 4 h si le Hautacam a fait mal)","2 h 30 Z2 (enchaînement)"],
-[35,"2027-06-14","Spécifique (choc)",10.75,3000,"3 × 15 min seuil en montée","SL 6 h de nuit, départ à 2 h comme au RT100K","1 h 30 Z1"],
-[36,"2027-06-21","Affûtage",8,1500,"3 × 8 min seuil","SL 3 h, 1 000 m D+","1 h 30 Z2"],
+[10,"2026-12-21","Vacances · relance",6,600,"6 × 3 min en côte, récup en descente","SL 2 h","1 h Z2"],
+[11,"2026-12-28","Vacances · relance",6.5,700,"3 × 10 min seuil, récup 2'","SL 2 h 15","1 h 15 Z2"],
+[12,"2027-01-04","Consolidation",6.75,800,"5 × 1 km à 4'00, récup 1'30","SL 2 h 15","1 h Z2","6 × 1 km à 4'00, récup 1'30"],
+[13,"2027-01-11","Consolidation",7.25,900,"4 × 8 min seuil, récup 2'","SL 2 h 30","1 h Z2","5 × 8 min seuil, récup 2'"],
+[14,"2027-01-18","Consolidation",8.5,1000,"6 × 3 min en côte, récup en descente","SL 2 h 45","1 h 15 Z2","8 × 3 min en côte, récup en descente"],
+[15,"2027-01-25","Allégée",6,700,"8 × 1 min en côte","SL 2 h 15","1 h 15 Z2"],
+[16,"2027-02-01","Consolidation",9,1100,"3 × 12 min seuil, récup 3'","SL 3 h","1 h 15 Z2","4 × 12 min seuil, récup 3'"],
+[17,"2027-02-08","Consolidation",9.5,1200,"6 × 4 min en côte, récup en descente","SL 3 h 15","1 h 30 Z2","8 × 4 min en côte, récup en descente"],
+[18,"2027-02-15","Allégée + course",5,900,"3 × 5 min à allure course","40 min Z1 + 4 lignes droites","RACE:Hivernal Trail de Grand-Brassac, 20 km nocturne|Validation du bloc 1 · Grand-Brassac (24), dimanche 21 février (date 2027 à confirmer), 20 km de nuit, ~495 m D+. Course de préparation non indexée UTMB, en effort réel maîtrisé : départ en Z3, dernier tiers à fond. Frontale + piles. Objectif A 1 h 50, B 2 h 00."],
+[19,"2027-02-22","Côtes et montagne",7,1200,"EASY:Footing 1 h Z1","SL 3 h en montagne avec bâtons, dont 4 × 5 min de marche rapide dans la plus longue montée","1 h 15 Z2"],
+[20,"2027-03-01","Côtes et montagne",7.5,1500,"Côte test : 15-20 min à fond, régulier","SL 3 h 30 en montagne avec bâtons","1 h Z2"],
+[21,"2027-03-08","Allégée + course",5,1300,"3 × 5 min à allure course","RACE:Trail des Écoliers, 25 km|Validation du bloc 2 · Capvern (65), samedi 13 mars, 25 km, ~750-950 m D+. Course de préparation non indexée UTMB, en effort réel : départ en Z3, marche dans les raidards, relance dans les descentes. Objectif A 2 h 40, B 2 h 55.","Repos"],
+[22,"2027-03-15","Côtes et montagne",7.5,1500,"EASY:Footing 1 h Z1","SL 3 h 30 en montagne, 30 min de descente technique à la fin","1 h 15 Z2"],
+[23,"2027-03-22","Côtes et montagne",8,1800,"4 × 10 min de marche rapide avec bâtons, pente 20-30 %","SL 3 h 45 en montagne avec bâtons","1 h Z2 (enchaînement)"],
+[24,"2027-03-29","Allégée",5.5,900,"Côte test (2e passage) : 15-20 min à fond, régulier","SL 2 h 30 en montagne","1 h Z2"],
+[25,"2027-04-05","Durée (avant La Réunion)",7.9,1400,"3 × 12 min seuil, récup 3'","SL 3 h 30","1 h Z2","4 × 12 min seuil, récup 3'"],
+[26,"2027-04-12","Réunion · rando-trail",10.75,2500,"Footing de décalage 45 min","Grande randonnée 5 h, ~1 300 m D+","Randonnée de descente 1 h 30",null,[
+ "TRAVEL:Vol vers La Réunion|—|Voyage. Bois beaucoup, marche dans l'avion. Pas de course.",
+ "EASY:Footing de décalage|45 min|45 min Z1 sur terrain plat (bord de mer) pour dérouiller les jambes après le vol.",
+ "RANDO:Randonnée|2 h 30|~600 m D+, rythme facile avec bâtons. Repère le terrain : roches, racines, marches.",
+ "TRAIL:Trail facile|1 h|Z2 sur sentier vallonné, ~250 m D+. Marche dès que ça monte fort.",
+ "REST:Repos|—|Repos ou marche, baignade.",
+ "RANDO:Grande randonnée|5 h|~1 300 m D+ (ex. montée au Piton des Neiges depuis Cilaos), bâtons, 60-70 g de glucides par heure. Descente en pas courts sur terrain instable.",
+ "RANDO:Randonnée de descente|1 h 30|~1 000 m D- en descente technique contrôlée, pas courts, regard 3 m devant. Quadriceps : c'est la séance qui prépare les 3 913 m D- de Corte."]],
+[27,"2027-04-19","Réunion · rando-trail",11.5,3000,"Trail en côte 1 h 15","Grande journée 6 h 30, ~1 800 m D+","Vol retour",null,[
+ "REST:Repos|—|Repos complet après la semaine de randonnée.",
+ "TRAIL:Trail en côte|1 h 15|Z2, sentier qui monte, ~400 m D+, bâtons. Marche rapide dans les raidards.",
+ "RANDO:Randonnée technique|3 h|~900 m D+ et autant en descente, sentier technique (ex. sentier Scout ou Mafate), bâtons.",
+ "EASY:Footing|45 min|45 min Z1-Z2, terrain plat.",
+ "REST:Repos|—|Repos avant la grande journée.",
+ "RANDO:Grande journée|6 h 30|~1 800 m D+ (ex. traversée de Mafate), 70 g de glucides par heure, tout le matériel du RT100K. La sortie la plus spécifique du séjour.",
+ "TRAVEL:Vol retour|—|Vol de nuit vers la métropole. Pas de course aujourd'hui, marche et hydratation."]],
+[28,"2027-04-26","Récup (retour de La Réunion)",5,600,"EASY:Footing 45 min Z1","SL 2 h","1 h Z2"],
+[29,"2027-05-03","Allégée + course",4,1800,"3 × 5 min à allure course","RACE:Périgord Grand Trail – Trail des Bastides, 46 km|Checkpoint ~45 km · Lalinde (24), samedi 8 mai, 46 km, ~1 400 m D+, 12 jours après le retour de La Réunion. UTMB Index 50K en bonus. En contrôle, à l'allure du RT100K (Z2-Z3, marche dans les montées) : l'effort réel est pour le Hautacam. Test nutrition à 70 g/h. Objectif B 5 h 30 (A 5 h 10 seulement si tout va bien au km 30). Provisoire : remplacé par l'Ultra Trail Causses et Vallées 42 km (Cahors) si sa date tombe après le 26 avril.","Repos"],
+[30,"2027-05-10","Récup",6,1000,"EASY:Footing 1 h Z1","SL 3 h en montagne","1 h 30 Z2"],
+[31,"2027-05-17","Spécifique montagne",10.5,2800,"5 × 8 min de marche rapide avec bâtons, pente 20-30 %","SL 5 h de nuit, départ à 3 h à la frontale, 70 g de glucides par heure","1 h 30 Z2 (enchaînement)"],
+[32,"2027-05-24","Allégée + course",4,3200,"3 × 4 min à allure course","RACE:Trail du Hautacam, 45 km|Jalon de décision · Beaucens (65), samedi 29 mai, 45 km, ~2 700 m D+. Seule course UTMB Index (50K) du plan, en effort réel. Répétition générale du RT100K : même sac, mêmes produits (70 g/h), bâtons. Objectif A 7 h 00, B 7 h 30. Le résultat fixe le mode du RT100K : performance ou finish solide.","Repos"],
+[33,"2027-05-31","Récup",6,1000,"EASY:Footing 1 h Z1","SL 2 h 30","1 h 30 Z2"],
+[34,"2027-06-07","Spécifique montagne",9,2400,"5 × 6 min en côte","RACE:Trail du Marquisat, 25 km|Sortie contrôlée · Louey (65), ~samedi 12 juin (date à confirmer), 25 km, 800 m D+. PAS à fond : sous 170 bpm, marche dans les raidards, finis en réserve. Séance de qualité avant l'affûtage, pas un chrono. Le lendemain : 2 h 30 Z2 en enchaînement.","2 h 30 Z2 (enchaînement)"],
+[35,"2027-06-14","Spécifique (pic)",11.5,3000,"3 × 15 min seuil en montée","SL 6 h de nuit, départ à 2 h comme au RT100K","1 h 30 Z1"],
+[36,"2027-06-21","Affûtage",6.75,1500,"3 × 8 min seuil","SL 3 h, 1 000 m D+","1 h Z2"],
 [37,"2027-06-28","Affûtage",6,800,"4 × 4 min à allure course","SL 2 h","1 h Z2"],
-[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min à allure course (rappel court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte, 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h. Visé en performance : départ maîtrisé, relances dans les descentes, 60-80 g de glucides par heure.","Repos"],
+[38,"2027-07-05","Course (samedi 10)",3,300,"3 × 3 min à allure course (rappel court)","RACE:Restonica Trail by UTMB (RT100K), 69 km|Objectif de la saison · Corte (Corse), samedi 10 juillet, départ à 2 h, 69 km, 3 950 m D+ / 3 913 m D-, limite 19 h. Chaleur 26-31 °C l'après-midi, pierrier d'Alzu. Arrivée en Corse le 7 juillet. Mode fixé au Hautacam : performance (A 12 h 30, B 13 h 30) ou finish solide (A 13 h 30, B 14 h 30).","Repos"],
 [39,"2027-07-12","Récup après le RT100K",2,0,"EASY:Marche ou vélo léger 45 min","Marche libre","Repos"],
 [40,"2027-07-19","Reprise",3,200,"EASY:Footing 40 min Z1-Z2","Footing 1 h Z2","Repos"]
 ];
@@ -1096,13 +1112,14 @@ const EXT=[
 /* Courses du plan « avec courses » : date ISO, nom, détail, longue (>= 30 km), date estimée, lien d'inscription (ou futur lien), libellé du lien.
    Calendrier revu le 17 novembre 2026 (4 checkpoints + RT100K). */
 const RACES=[
-["2027-01-16","Trail des Lions Nocturne, Grande Nocturne 25 km","Checkpoint 1 · Plauzat (63), près de Clermont-Ferrand, samedi 16 janvier, course de nuit (départ vers 17 h 45) : 25 km, 900 m D+. Course UTMB Index (20K). Objectif A 2 h 35, B 2 h 45 ; Index visé ≈ 600-650. Répétition de nuit pour le RT100K (frontale, froid).",false,false,"https://finishers.com/course/trail-des-lions-nocturne","Fiche et inscription"],
-["2027-02-21","Hivernal Trail de Grand Brassac, 20 km","Course de préparation · Grand Brassac (24), 20 km, 495 m D+ (date probable, à confirmer). Non indexée UTMB : en contrôle, sans objectif de temps.",false,true,"https://fr.milesrepublic.com/event/hivernal-trail-grand-brassac-htgb-15725","Fiche Miles Republic"],
-["2027-03-28","Aquaterra, la Puydomoise 50 km","Checkpoint 2 · Bort-les-Orgues (19), dimanche 28 mars : 50 km, 2 000 m D+ (≈ 70 km-effort). Course UTMB Index (50K). Objectif A 6 h 30, B 7 h 00 ; Index visé ≈ 530-580. Palier vers les 69 km du RT100K, 50-60 g/h. Vérifie la date sur le site officiel (l'édition 2026 avait lieu en juillet).",true,false,"https://www.finishers.com/en/event/trail-aquaterra","Fiche et inscription"],
-["2027-05-29","Trail du Hautacam, 45 km","Checkpoint 3 · Beaucens (65), samedi 29 mai : 45 km, environ 2 700 m D+. Course UTMB Index (50K). Objectif A 7 h 15, B 7 h 30 ; Index visé ≈ 520-570. Répétition générale du RT100K : même sac, mêmes produits (60-70 g/h), bâtons.",true,false,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions"],
-["2027-07-10","Restonica Trail by UTMB (RT100K), 69 km","Objectif de la saison · Corte (Corse), 69 km, 3 950 m D+, départ samedi 10 juillet à 2 h, cours Paoli, limite 19 h. Course by UTMB : UTMB Index (100K) et Running Stones. Objectif A 12 h 30, B 13 h 30, C finir fort sous 15 h ; Index visé ≈ 500-550.",true,false,"https://restonica.utmb.world/races/RT100K","Page de la course"],
-["2027-08-22","Trail de Peyrignac, 21,8 km","Peyrignac (24), 21,8 km, 530 m D+. Reprise en douceur après le RT100K, sans objectif de temps. Date à confirmer (23 août en 2026).",false,true,"https://fr.milesrepublic.com/event/trail-de-peyrignac-7394","Fiche Miles Republic"],
-["2027-09-25","X-Trail Corrèze Dordogne, Grand Trail des Tours 56 km","Argentat (19). 56 km, 2 800 m D+, UTMB Index. Le 81 km si l'été s'est bien passé, le 29 km sinon : à décider en août. Date estimée (26 sept. en 2026).",true,true,"https://www.xtrail-correze-dordogne.com/x-trail-correze-dordogne/","Site officiel"]
+["2027-02-21","Hivernal Trail de Grand-Brassac, 20 km nocturne","Validation du bloc 1 · Grand-Brassac (24), dimanche 21 février (date 2027 à confirmer), 20 km de nuit, ~495 m D+. Course de préparation non indexée UTMB, en effort réel maîtrisé : départ en Z3, dernier tiers à fond. Frontale + piles. Objectif A 1 h 50, B 2 h 00.",false,true,"https://fr.milesrepublic.com/event/hivernal-trail-grand-brassac-htgb-15725","Fiche Miles Republic","checkpoint"],
+["2027-03-13","Trail des Écoliers, 25 km","Validation du bloc 2 · Capvern (65), samedi 13 mars, 25 km, ~750-950 m D+. Course de préparation non indexée UTMB, en effort réel : départ en Z3, marche dans les raidards, relance dans les descentes. Objectif A 2 h 40, B 2 h 55.",false,false,"","","checkpoint"],
+["2027-05-08","Périgord Grand Trail – Trail des Bastides, 46 km","Checkpoint ~45 km · Lalinde (24), samedi 8 mai, 46 km, ~1 400 m D+, 12 jours après le retour de La Réunion. UTMB Index 50K en bonus. En contrôle, à l'allure du RT100K (Z2-Z3, marche dans les montées) : l'effort réel est pour le Hautacam. Test nutrition à 70 g/h. Objectif B 5 h 30 (A 5 h 10 seulement si tout va bien au km 30). Provisoire : remplacé par l'Ultra Trail Causses et Vallées 42 km (Cahors) si sa date tombe après le 26 avril.",true,false,"","","checkpoint"],
+["2027-05-29","Trail du Hautacam, 45 km","Jalon de décision · Beaucens (65), samedi 29 mai, 45 km, ~2 700 m D+. Seule course UTMB Index (50K) du plan, en effort réel. Répétition générale du RT100K : même sac, mêmes produits (70 g/h), bâtons. Objectif A 7 h 00, B 7 h 30. Le résultat fixe le mode du RT100K : performance ou finish solide.",true,false,"https://www.trails-hautacam.com/inscriptions/trail-du-hautacam","Inscriptions","jalon"],
+["2027-06-12","Trail du Marquisat, 25 km","Sortie contrôlée · Louey (65), ~samedi 12 juin (date à confirmer), 25 km, 800 m D+. PAS à fond : sous 170 bpm, marche dans les raidards, finis en réserve. Séance de qualité avant l'affûtage, pas un chrono. Le lendemain : 2 h 30 Z2 en enchaînement.",false,true,"","","ctrl"],
+["2027-07-10","Restonica Trail by UTMB (RT100K), 69 km","Objectif de la saison · Corte (Corse), samedi 10 juillet, départ à 2 h, 69 km, 3 950 m D+ / 3 913 m D-, limite 19 h. Chaleur 26-31 °C l'après-midi, pierrier d'Alzu. Arrivée en Corse le 7 juillet. Mode fixé au Hautacam : performance (A 12 h 30, B 13 h 30) ou finish solide (A 13 h 30, B 14 h 30).",true,false,"https://restonica.utmb.world/races/RT100K","Page de la course","objectif"],
+["2027-08-22","Trail de Peyrignac, 21,8 km","Peyrignac (24), 21,8 km, 530 m D+. Reprise en douceur après le RT100K, sans objectif de temps. Date à confirmer (23 août en 2026).",false,true,"https://fr.milesrepublic.com/event/trail-de-peyrignac-7394","Fiche Miles Republic","checkpoint"],
+["2027-09-25","X-Trail Corrèze Dordogne, Grand Trail des Tours 56 km","Argentat (19). 56 km, 2 800 m D+, UTMB Index. Le 81 km si l'été s'est bien passé, le 29 km sinon : à décider en août. Date estimée (26 sept. en 2026).",true,true,"https://www.xtrail-correze-dordogne.com/x-trail-correze-dordogne/","Site officiel","objectif"]
 ];
 
 const CHECK=[["Dossard + épingles ou porte-dossard","toutes"],["Puce de chronométrage si fournie à part","toutes"],["Chaussures de course rodées","toutes"],["Chaussettes testées","toutes"],["Crème anti-frottements","toutes"],["Montre chargée + trace GPS","toutes"],["Flasques remplies","toutes"],["Nutrition comptée pour la course","toutes"],["Téléphone chargé","toutes"],["Pièce d'identité + carte bancaire","toutes"],["Sac de trail réglé","ultra"],["Frontale + batterie de secours","ultra"],["Veste imperméable","ultra"],["Couche chaude","ultra"],["Bonnet + gants","ultra"],["Couverture de survie","ultra"],["Gobelet souple","ultra"],["Sifflet","ultra"],["Bâtons","ultra"],["Pansements ampoules","ultra"],["Pastilles de sel","ultra"],["Vêtements secs pour l'arrivée","ultra"],["Plan de course écrit (sections, temps, nutrition)","ultra"]];
@@ -1113,14 +1130,16 @@ const iso=d=>d.toISOString().slice(0,10);
 const addDays=(d,n)=>new Date(d.getTime()+n*864e5);
 const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-const SITE={t:"Tarbes",p:"Périgueux"};
+const SITE={t:"Tarbes",p:"Périgueux",v:"Vacances",r:"La Réunion",c:"Corse"};
 const durOf=v=>(v.match(/(\d+ h(?: \d+)?|\d+ min)/)||["—"])[0];
 const S=(kind,title,dur,text,note,short)=>({kind,title,dur,text,note:note||"",short:short||title});
 
 /* Calendrier ENIT 2026-2027, S5APP puis S6APP : semaines école = Tarbes, semaines entreprise = Périgueux (SNCF) */
 const ENIT_BLOCKS=[{from:"2026-08-31",to:"2026-09-20",site:"p"},{from:"2026-09-21",to:"2026-10-25",site:"t"},{from:"2026-10-26",to:"2026-11-22",site:"p"},
- {from:"2026-11-23",to:"2026-12-20",site:"t"},{from:"2026-12-21",to:"2027-02-21",site:"p"},{from:"2027-02-22",to:"2027-04-04",site:"t"},
- {from:"2027-04-05",to:"2027-05-09",site:"p"},{from:"2027-05-10",to:"2027-06-20",site:"t"},{from:"2027-06-21",to:"2027-08-29",site:"p"}];
+ {from:"2026-11-23",to:"2026-12-18",site:"t"},{from:"2026-12-19",to:"2027-01-04",site:"v"},{from:"2027-01-05",to:"2027-02-21",site:"p"},
+ {from:"2027-02-22",to:"2027-04-04",site:"t"},{from:"2027-04-05",to:"2027-04-11",site:"p"},{from:"2027-04-12",to:"2027-04-25",site:"r"},
+ {from:"2027-04-26",to:"2027-05-09",site:"p"},{from:"2027-05-10",to:"2027-06-20",site:"t"},{from:"2027-06-21",to:"2027-07-06",site:"p"},
+ {from:"2027-07-07",to:"2027-07-11",site:"c"},{from:"2027-07-12",to:"2027-08-29",site:"p"}];
 const GYM={
   A:[{id:"squat",name:"Squat (barre ou goblet)",sets:4,lo:6,hi:8,unit:"rép",start:40,inc:2.5,tip:"Descente en 3 s"},
      {id:"bulgare",name:"Fente bulgare",sets:3,lo:8,hi:8,unit:"rép/jambe",start:16,inc:2,tip:"Charge = total des 2 haltères"},
@@ -1220,12 +1239,19 @@ function weekDurs(h,site){const D={q:h<7?60:h<10?75:90,wed:h<9?60:75,thu:h<7?60:
 /* Jours fériés : salles fermées */
 const HOLI=["2026-12-25","2027-01-01"];
 /* Cible glucides des sorties longues, selon le bloc */
-function fuelFor(mon){return mon<"2027-01-18"?"30-40":mon<"2027-02-22"?"40-50":mon<"2027-04-05"?"50-60":mon<"2027-05-10"?"60-70":"70-80"}
-function baseSession(w,dow,site){
-  const [n,mon,phase,h,dp,tue,sat,sun]=w;
+function fuelFor(mon){return mon<"2027-01-05"?"30-40":mon<"2027-02-22"?"40-50":mon<"2027-04-05"?"50-60":mon<"2027-04-26"?"60-70":"70-80"}
+function baseSession(w,dow,site,opt){
+  const [n,mon,phase,h,dp,tue,sat,sun]=w;opt=opt||{};
+  /* Jours imposés (w[9]) : « TYPE:Titre|durée|texte » (séjour à La Réunion, voyage, stage…) */
+  if(w[9]&&w[9][dow]){const sp=w[9][dow],i=sp.indexOf(":"),T=sp.slice(0,i);const [title,dur,txt]=sp.slice(i+1).split("|");
+    const kind=(T==="REST"||T==="TRAVEL")?"rest":"easy";
+    const x=S(kind,title,kind==="rest"?"—":dur,txt||title,"",title+(kind==="rest"?"":" · "+dur));
+    x.daySpec=T;if(T==="RANDO")x.sport0="rando";if(T==="TRAIL")x.sport0="trail";
+    const m=(txt||"").match(/~(\d[\d ]*) m D\+/);if(m)x.dplusTarget=+m[1].replace(/ /g,"");
+    return x}
   const taper=/Affûtage/.test(phase);
   const light=/Allégée|Récup|Course|Reprise/.test(phase);
-  const P=site==="p";const D=weekDurs(h,site);const winter=mon<WINTER_END;
+  const P=site==="p";const V=site==="v"||site==="c";const D=weekDurs(h,site);const winter=mon<WINTER_END;
   const satRace=sat.startsWith("RACE:");
   const school=site==="t"&&h>3;const rev=dayIso(mon,dow)>=REV_START&&dayIso(mon,dow)<=REV_END;
   if(dow===0) return S("rest","Repos","—","Repos. Option : 15 min de mobilité chevilles et hanches.");
@@ -1233,16 +1259,19 @@ function baseSession(w,dow,site){
     if(tue.startsWith("EASY:")) {const d=durOf(tue.slice(5));return S("easy",/^Marche/.test(tue.slice(5))?"Marche ou vélo léger":"Footing facile",d==="—"?"1 h":d,tue.slice(5)+".")}
     const big=P&&!light&&!taper&&w[8];const qq=big?w[8]:tue;
     const dq=light?60:D.q+(big?15:0);
-    return S("hard",big?"Grosse séance de qualité":"Séance de qualité",hm(dq),"Échauffement 20 min Z1-Z2, puis "+qq+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+".","Terrain : "+(P?"sur le plat ou sur ta plus longue côte de Périgueux.":"en montée si la séance le dit, sinon sur le plat.")+" Plan B : jambes lourdes → 1 h Z2.","Qualité · "+qq);
+    return S("hard",big?"Grosse séance de qualité":"Séance de qualité",hm(dq),"Échauffement 20 min Z1-Z2, puis "+qq+", retour au calme 10-15 min"+(dq>60?" (complète en Z2 jusqu'à "+hm(dq)+")":"")+".","Terrain : "+(P?"sur le plat ou sur ta plus longue côte de Périgueux.":V?"sur les côtes autour de chez toi.":"en montée si la séance le dit, sinon sur le plat.")+" Plan B : jambes lourdes → 1 h Z2.","Qualité · "+qq);
   }
   if(dow===2){
     if(h<=3) return S("rest","Repos","—","Repos ou marche.");
     /* salle A (jambes) toute l'année ; à partir de mars, une semaine sur deux full body coureur */
-    const t=winter||n%2===0?"A":"C";
+    const t=winter||n%2===0||mon==="2027-04-05"?"A":"C"; /* avant La Réunion : salle A (excentrique) */
+    if(school&&!light&&!taper&&mon>="2027-05-10"&&h>=9&&(opt.morningRun!=null?opt.morningRun:OPT.morningRun)!==false){const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t],"1 h 45",
+      "Footing 45 min Z1-Z2 le matin avant les cours, puis "+GYM_NAMES[t].toLowerCase()+" le soir (ou l'inverse si tu finis tôt).","","Footing 45 min + Salle "+t);
+      g.gymType=t;g.withRun=true;g.morning=true;return g}
     if(school&&!light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),"1 h","15 min de footing pour t'échauffer, puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+"."+(rev?" Révisions : pas de footing en plus ce soir.":""),"","Salle "+t);g.gymType=t;return g}
     if(light){const g=S("gym","Salle "+t+" · "+GYM_NAMES[t]+" (allégée)","45 min",(t==="A"?"Jambes à 60 % de la charge.":"Full body allégé.")+" Pas de footing : semaine allégée.","","Salle "+t+" allégée");g.gymType=t;return g}
     const tapis=P&&/Durée/.test(phase);
-    const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),hm(D.wed+(taper?35:45)),"Footing "+hm(D.wed)+" en Z2 (le matin, ou juste avant la salle), puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+"."+(tapis?" Puis 20 min de marche rapide sur tapis à 15 %, 5,5-6 km/h (~250 m D+).":P?" Option : finis par 10 min de tapis incliné à 12-15 %.":""),"","Footing "+hm(D.wed)+" + Salle "+t);g.gymType=t;g.withRun=true;return g;
+    const g=S("gym","Footing + Salle "+t+" · "+GYM_NAMES[t]+(taper?" (allégée)":""),hm(D.wed+(taper?35:45)),"Footing "+hm(D.wed)+" en Z2 (le matin, ou juste avant la salle), puis "+GYM_NAMES[t].toLowerCase()+(taper?" à 60 % de la charge":"")+"."+(tapis?" Puis 20 min de marche rapide sur tapis à 15 %, 5,5-6 km/h (~250 m D+).":P?" Option : finis par 10 min de tapis incliné à 12-15 %.":"")+(V?" Puis 10 min de proprio et chevilles (routine C).":""),"","Footing "+hm(D.wed)+" + Salle "+t);g.gymType=t;g.withRun=true;if(V)g.forceHome=true;return g;
   }
   if(dow===3){
     if(h<=3) return S("easy","Footing libre","40 min","Au ressenti, Z1-Z2.");
@@ -1252,6 +1281,7 @@ function baseSession(w,dow,site){
   }
   if(dow===4){
     if(satRace) return S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1");
+    if(V) return S("rest","Repos + proprio","—","Repos. 10 min de proprioception et chevilles (routine C).");
     const holi=HOLI.includes(dayIso(mon,dow));
     if(school&&rev&&!light) return S("rest","Repos","—","Révisions et DS : pas de salle ce vendredi, garde la soirée pour réviser et dormir.");
     /* Semaines en entreprise à Périgueux : soirées plus libres, une 6e sortie le vendredi pour charger ces semaines */
@@ -1277,17 +1307,17 @@ function baseSession(w,dow,site){
   if(val.startsWith("RACE:")){const [t,txt]=val.slice(5).split("|");return S("race",t,"Course",txt||t,"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+t)}
   if(val==="Repos") return S("rest",dow===6&&satRace?"Lendemain de course":"Repos","—",dow===6&&satRace?"Repos ou 30 min de marche / Z1 très facile.":"Repos.");
   /* D+ réel du lieu (plus de division par deux à Périgueux) ; objectif donné POUR LA SORTIE (45 % du D+ de la semaine) */
-  const dSL=String(Math.round(dp*(P?0.45:0.6)/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+  const dSL=String(Math.round(dp*((P||V)?0.45:0.6)/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g," ");
   if(dow===5){
     const isSL=val.startsWith("SL");const d=durOf(val);
     const desc=((/Côtes|Spécifique/.test(phase)&&isSL&&pm(d)>=180)?" Termine par 30 à 45 min de descente à allure de course (pas courts, regard 3 m devant).":"")
       +(taper&&mon>="2027-06-21"?" Chaleur : pars en fin de matinée, 500-750 ml d'eau et 500-700 mg de sodium par heure.":"");
-    const sl=S("easy",isSL?"Sortie longue":"Sortie",d,val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0&&!/D\+/.test(val)?(P?"Parcours le plus vallonné, avec des côtes répétées : ~"+dSL+" m D+ sur cette sortie.":"En montagne : ~"+dSL+" m D+ sur cette sortie, marche dès que tu sors de Z2."):"")+desc,"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
+    const sl=S("easy",isSL?"Sortie longue":"Sortie",d,val.replace(/^SL /,"Sortie longue de ")+". "+(dp>0&&!/D\+/.test(val)?((P||V)?"Parcours le plus vallonné, avec des côtes répétées : ~"+dSL+" m D+ sur cette sortie.":"En montagne : ~"+dSL+" m D+ sur cette sortie, marche dès que tu sors de Z2."):"")+desc,"",(isSL?"SL · ":"Sortie · ")+val.replace(/^SL /,""));
     if(isSL&&pm(d)>=150)sl.fuel=fuelFor(mon);
     return sl;
   }
   const enchain=/enchaînement/.test(val);
-  return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+"."+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+(P?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
+  return S("easy",enchain?"Sortie Z2 (enchaînement)":"Sortie Z2",durOf(val),val.replace(/ \(enchaînement\)/,"")+"."+(enchain?" sur les jambes de la sortie longue de la veille : c'est le cœur de la prépa ultra.":"")+((P||V)?" Parcours vallonné.":" En montagne si possible."),"","Sortie Z2 · "+val.replace(/ \(enchaînement\)/,""));
 }
 function lookup(d,mode){
   for(const w of weeksFor(mode)){const diff=Math.round((d-parse(w[1]))/864e5);if(diff>=0&&diff<7)return{w,dow:diff}}
@@ -1300,36 +1330,38 @@ function sessionFor(date,ctx){
   const L=lookup(date,ctx.mode);if(!L)return null;
   const w=L.w,dow=L.dow;let s=null;
   const r=raceOn(date,ctx);
-  if(r){ s=S("race",r[1],"Course",r[2],"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+r[1]); s.raceDate=r[0]; }
+  if(r){ s=S("race",r[1],"Course",r[2],r[7]==="ctrl"?"Contrôle : sous 170 bpm, finis en réserve.":"La veille : repas riche en glucides. Le lendemain : Z1 ou repos.","COURSE · "+r[1]); s.raceDate=r[0]; s.role=r[7]||null; }
   const k=iso(date);
   /* Cas particuliers du RT100K : voyage vers la Corse, veille d'une course qui part à 2 h du matin */
-  if(!s&&k===shiftIso(OBJ_DATE,-2)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("easy","Voyage","30 min","Voyage vers la Corse. 20-30 min Z1 à l'arrivée pour dérouiller les jambes.","","Voyage · 30 min Z1");
+  if(!s&&k===shiftIso(OBJ_DATE,-3)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("rest","Voyage vers la Corse","—","Voyage. Marche 20-30 min à l'arrivée, bois régulièrement, dîner normal.");
+  if(!s&&k===shiftIso(OBJ_DATE,-2)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("easy","Reconnaissance","30 min","30 min Z1 sur le début du parcours (départ de Corte, gorges de la Restonica). Repère le départ et la remise des dossards.","","Reconnaissance · 30 min Z1");
   if(!s&&k===shiftIso(OBJ_DATE,-1)&&activeRaces(ctx).some(r=>r[0]===OBJ_DATE)) s=S("easy","Veille du RT100K","20 min","20 min Z1 le matin + 3 lignes droites. Sieste de 14 h à 16 h 30, dîner riche en glucides vers 18 h 30, coucher à 20 h, lever à 0 h 30, petit-déjeuner à 0 h 45.","Départ à 2 h du matin : cette veille, c'est déjà la nuit de course.","Veille du RT100K · 20 min Z1");
   /* Veille et lendemain de course, trouvés à partir des courses (même si la course est codée RACE: dans la semaine) */
   if(!s){
     const nx=raceOn(addDays(date,1),ctx),pv=raceOn(addDays(date,-1),ctx);
-    if(nx){const prep=!nx[3]&&/préparation|contrôle/i.test(nx[2]||"");
+    if(nx){const prep=nx[7]==="ctrl";
       s=prep?S("easy","Veille de course","40 min","40 min Z1-Z2 + 4 lignes droites de 20 s. Course de préparation : pas d'objectif de temps.","","Veille de course · 40 min")
             :S("easy","Veille de course","40 min","40 min Z1 + 4 lignes droites de 20 s. Prépare ton sac et ta nutrition.","","Veille de course · 40 min Z1")}
-    else if(pv&&dow!==0) s=S("rest","Lendemain de course","—","Repos ou 30 min de marche / Z1 très facile.");
+    else if(pv&&dow!==0&&pv[7]!=="ctrl") s=S("rest","Lendemain de course","—","Repos ou 30 min de marche / Z1 très facile.");
   }
   if(!s && dow===1 && !/^EASY:/.test(w[5]||"")){
     const pr=raceOn(addDays(date,-2),ctx)||raceOn(addDays(date,-3),ctx);
     if(pr && pr[3] && pr[1]!=="10 km route") s=S("easy","Footing de récupération","40 min","Après une course longue : 40 min en Z1, marche dans les montées. Pas de qualité.","On reprend la séance de qualité la semaine suivante.","Récup · footing 40 min");
   }
-  if(!s) s=baseSession(w,dow,ctx.site);
+  if(!s) s=baseSession(w,dow,ctx.site,ctx);
   if(s.kind==="easy"&&/^Marche libre/.test(s.text||"")&&s.dur==="—"){s.kind="rest";s.title="Marche libre";}
   if(s.kind==="easy"&&s.dur==="—"){s.title=s.title==="Sortie"?"Marche libre":s.title;s.kind="rest"}
   s.week=w;s.dow=dow;
   describe(s);
   s.run=((s.kind==="easy"||s.kind==="hard"||s.kind==="race") && s.dur!=="—")||!!s.withRun;
   /* sport par défaut pour la saisie de vitesse */
-  if(s.kind==="race") s.sport=/10 km route/.test(s.title)?"route":"trail";
+  if(s.sport0) s.sport=s.sport0;
+  else if(s.kind==="race") s.sport=/10 km route/.test(s.title)?"route":"trail";
   else if(s.kind==="hard") s.sport="route";
   else if(/Sortie/.test(s.title)) s.sport=ctx.site==="t"?"trail":"route";
   else s.sport="route";
   /* allure de référence (s/km) pour pré-remplir la molette */
-  s.refPace=s.kind==="race"?(s.sport==="route"?252:540):s.kind==="hard"?260:(s.sport==="trail"?420:330);
+  s.refPace=s.sport==="rando"?720:s.kind==="race"?(s.sport==="route"?252:540):s.kind==="hard"?260:(s.sport==="trail"?420:330);
   s.routineLink=s.kind==="race"||/Veille de course/.test(s.title)||/Affûtage|Course/.test(w[2])||!!raceInWeek(w,ctx);
   return s;
 }
@@ -1340,7 +1372,11 @@ const ZONES={z1:"< 140 bpm",z2:"140-155 bpm",z3:"156-170 bpm",z4:"171-182 bpm",z
 function describe(s){
   const t=s.text||"",T=s.title||"";let head=T,zone="",goal="",cat=s.kind;
   const rep=t.match(/(\d+\s*×\s*\d+(?:[.,]\d+)?\s*(?:min|km|m|s)\b)/);
-  if(s.kind==="race"){head=T.split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Hivernal Trail de /,"").trim();zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
+  if(s.daySpec==="RANDO"){head=T;zone="Effort facile, < 155 bpm";goal="Du temps sur les pieds et du D+, sans casser les jambes.";}
+  else if(s.daySpec==="TRAIL"){head=T;zone=ZONES.z2;goal="Courir sur le vrai terrain : racines, roches, marches.";}
+  else if(s.daySpec==="TRAVEL"){head=T;goal="Voyager reposé : bois, marche, dors.";}
+  else if(s.kind==="race"&&s.role==="ctrl"){head=T.split(/[,(]/)[0].trim();zone="< 170 bpm";goal="Une séance de qualité en course : contrôle, pas chrono.";}
+  else if(s.kind==="race"){head=T.split(/[,(]/)[0].replace(/^Restonica Trail by UTMB.*/,"RT100K").replace(/^Hivernal Trail de /,"").trim();zone="Selon ta stratégie";goal="Le jour J : applique ta stratégie, mange et bois tôt."}
   else if(s.kind==="rest"){head=T;goal=/Marche/.test(T)?"Bouger sans fatiguer.":"Le repos fait partie du plan."}
   else if(s.kind==="gym"&&/Mobilité/.test(T)){head=T;zone="";goal="Récupérer : mobilité douce, pas de charge."}
   else if(s.kind==="gym"){head=T.replace(/^Footing \+ /,"Footing + ").replace(/ \(allégée\)$/," (allégée)");
@@ -1365,11 +1401,14 @@ function describe(s){
     else {zone=ZONES.z2;goal="Construire l'endurance sans fatigue : lent, c'est voulu."}
   }
   s.head=head;s.zone=zone;s.goal=goal;
-  const m=t.match(/~(\d[\d ]*) m D\+ sur cette sortie/);s.dplusTarget=m?+m[1].replace(/ /g,""):null;
+  const m=t.match(/~(\d[\d ]*) m D\+ sur cette sortie/);if(!s.daySpec)s.dplusTarget=m?+m[1].replace(/ /g,""):null;
   return s;
 }
 /* Heures de course PRÉVUES d'une semaine = somme des séances générées (w[3] n'est que le paramètre d'entrée) */
 const _wh={};
+/* Options de l'utilisateur lues par la génération (ex. footing du matin au pic, réglage dans l'appli) */
+const OPT={morningRun:true};
+function setOpt(o){Object.assign(OPT,o);for(const k of Object.keys(_wh))delete _wh[k]}
 function weekRunMin(w,ctx){const out=[];let m=0;
   for(let i=0;i<7;i++){const d=addDays(parse(w[1]),i);const c=Object.assign({mode:"race",hidden:[],extra:[]},ctx||{});if(!c.site){const b=ENIT_BLOCKS.find(x=>x.from<=iso(d)&&iso(d)<=x.to);c.site=b?b.site:"t"}
     const s=sessionFor(d,c);if(!s)continue;let mm=0;
@@ -1381,7 +1420,7 @@ function weekHrs(w){const k=w[1];if(_wh[k]==null)_wh[k]=weekRunMin(w)/60;return 
 /* Nombre de séances (hors repos) prévues sur une semaine */
 function plannedInWeek(w,ctx){let n=0;for(let i=0;i<7;i++){const s=sessionFor(addDays(parse(w[1]),i),ctx);if(s&&s.kind!=="rest")n++}return n}
 
-return {weekHrs,weekRunMin,ZONES,describe,HOLI,fuelFor,OBJ_DATE,WINTER_END,GYM,HOME,LIGHT_HA,homeLines,GYM_NAMES,gymLines,ENIT_BLOCKS,activeRaces,BASE,EXT,RACES,CHECK,parse,iso,addDays,MONTHS,DAYS,SITE,weeksFor,raceOn,raceInWeek,lookup,range,sessionFor,plannedInWeek};
+return {OPT,setOpt,hm,weekHrs,weekRunMin,ZONES,describe,HOLI,fuelFor,OBJ_DATE,WINTER_END,GYM,HOME,LIGHT_HA,homeLines,GYM_NAMES,gymLines,ENIT_BLOCKS,activeRaces,BASE,EXT,RACES,CHECK,parse,iso,addDays,MONTHS,DAYS,SITE,weeksFor,raceOn,raceInWeek,lookup,range,sessionFor,plannedInWeek};
 
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PLAN;
@@ -2292,10 +2331,13 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-16":{dist:25,dplus:900,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
- "2027-03-28":{dist:50,dplus:2000,terrain:"montagne",prio:"B"},
- "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
- "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
+const RACE_INFO={"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C",night:true},
+ "2027-03-13":{dist:25,dplus:850,terrain:"montagne",prio:"C"},
+ "2027-05-08":{dist:46,dplus:1400,terrain:"roulant",prio:"B",ctrl:true},
+ "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B",jalon:true},
+ "2027-06-12":{dist:25,dplus:800,terrain:"roulant",est:true,prio:"C",ctrl:true},
+ "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A",night:true},
+ "2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
 let raceEdits=store.json("raceEdits",{});
 let userRaces=store.json("userRaces",[]);
@@ -2307,7 +2349,9 @@ const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null;_M=null};
 const saveWeights=()=>store.setJson("weights",weights);
 let checkins=store.json("checkins",{}),wellness=store.json("wellness",{}),blocks=store.json("blocks",[]),raceResults=store.json("raceResults",{});
 /* Blocs Tarbes/Périgueux : semés une seule fois (installation neuve), jamais réécrits par-dessus ceux de l'utilisateur */
-if(!blocks.length){blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b));store.setJson("blocks",blocks);store.set("blocksSeed","enit2627")}
+/* Lieux : semés à l'installation ; le calendrier v2 (vacances, La Réunion, Corse) remplace l'ancien semis s'il n'a pas été modifié à la main */
+if(!blocks.length||store.get("blocksSeed","")==="enit2627"){blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b));store.setJson("blocks",blocks);store.set("blocksSeed","enit2627v2")}
+PLAN.setOpt({morningRun:store.get("morningRun","1")!=="0"});
 const saveCheckins=()=>store.setJson("checkins",checkins),saveWell=()=>store.setJson("wellness",wellness),saveBlocks=()=>store.setJson("blocks",blocks),saveResults=()=>store.setJson("raceResults",raceResults);
 function siteFor(date){const k=typeof date==="string"?date:iso(date);const b=blocks.find(x=>x.from<=k&&k<=x.to);return b?b.site:site}
 const ctxFor=date=>Object.assign(ctx(),{site:siteFor(date)});
@@ -2359,12 +2403,14 @@ let homeDays=store.json("homeDays",{});
 const isHome=date=>{const v=homeDays[iso(date)];return v!=null?v:store.get("gymDefault","salle")==="maison"};
 function setHome(date,v){homeDays[iso(date)]=v;store.setJson("homeDays",homeDays);uploadIcs();show()}
 function applyHome(s){
-  /* version maison : on ne rajoute un footing que si la séance de salle en avait un */
+  /* version maison : on ne rajoute un footing que si la séance de salle en avait un, et on garde sa durée prévue */
   const type=s.gymType||"A";const light=/60 %/.test(s.text);const run=!!s.withRun;
+  const fd=run?((s.text.match(/Footing (\d+ h(?: \d+)?|\d+ min)/)||[])[1]||"30-40 min"):"";
+  const keepTail=(s.text.match(/ Puis 10 min de proprio[^.]*\./)||[""])[0];
   Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},
     title:(run?"Footing + renfo maison · ":"Renfo maison · ")+PLAN.GYM_NAMES[type],
-    dur:run?(light?"50 min":"1 h 05"):"30 min",
-    text:(run?"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",
+    dur:run?PLAN.hm((PRO.parseMin(fd)||35)+30):"30 min",
+    text:(run?"Footing "+fd+" en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité."+keepTail,
     withRun:run});
 }
 function lastGym(id,beforeKey){const ks=Object.keys(logs).filter(k=>k<beforeKey&&logs[k].gym&&logs[k].gym[id]&&logs[k].gym[id].some(x=>x&&x.r)).sort();
@@ -2615,6 +2661,7 @@ const keyDay=s=>s&&(s.kind==="hard"||s.kind==="race"||/Sortie longue|Sortie Z2|S
 function bigBefore(date){const y=iso(addDays(date,-1));let best=null;
   for(const[k,v]of (dayIdx()[y]||[])){if(!v.free)continue;const sec=actSec(k,v);if(sec>=9000||(v.load||0)>=150){if(!best||sec>best.sec)best={sec,name:v.title||"Activité"}}}return best}
 function restAdjust(s,date){
+  if(siteFor(date)==="r")return; /* séjour à La Réunion : une rando de famille ne décale pas le plan */
   if(date<TODAY||s.kind==="race")return;
   const k=iso(date);const base=d=>PLAN.sessionFor(d,ctxFor(d));
   /* 1. Activité un jour de repos : le prochain footing ou la prochaine salle des 3 jours suivants devient le repos */
@@ -2657,7 +2704,7 @@ function raceKe(ri){return ri&&ri.dist?ri.dist+(ri.dplus||0)/100:10}
 /* Récupération après course : durée de base selon le km-effort, ajustée par la montre (VFC, FC repos, sommeil) et le check-in */
 function recoveryState(date){
   const k=iso(date),today=iso(TODAY),asOf=k<today?k:today;let best=null,wl=null;
-  PLAN.activeRaces(ctxFor(date)).forEach(r=>{if(r[0]>=k)return;const i=Math.round((date-parse(r[0]))/864e5);if(i<1||i>42)return;
+  PLAN.activeRaces(ctxFor(date)).forEach(r=>{if(r[0]>=k||r[7]==="ctrl")return; /* sortie contrôlée : pas de récupération imposée */const i=Math.round((date-parse(r[0]))/864e5);if(i<1||i>42)return;
     const ke=raceKe(raceInfo(r[0]));const N0=PRO.recoveryDays(ke);if(i>N0+Math.max(1,Math.ceil(N0*0.5)))return;
     const rp=PRO.recoveryPlan({raceDate:r[0],ke,asOf,well:wl||(wl=wellList()),checkins:liveCheckins()});
     if(i<=rp.N&&(!best||r[0]>best.date))best={date:r[0],name:r[1],i,N:rp.N,rp,note:PRO.recoveryNote(rp)}});
@@ -2693,6 +2740,8 @@ function effSession(date,noReady){
   restAdjust(s,date);
   if(s.movedFrom)s.banners.push(["good","Séance du "+s.movedFrom.toLowerCase()+", déplacée ici parce que ton jour off est le "+s.movedFrom.toLowerCase()+" cette semaine"]);
   if(date>=TODAY)weatherAdapt(s,date);
+  {const k=iso(date);if(k>="2027-05-30"&&k<="2027-06-02"&&s.kind!=="race"&&!BLOCK_HINTS[k]){const m=rtMode();s.banners.push(["info",m?"Jalon du Hautacam : "+RT_MODES[m].card:RT_MODE_PENDING,"mod"])}}
+  if(s.kind==="race"&&s.raceDate===PLAN.OBJ_DATE){const m=rtMode();s.banners.push(["info",m?RT_MODES[m].card:RT_MODE_PENDING,"mod"])}
   examAdapt(s,date);
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
@@ -2711,12 +2760,14 @@ async function postAnswer(date,ans){
   try{await fetch("/api/well",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify(Object.assign({date},ans))})}catch(e){}
 }
 /* ---------- Météo (Open-Meteo, sans clé) ---------- */
-const COORD={t:[43.23,0.08],p:[45.18,0.72]};
+const SITE_LONG={t:"Tarbes (école)",p:"Périgueux (entreprise)",v:"Vacances (maison)",r:"La Réunion (séjour)",c:"Corse (course)"};
+const COORD={t:[43.23,0.08],p:[45.18,0.72],v:[45.83,1.26],r:[-21.13,55.47],c:[42.31,9.15]};
 let meteo=store.json("meteo2",{});
 async function loadMeteo(){
   if(meteo.at&&Date.now()-meteo.at<3*3600e3)return;
   const out={at:Date.now()};
-  for(const [k,[la,lo]] of Object.entries(COORD)){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,weather_code&timezone=Europe%2FParis&forecast_days=14");
+  const need=new Set([...Array(14)].map((_,i)=>siteFor(addDays(TODAY,i))));
+  for(const [k,[la,lo]] of Object.entries(COORD)){if(!need.has(k))continue;try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,weather_code&timezone=Europe%2FParis&forecast_days=14");
     if(r.ok){const j=await r.json();const D=j.daily;out[k]={};(D.time||[]).forEach((d,i)=>out[k][d]={tmax:D.temperature_2m_max[i],tmin:D.temperature_2m_min[i],app:D.apparent_temperature_max[i],rain:D.precipitation_sum[i],snow:D.snowfall_sum[i],wind:D.wind_speed_10m_max[i],gust:D.wind_gusts_10m_max[i],code:D.weather_code[i]})}}catch(e){}}
   meteo=out;store.setJson("meteo2",meteo);
 }
@@ -2727,7 +2778,7 @@ Chaleur : ~0,4 % plus lent par °C ressenti au-dessus de 18 °C (fractionné). O
 function shiftTargetPaces(text,f){return String(text).replace(/à (\d)'(\d{2})(?:-(\d)'?(\d{2}))?/g,(m,a,b,c,d)=>{const g=(x,y)=>{const p=(+x)*60+(+y);return fmtPace(p+f(p))};return "à "+g(a,b)+(c?"-"+g(c,d):"")})}
 function weatherAdapt(s,date){
   const w=wxFor(date);if(!w||!s||s.cross||!(s.kind==="hard"||s.kind==="easy"||s.kind==="race"))return;
-  const feels=w.app!=null?w.app:w.tmax;const mountain=siteFor(date)==="t"&&(/Sortie|trail|D\+|côte|montagne/i.test(s.title+" "+s.text));
+  const feels=w.app!=null?w.app:w.tmax;const mountain=["t","r","c"].includes(siteFor(date))&&(/Sortie|trail|D\+|côte|montagne/i.test(s.title+" "+s.text));
   const big=s.kind==="hard"||s.kind==="race"||PRO.parseMin(s.dur)>=120;
   if(w.code>=95)s.banners.push(["bad",mountain?"Orage prévu : pas de crête ni d'altitude. Sortie en vallée ou en côtes près d'un abri.":"Orage prévu : cours avant ou après, pas pendant.","safety"]);
   if((w.snow>0||(w.tmin<=0&&w.rain>=0.5))&&mountain)s.banners.push(["warn","Gel ou neige : évite les descentes techniques et les sentiers gelés.","safety"]);
@@ -2742,8 +2793,8 @@ const tempCat=t=>t==null?"doux":t<10?"frais":t<20?"doux":t<27?"chaud":"tres_chau
 function sessionNutrition(s,date){
   if(!s||s.kind==="rest"||s.kind==="gym"||s.cross||s.dur==="—")return null;
   let min=plannedMinOf(s);if(!min)return null;
-  const isTrail=s.kind==="race"?(s.raceDate&&(raceInfo(s.raceDate)||{}).terrain!=="route"):(/Sortie/.test(s.title)&&siteFor(date)==="t");
-  let kmh=s.kind==="race"&&s.raceDate&&predictRace(raceInfo(s.raceDate))?predictRace(raceInfo(s.raceDate)).kmh:s.kind==="hard"?12.5:isTrail?8:11;
+  const isTrail=s.kind==="race"?(s.raceDate&&(raceInfo(s.raceDate)||{}).terrain!=="route"):(s.sport==="rando"||s.sport==="trail"||(/Sortie/.test(s.title)&&["t","r","c"].includes(siteFor(date))));
+  let kmh=s.sport==="rando"?4:s.kind==="race"&&s.raceDate&&predictRace(raceInfo(s.raceDate))?predictRace(raceInfo(s.raceDate)).kmh:s.kind==="hard"?12.5:isTrail?8:11;
   const dist=kmh*min/60;const t=tempFor(date);
   const r=NUTRI.compute({sport:isTrail?"trail":"route",dist,dplus:0,speedKmh:kmh,effort:s.kind==="race"?"competition":s.kind==="hard"?"tempo":"endurance",temp:tempCat(t),context:s.kind==="race"?"course":"entrainement",gut:(NI&&NI.gut)||"debutant",weight:latestWeight(),sweat:0});
   const W=latestWeight();const parts=[];
@@ -2770,7 +2821,7 @@ function buildIcs(){
     const s=effSession(d,true);if(!s||s.kind==="rest")continue;
     const w=s.week;const sp=siteFor(d);const n=sessionNutrition(s,d);
     const summary=(s.kind==="race"?"🏁 ":s.kind==="gym"?"💪 ":s.kind==="hard"?"⚡ ":"🏃 ")+s.title+(s.dur&&s.dur!=="—"&&s.kind!=="race"?" ("+s.dur+")":"");
-    let desc=(sp==="t"?"Tarbes (école)":"Périgueux (entreprise)")+" · semaine "+w[0]+" · "+w[2]+"\n"+s.text;
+    let desc=(SITE_LONG[sp]||SITE[sp]||"")+" · semaine "+w[0]+" · "+w[2]+"\n"+s.text;
     (s.banners||[]).forEach(b=>desc+="\n"+b[1]);
     if(s.note)desc+="\n"+s.note;
     if(s.raceDate){const ru=raceInfo(s.raceDate);if(ru&&ru.url&&d>=TODAY)desc+="\n🔗 "+(ru.urlLabel||"Inscription")+" : "+ru.url}
@@ -2806,11 +2857,12 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 
 /* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
 const BLOCK_HINTS={
- "2026-12-24":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 14 janvier, puis le reste en Z2."],
- "2027-01-14":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 24 décembre."],
+ "2027-01-07":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 11 février, puis le reste en Z2."],
+ "2027-02-11":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 7 janvier."],
  "2027-03-02":["test","Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
- "2027-03-16":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
- "2027-05-11":["test","Côte test, 3e passage : même montée, pour suivre ta progression avant le bloc spécifique."]
+ "2027-03-30":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
+ "2027-04-07":["test","Avant La Réunion : priorité à la descente de marche excentrique (4 × 10 par jambe, 4 s) et aux mollets. Ça protège tes quadriceps pour les descentes du séjour."],
+ "2027-06-01":["test","Jalon du Hautacam : note ton temps dans Mes courses. L'appli fixe le mode du RT100K (performance ou finish solide), et tu peux le changer."]
 };
 /* Rappels du bloc : seulement les jours de test (les conseils de bloc vivent dans la carte du bloc, plus sur chaque séance) */
 function blockAdapt(s,date){
@@ -2861,7 +2913,7 @@ function examAdapt(s,date){
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
 function runSecOf(k,v){
   if(!v||!v.done)return 0;
-  if(v.sport&&!isRunSport(v.sport))return 0;
+  if(v.sport&&!isRunSport(v.sport)&&!(v.sport==="rando"&&siteFor(k.slice(0,10))==="r"))return 0;
   if(v.time)return v.time;if(v.pace&&v.dist)return v.pace*v.dist;
   if(k.includes("~"))return 0;
   const d=parse(k);const s=PLAN.sessionFor(d,ctxFor(d));
@@ -2885,8 +2937,9 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-16":{sport:"trail",dist:25,dplus:900,pace:375},"2027-03-28":{sport:"trail",dist:50,dplus:2000,pace:480},
- "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
+const RACE_PRESET={"2027-02-21":{sport:"trail",dist:20,dplus:495,pace:345},"2027-03-13":{sport:"trail",dist:25,dplus:850,pace:400},
+ "2027-05-08":{sport:"trail",dist:46,dplus:1400,pace:430},"2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},
+ "2027-06-12":{sport:"trail",dist:25,dplus:800,pace:420},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:650}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
   Object.assign(NI,{sport:ri.terrain==="route"?"route":"trail",dist:ri.dist,dplus:ri.dplus||0,pace:pr?pr.pace:(RACE_PRESET[k]||{}).pace||420,effort:"competition",context:"course",unit:"minkm"});store.setJson("nutri",NI)}
@@ -3003,18 +3056,37 @@ function taperFor(ri){
 }
 
 /* ---------- Objectifs A/B et UTMB Index visé, recalés sur ton dernier résultat ---------- */
-const GOALS={"2027-01-16":{a:9300,b:9900,idx:[600,650],cat:"20K"},"2027-03-28":{a:23400,b:25200,idx:[530,580],cat:"50K"},
- "2027-05-29":{a:26100,b:27000,idx:[520,570],cat:"50K"},"2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K"}};
+const GOALS={
+ "2027-02-21":{a:6600,b:7200,idx:null,cat:"Prépa"},
+ "2027-03-13":{a:9600,b:10500,idx:null,cat:"Prépa"},
+ "2027-05-08":{a:18600,b:19800,idx:[530,580],cat:"50K",ctrl:true},
+ "2027-05-29":{a:25200,b:27000,idx:[520,570],cat:"50K",jalon:true},
+ "2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K",
+   modes:{perf:{a:45000,b:48600,label:"Performance"},finish:{a:48600,b:52200,label:"Finish solide"}}}};
 /* facteur = temps réel / objectif B sur le dernier checkpoint couru (borné 0,9-1,15) ; score UTMB réel → Index visé recentré */
 function goalFor(date){
   const g=GOALS[date];if(!g)return null;
-  const done=Object.keys(GOALS).filter(d=>d<date&&raceResults[d]&&raceResults[d].sec).sort();const last=done.at(-1);
-  let f=1,from=null,idx=g.idx.slice();
+  /* recalibration sur la dernière course courue en effort réel (jamais sur une course en contrôle) */
+  const done=Object.keys(GOALS).filter(d=>d<date&&!GOALS[d].ctrl&&raceResults[d]&&raceResults[d].sec).sort();const last=done.at(-1);
+  let f=1,from=null,idx=g.idx?g.idx.slice():null;
   if(last){f=Math.min(1.15,Math.max(0.9,raceResults[last].sec/GOALS[last].b));from=last;
-    const sc=raceResults[last].score;if(sc>0){const d=GOALS[date].idx[0]-GOALS[last].idx[0];idx=[Math.round((sc+d-25)/5)*5,Math.round((sc+d+25)/5)*5]}}
+    const sc=raceResults[last].score;if(sc>0&&idx&&GOALS[last].idx){const d=g.idx[0]-GOALS[last].idx[0];idx=[Math.round((sc+d-25)/5)*5,Math.round((sc+d+25)/5)*5]}}
   const r=x=>Math.round(x*f/300)*300;
-  return{a:r(g.a),b:r(g.b),c:g.c,idx,cat:g.cat,from,f};
+  if(g.modes){const mode=rtMode();const m=g.modes[mode||"perf"];
+    if(mode)return{a:m.a,b:m.b,c:g.c,idx,cat:g.cat,from:null,f:1,mode,modeLabel:m.label,ctrl:g.ctrl,jalon:g.jalon};
+    return{a:r(m.a),b:r(m.b),c:g.c,idx,cat:g.cat,from,f,mode:null,ctrl:g.ctrl,jalon:g.jalon}}
+  return{a:r(g.a),b:r(g.b),c:g.c,idx,cat:g.cat,from,f,ctrl:g.ctrl,jalon:g.jalon};
 }
+/* Mode du RT100K décidé au Hautacam. Choix manuel (raceEdits["2027-07-10"].mode) > règle automatique > null tant que le Hautacam n'est pas couru */
+function rtMode(){
+  const man=(raceEdits["2027-07-10"]||{}).mode;if(man==="perf"||man==="finish")return man;
+  const r=raceResults["2027-05-29"];if(!r||!r.sec)return null;
+  const pain=Object.entries(checkins).some(([d,c])=>d>="2027-05-15"&&d<="2027-05-29"&&c&&!c.deleted&&c.pain>=2);
+  return r.sec<=GOALS["2027-05-29"].b&&!pain?"perf":"finish";
+}
+const RT_MODES={perf:{label:"Performance",goals:"A 12 h 30 · B 13 h 30",allure:"Z2 jusqu'au km 25, relances dans les descentes, Z3 permise dans le dernier tiers.",nutri:"70-80 g/h.",card:"Mode performance : vise 12 h 30. Départ maîtrisé, on attaque dans le dernier tiers."},
+  finish:{label:"Finish solide",goals:"A 13 h 30 · B 14 h 30 (limite 19 h)",allure:"Z2 strict de bout en bout, marche dès 10 % de pente, aucune relance avant le km 50.",nutri:"70 g/h, plus d'eau et de sel (arrivée en pleine chaleur).",card:"Mode finish solide : vise 13 h 30-14 h 30. Régularité, chaleur et descentes : finir fort compte plus que le chrono."}};
+const RT_MODE_PENDING="Mode décidé au Hautacam (29 mai) : performance si tu passes sous 7 h 30 sans douleur, sinon finish solide.";
 /* ---------- Mes courses ---------- */
 
 
@@ -3067,22 +3139,21 @@ const isFresh=d=>d>=PRO.shift(iso(TODAY),-7);
 /* ---------- Blocs ---------- */
 /* Blocs : chaque critère = un nombre et une date limite ; au moins 2 critères calculés par bloc. « bonus » : ne compte pas dans la validation. */
 const TBLOCKS=[
- {n:0,name:"Tenir",from:"2026-11-23",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
-  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Au moins 3 h de course chaque semaine",type:"hoursWeek",min:180}]},
- {n:1,name:"Fondation",from:"2026-12-21",to:"2027-01-17",where:"Périgueux",goal:"Construire le réservoir et apprendre à courir lentement.",
-  crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45 (hors course)",type:"longest",min:165},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"Grande Nocturne sous l'objectif B",type:"race",date:"2027-01-16",bonus:true}]},
- {n:2,name:"Volume",from:"2027-01-18",to:"2027-02-21",where:"Périgueux",goal:"Monter à 10 h par semaine sans casse.",
-  crit:[{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30 (hors course)",type:"longest",min:210},{t:"Grand Brassac : 2e moitié pas plus lente que la 1re",type:"manual",id:"b2-gb"}]},
- {n:3,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Apprendre à grimper et à descendre, avec les bâtons.",
-  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"3 séances avec bâtons, 45 min de montée ou plus",type:"manual",id:"b3-poles"},{t:"Aquaterra sous l'objectif B",type:"race",date:"2027-03-28"}]},
- {n:4,name:"Durée",from:"2027-04-05",to:"2027-05-09",where:"Périgueux",goal:"Accumuler les heures : 12-13 h par semaine, enchaînements.",
-  crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end de 7 h de course ou plus",type:"weekendMin",min:420},{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"3 semaines à 1 400 m D+ ou plus",type:"dplusWeeks",val:1400,min:3},{t:"2 sorties de 4 h ou plus à 60 g de glucides par heure",type:"manual",id:"b4-gut"}]},
- {n:5,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, descentes, longues montées.",
-  crit:[{t:"Hautacam sous l'objectif B",type:"race",date:"2027-05-29"},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de 5 h ou plus partie entre 0 h et 4 h",type:"night",id:"b5-night",min:300},{t:"70 g de glucides par heure tenus sur la sortie de nuit",type:"manual",id:"b5-fuel"},{t:"1 500 m de descente sans courbatures 2 jours après",type:"manual",id:"b5-desc"}]},
- {n:6,name:"Affûtage",from:"2027-06-21",to:"2027-07-10",where:"Périgueux",goal:"Arriver frais et sans surprise à Corte.",
-  crit:[{t:"Semaine du 28 juin entre 40 et 60 % de celle du 14 juin",type:"taperVol",a:"2027-06-28",b:"2027-06-14"},{t:"Fraîcheur positive à J-3",type:"tsbAt",date:"2027-07-07"},{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"b6-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"b6-gear"}]}
+ {n:0,name:"Tenir et relancer",from:"2026-11-23",to:"2027-01-04",where:"Tarbes (DS) puis vacances",goal:"Passer les DS sans rien perdre, puis relancer à 6-7 h par semaine pendant les vacances.",
+  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Une sortie de 2 h 15 pendant les vacances",type:"longest",min:135},{t:"Proprio et chevilles 2 fois par semaine pendant les vacances",type:"manual",id:"v2-b0-proprio"}]},
+ {n:1,name:"Consolidation",from:"2027-01-05",to:"2027-02-21",where:"Périgueux",goal:"Consolider à 9-10 h par semaine et apprendre à courir lentement.",
+  crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 3 h 15 (hors course)",type:"longest",min:195},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"4 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:4},{t:"Grand-Brassac sous l'objectif B",type:"race",date:"2027-02-21"}]},
+ {n:2,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Grimper, descendre et utiliser les bâtons, sans dépasser 8 h par semaine.",
+  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 400 m D+ ou plus",type:"dplusWeeks",val:1400,min:3},{t:"Aucune semaine au-delà de 8 h 30 de course",type:"hoursMax",max:510},{t:"3 séances avec bâtons, 45 min de montée ou plus",type:"manual",id:"v2-b2-poles"},{t:"Trail des Écoliers sous l'objectif B",type:"race",date:"2027-03-13"}]},
+ {n:3,name:"Volume et La Réunion",from:"2027-04-05",to:"2027-05-09",where:"Périgueux · La Réunion",goal:"Du temps sur les pieds et du D+ en randonnée-trail, puis 46 km en contrôle.",
+  crit:[{t:"2 semaines à 2 500 m D+ ou plus (randonnée comprise)",type:"dplusWeeksAll",val:2500,min:2},{t:"Une journée de 6 h sur les pieds",type:"longestAny",min:360},{t:"Descentes techniques sans douleur aux genoux",type:"manual",id:"v2-b3-desc"},{t:"PGT fini sous l'objectif B, en contrôle",type:"race",date:"2027-05-08"},{t:"70 g de glucides par heure tenus sur le PGT",type:"manual",id:"v2-b3-fuel"}]},
+ {n:4,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, longues montées, descentes. Le Hautacam décide du mode de Corte.",
+  crit:[{t:"Hautacam sous l'objectif B (jalon)",type:"race",date:"2027-05-29"},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de 5 h ou plus partie entre 0 h et 4 h",type:"night",id:"v2-b4-night",min:300},{t:"Marquisat couru sous 170 bpm de moyenne",type:"raceHrMax",date:"2027-06-12",max:170},{t:"1 500 m de descente sans courbatures 2 jours après",type:"manual",id:"v2-b4-desc"}]},
+ {n:5,name:"Affûtage et Corte",from:"2027-06-21",to:"2027-07-10",where:"Périgueux puis Corse",goal:"Arriver frais, acclimaté à la chaleur et sans surprise à Corte.",
+  crit:[{t:"Semaine du 28 juin entre 40 et 60 % de celle du 14 juin",type:"taperVol",a:"2027-06-28",b:"2027-06-14"},{t:"Fraîcheur positive à J-3",type:"tsbAt",date:"2027-07-07"},{t:"2 séances à la chaleur faites",type:"manual",id:"v2-b5-heat"},{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"v2-b5-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"v2-b5-gear"}]}
 ];
 const blockNow=(d=iso(TODAY))=>TBLOCKS.find(b=>d>=b.from&&d<=b.to)||(d<TBLOCKS[0].from?TBLOCKS[0]:null);
+function footList(){return Object.entries(logs).filter(([k,v])=>v&&v.done&&(isRunSport(v.sport)||v.sport==="rando")&&(v.time||(v.pace&&v.dist))).map(([k,v])=>({k,d:k.slice(0,10),v,sec:v.time||v.pace*v.dist,dp:v.dplus||0,hr:v.hr||null}))}
 function evalCrit(b,c){
   const today=iso(TODAY),hi=today<b.to?today:b.to;const runs=runList().filter(r=>r.d>=b.from&&r.d<=hi);
   const monday=d=>iso(addDays(parse(d),-((parse(d).getUTCDay()+6)%7)));
@@ -3096,6 +3167,11 @@ function evalCrit(b,c){
     case"longest":{const m=runs.filter(r=>!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
     case"aero":{const v=aeroAt(hi);return{done:v!=null&&v<=c.max&&hi>=b.from,val:v?fmtPace(v)+"/km":"—"}}
     case"race":{const r=raceResults[c.date];const g=GOALS[c.date];const mx=c.max||(g&&g.b)||Infinity;return{done:!!(r&&r.sec&&r.sec<=mx),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))+(g?" · B "+PREDICT.fmt(g.b):"")}}
+    case"hoursMax":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const over=full.filter(m=>wk(m).reduce((a,r)=>a+r.sec,0)>c.max*60);
+      return{done:full.length>0&&over.length===0&&hi>=b.to,ok:over.length===0,val:full.length?(over.length?over.length+" semaine(s) au-dessus":"respecté sur "+full.length+" semaine(s)"):"en cours"}}
+    case"dplusWeeksAll":{const F=footList().filter(r=>r.d>=b.from&&r.d<=hi);const ok=weeks.filter(m=>F.filter(r=>r.d>=m&&r.d<=PRO.shift(m,6)).reduce((a,r)=>a+r.dp,0)>=c.val).length;return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")}}
+    case"longestAny":{const m=footList().filter(r=>r.d>=b.from&&r.d<=hi&&!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record : "+fmtHM(m*60):"—"}}
+    case"raceHrMax":{const r=runs.find(x=>x.d===c.date&&isRaceLog(x));return{done:!!(r&&r.hr&&r.hr<=c.max),val:r&&r.hr?r.hr+" bpm":"le "+shortDate(parse(c.date))}}
     case"hoursWeek":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const ok=full.filter(m=>wk(m).reduce((a,r)=>a+r.sec,0)>=c.min*60).length;
       return{done:full.length>0&&ok===full.length,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
     case"aeroGain":{const a0=aeroAt(PRO.shift(b.from,6)),a1=aeroAt(hi);const g=a0&&a1?a0-a1:null;return{done:g!=null&&g>=c.min&&hi>PRO.shift(b.from,13),val:g==null?"—":(g>=0?"−":"+")+Math.abs(Math.round(g))+" s/km"}}
@@ -3118,7 +3194,7 @@ function blockStatus(b){
 const STATE_TXT={avenir:"À venir",encours:"En cours",valide:"Validé",justesse:"Validé de justesse",rate:"Non validé"};
 
 /* ---------- Frise des blocs : où j'en suis, ce qui arrive, les jalons ---------- */
-const MILESTONES=[["2027-01-16","Nocturne"],["2027-03-28","Aquaterra"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
+const MILESTONES=[["2027-02-21","Brassac"],["2027-03-13","Écoliers"],["2027-05-08","Périgord"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
 /* ---------- En-tête : objectif toujours visible ---------- */
 function nextCheckpoint(){return Object.keys(GOALS).sort().find(d=>d>=iso(TODAY))}
 /* ---------- Accueil ---------- */
@@ -3160,6 +3236,7 @@ async function loadEdt(manual){
 const hhmm=t=>{const[h,m]=t.split(":").map(Number);return h+(m?" h "+String(m).padStart(2,"0"):" h")};
 /* Adaptation de la séance au jour de cours (appelée par examAdapt) */
 function edtAdapt(s,date){
+  if(siteFor(date)!=="t")return;
   if(!edt||!edt.days)return;const k=iso(date);const dow=(date.getUTCDay()+6)%7;if(dow>4)return;
   if(edt.until&&k>edt.until)return;
   const day=edt.days[k];const inTarbes=siteFor(date)==="t";
@@ -3230,9 +3307,18 @@ function kindInfo(s){
   if(s.kind==="hard")return{tile:"tile-quality",icon:"bolt",label:"Qualité",c:"var(--quality-fill)",soft:"var(--quality-soft)",tint:"var(--quality)",pill:"quality"};
   if(s.kind==="gym")return{tile:"tile-gym",icon:s.home?"home":"dumbbell",label:s.withRun?"Footing · renfo":"Salle · renfo",c:"var(--gym-fill)",soft:"var(--gym-soft)",tint:"var(--gym)",pill:"gym"};
   if(s.kind==="rest")return{tile:"tile-rest",icon:"moon",label:"Repos",c:"var(--rest-fill)",soft:"var(--rest-soft)",tint:"var(--label-2)",pill:"neutral"};
+  if(s.sport==="rando")return{tile:"tile-tarbes",icon:"mountain",label:"Randonnée",c:"var(--tarbes-fill)",soft:"var(--tarbes-soft)",tint:"var(--tarbes)",pill:"tarbes"};
+  if(s.daySpec==="TRAIL")return{tile:"tile-endurance",icon:"mountain",label:"Trail",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
   const long=/Sortie longue/.test(s.title);
   return{tile:"tile-endurance",icon:long?"mountain":"run",label:long?"Sortie longue":/Veille/.test(s.title)?"Veille de course":/récup/i.test(s.title)?"Récupération":"Endurance",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
 }
+/* Style par lieu (une couleur = un sens) : Tarbes indigo, Périgueux brun, vacances neutre, La Réunion et Corse violet course */
+const SITE_STYLE={t:{pill:"tarbes",tile:"tile-tarbes",icon:"mountain",fill:"--tarbes-fill",tint:"--tarbes"},
+ p:{pill:"perigueux",tile:"tile-perigueux",icon:"pin",fill:"--perigueux-fill",tint:"--perigueux"},
+ v:{pill:"neutral",tile:"tile-accent",icon:"home",fill:"--label-3",tint:"--accent"},
+ r:{pill:"race",tile:"tile-race",icon:"mountain",fill:"--race-fill",tint:"--race"},
+ c:{pill:"race",tile:"tile-race",icon:"flag",fill:"--race-fill",tint:"--race"}};
+const siteStyle=x=>SITE_STYLE[x]||SITE_STYLE.p;
 const sessTitle=s=>s.head||s.title;
 const sessMeta=(s,date,withSite)=>[s.dur&&s.dur!=="—"&&s.kind!=="race"?s.dur:"",s.zone||"",s.dplusTarget?"~"+fmtInt(s.dplusTarget)+" m D+":"",withSite?SITE[siteFor(date)]:""].filter(Boolean).join(" · ");
 const isDone=k=>!!(logs[k]&&logs[k].done);
@@ -3389,7 +3475,7 @@ function renderHome(){
   _pmc=null;
   [renderGoalCard,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
 }
-const MILES=[["2027-01-16","Nocturne","Lions Nocturne"],["2027-03-28","Aquaterra","Aquaterra"],["2027-05-29","Hautacam","Hautacam"]];
+const MILES=[["2027-02-21","Brassac","Grand-Brassac"],["2027-03-13","Écoliers","Trail des Écoliers"],["2027-05-08","PGT","Périgord Grand Trail"],["2027-05-29","Hautacam","Hautacam · jalon"],["2027-06-12","Marquisat","Marquisat · contrôlé"]];
 function renderGoalCard(){
   const box=document.getElementById("home-goal");if(!box)return;box.innerHTML="";
   const a=parse(SEASON_START),b=parse(PLAN.OBJ_DATE);const pos=d=>Math.max(0,Math.min(100,(d-a)/(b-a)*100));
@@ -3403,7 +3489,10 @@ function renderGoalCard(){
     el("p",{class:"card-meta obj-meta num",text:nb(dayShort(parse(target))+" "+target.slice(0,4)+" · "+fr(ri.dist,ri.dist%1?1:0)+" km · "+fmtInt(ri.dplus||0)+" m D+")}));
   const road=el("div",{class:"road","aria-hidden":"true"},el("div",{class:"track"}));
   const now=pos(TODAY);const done=el("div",{class:"done"});done.style.width=now+"%";road.append(done);
-  MILES.forEach(m=>{const p=pos(parse(m[0]));const cp=el("div",{class:"cp"+(m[0]<iso(TODAY)?" past":"")});cp.style.left=p+"%";road.append(cp);const l=el("span",{class:"lbl",text:m[1]});l.style.left=p+"%";road.append(l)});
+  {const nextM=MILES.find(m=>m[0]>=iso(TODAY));
+   MILES.forEach(m=>{const p=pos(parse(m[0]));const cp=el("div",{class:"cp"+(m[0]<iso(TODAY)?" past":"")});cp.style.left=p+"%";road.append(cp);
+     /* étiquettes : le prochain jalon et le Hautacam (jalon de décision), pour éviter qu'elles se chevauchent */
+     if(m===nextM||m[0]==="2027-05-29"){const l=el("span",{class:"lbl",text:m[1]});l.style.left=p+"%";road.append(l)}})}
   {const g=el("div",{class:"cp goal"});g.style.left="100%";road.append(g)}
   {const nw=el("div",{class:"now"});nw.style.left=now+"%";road.append(nw)}
   card.append(top,road);
@@ -3474,7 +3563,7 @@ function renderWeekCard(){
     b.onclick=()=>{if(x.s&&x.s.kind!=="rest")openSeance(x.d);else{selected=x.d;location.hash="#planning"}};days.append(b)});
   card.append(days);
   const site=siteFor(TODAY);
-  box.append(sectionEl("Cette semaine",{more:el("span",{class:"pill "+(site==="t"?"tarbes":"perigueux")},ico(site==="t"?"mountain":"pin"),SITE[site]+" · "+W.w[2].replace(/ \(.*\)/,"")),kids:[card]}));
+  box.append(sectionEl("Cette semaine",{more:el("span",{class:"pill "+siteStyle(site).pill},ico(siteStyle(site).icon),SITE[site]+" · "+W.w[2].replace(/ \(.*\)/,"")),kids:[card]}));
 }
 function lateSessions(){const late=[];for(let i=1;i<=6;i++){const dd=addDays(TODAY,-i);const s=effSession(dd);if(s&&(s.run||s.kind==="gym")&&!isDone(iso(dd))&&!extrasOf(iso(dd)).some(([k,v])=>actSec(k,v)>=1200))late.push([dd,s])}return late}
 function renderLate(){
@@ -3566,7 +3655,7 @@ function renderSeance(date){
   const ki=kindInfo(s);const w=s.week;const sp=siteFor(date);
   const pills=el("div",{class:"pills"},el("span",{class:"pill "+ki.pill},ico(ki.icon),ki.label));
   if(s.dur&&s.dur!=="—"&&s.kind!=="race")pills.append(el("span",{class:"pill neutral num",text:nb(s.dur)}));
-  pills.append(el("span",{class:"pill "+(sp==="t"?"tarbes":"perigueux"),text:SITE[sp]}),el("span",{class:"pill neutral",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}));
+  pills.append(el("span",{class:"pill "+siteStyle(sp).pill,text:SITE[sp]}),el("span",{class:"pill neutral",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}));
   if(isDone(k))pills.append(el("span",{class:"pill accent"},ico("check"),"Faite"));
   host.append(pills);
   const top=el("div",{class:"card"});
@@ -3712,6 +3801,8 @@ function renderPlanning(){
     if(k===iso(TODAY))b.classList.add("today");if(k===iso(selected))b.classList.add("sel");
     g.append(b);
   }
+  {const L=document.getElementById("cal-sites");if(L){L.innerHTML="";const seen=[...new Set([...Array(days)].map((_,i)=>siteFor(new Date(Date.UTC(view.y,view.m,i+1)))))];
+    seen.forEach(x=>L.append(el("span",{},el("i",{class:"dot",style:"--c:var("+siteStyle(x).fill+")"}),SITE[x]||x)))}}
   document.getElementById("prev").disabled=!(first>FIRST);
   document.getElementById("next").disabled=!(new Date(Date.UTC(view.y,view.m+1,1))<=LAST);
   document.getElementById("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderPlanning()};
@@ -3728,7 +3819,7 @@ function renderCalWeek(){
   const sub=el("div",{class:"group",style:"background:var(--surface-2)"},mk(mon,"cette semaine"),mk(addDays(mon,7),"la semaine suivante"));
   const keep=el("button",{type:"button",class:"btn small tinted",text:"Garder ce jour off toutes les semaines",onclick:()=>{restDays={def:restDowFor(iso(mon))};store.setJson("restDays",restDays);uploadIcs();toast("Jour off enregistré pour toutes les semaines.");renderPlanning()}});
   body.append(sub,keep);
-  const d=el("details",{class:"cell-d"},el("summary",{class:"cell has-icon"},el("span",{class:"icon-tile "+(siteFor(mon)==="t"?"tile-tarbes":"tile-perigueux")},ico("calendar")),el("div",{class:"cell-body"},el("span",{class:"cell-title",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}),el("span",{class:"cell-sub num",text:nb(fmtH(PLAN.weekHrs(w))+" de course · "+fmtInt(w[4])+" m D+ · "+SITE[siteFor(mon)])}))),body);
+  const d=el("details",{class:"cell-d"},el("summary",{class:"cell has-icon"},el("span",{class:"icon-tile "+siteStyle(siteFor(mon)).tile},ico("calendar")),el("div",{class:"cell-body"},el("span",{class:"cell-title",text:"Semaine "+w[0]+" · "+w[2].replace(/ \(.*\)/,"")}),el("span",{class:"cell-sub num",text:nb(fmtH(PLAN.weekHrs(w))+(siteFor(mon)==="r"?" sur les pieds · ":" de course · ")+fmtInt(w[4])+" m D+ · "+SITE[siteFor(mon)])}))),body);
   g.append(d);box.append(g);
 }
 function renderSelectedDay(){
@@ -3811,9 +3902,19 @@ function raceCell(r){
   const d=parse(r.date);const past=d<TODAY;const n=daysTo(r.date);
   const tile=el("span",{class:"date-tile"},el("small",{text:MABR[d.getUTCMonth()].replace(".","")}),el("b",{text:String(d.getUTCDate())}));
   const c=el("a",{class:"cell link"+(r.hidden?" race-off":""),href:"#course",onclick:e=>{e.preventDefault();openCourse(r.date)}},tile,el("div",{class:"cell-body"},el("span",{class:"cell-title wrap",text:shortRace(r.name)}),
-    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?(raceResults[r.date]?" · "+PREDICT.fmt(raceResults[r.date].sec):" · courue"):" · "+jx(n))+(r.hidden?" · retirée":""))})),
+    el("span",{class:"cell-sub num",text:nb((r.dist?fr(r.dist,r.dist%1?1:0)+" km · "+fmtInt(r.dplus||0)+" m D+":"distance à compléter")+(past?(raceResults[r.date]?" · "+PREDICT.fmt(raceResults[r.date].sec):" · courue"):" · "+jx(n))+(r.hidden?" · retirée":"")+({jalon:" · jalon",ctrl:" · contrôlée"}[(RACES.find(x=>x[0]===r.date)||[])[7]]||""))})),
     el("span",{class:"pill "+((r.prio||"C")==="C"?"neutral":"race"),text:r.prio||"C"}));
   return c;
+}
+/* Mode du RT100K (jalon du Hautacam) : affichage et choix manuel */
+function modeSection(){
+  const m=rtMode();const man=(raceEdits[PLAN.OBJ_DATE]||{}).mode;
+  const seg=el("div",{class:"seg",role:"radiogroup","aria-label":"Mode du RT100K"});
+  [["","Auto"],["perf","Performance"],["finish","Finish solide"]].forEach(([k,t])=>seg.append(el("button",{type:"button",role:"radio","aria-pressed":String((man||"")===k),"aria-checked":String((man||"")===k),text:t,onclick:()=>{
+    raceEdits[PLAN.OBJ_DATE]=Object.assign({},raceEdits[PLAN.OBJ_DATE]);if(k)raceEdits[PLAN.OBJ_DATE].mode=k;else delete raceEdits[PLAN.OBJ_DATE].mode;saveRaces();uploadIcs();show()}})));
+  const g=el("div",{class:"group"});
+  ["perf","finish"].forEach(k=>{const M=RT_MODES[k];g.append(cellEl({glyph:ico(m===k?"check-circle":"circle",m===k?"ok":"no"),title:M.label+" · "+M.goals,sub:M.allure+" Nutrition : "+M.nutri,wrap:true}))});
+  return sectionEl("Mode de course",{small:true,kids:[m?bannerEl("good",RT_MODES[m].label+(man?" (choisi par toi)":" (décidé au Hautacam)"),RT_MODES[m].card):bannerEl("info","Pas encore décidé",RT_MODE_PENDING),el("div",{style:"margin:12px 0"},seg),g],footer:"Auto : performance si Hautacam ≤ 7 h 30 sans douleur ≥ 2/3 dans les 2 semaines d'avant, sinon finish solide. Tu peux changer de mode."});
 }
 /* Fiche course (page poussée) */
 function renderCourse(date){
@@ -3826,9 +3927,14 @@ function renderCourse(date){
   if(p&&!res)card.append(el("p",{class:"card-meta",text:nb("Fourchette "+PREDICT.fmt(p.lo)+" à "+PREDICT.fmt(p.hi)+", d'après tes références sur route.")}));
   if(res)card.append(el("p",{class:"card-meta",text:nb([res.score?"Score UTMB "+res.score:"",res.rank||"",p?(res.sec>p.sec?"+":"")+Math.round((res.sec/p.sec-1)*100)+" % vs théorique":"",res.gi&&res.gi!=="Aucun souci"?res.gi:""].filter(Boolean).join(" · "))}));
   host.append(card);
-  if(g0&&!r.hidden){const g=el("div",{class:"group"},cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmt(g0.a)}),cellEl({glyph:ico("flag","c-race"),title:"Objectif B",value:PREDICT.fmt(g0.b)}));
-    if(g0.c)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif C",value:String(g0.c)}));g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
-    host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
+  if(g0&&!r.hidden){const g=el("div",{class:"group"});
+    if(!g0.ctrl)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif A",value:PREDICT.fmt(g0.a)}));
+    g.append(cellEl({glyph:ico("flag","c-race"),title:g0.ctrl?"Objectif (en contrôle)":"Objectif B",value:PREDICT.fmt(g0.b)}));
+    if(g0.c)g.append(cellEl({glyph:ico("flag","c-race"),title:"Objectif C",value:String(g0.c)}));
+    if(g0.idx)g.append(cellEl({glyph:ico("chart"),title:"UTMB Index visé",value:g0.idx[0]+"-"+g0.idx[1]+" ("+g0.cat+")"}));
+    host.append(sectionEl("Objectifs",{small:true,kids:[g],footer:g0.ctrl?"Course en contrôle : seul l'objectif B compte, l'effort réel est pour le Hautacam.":g0.jalon?"Jalon de décision : ton temps ici fixe le mode du RT100K.":g0.from&&Math.abs(g0.f-1)>0.005?"Recalés sur ton résultat du "+shortDate(parse(g0.from))+".":null}))}
+  if(r.date===PLAN.OBJ_DATE)host.append(modeSection());
+  {const rr=RACES.find(x=>x[0]===r.date);if(rr&&rr[7]==="ctrl")host.append(bannerEl("info","Sortie contrôlée","Pas de chrono : sous 170 bpm, marche dans les raidards, finis en réserve."))}
   if(!past&&!r.hidden&&r.dist){const tp=taperFor(r);if(tp&&!tp.far)host.append(bannerEl(tp.ok?"good":"info","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+". "+(tp.advice||"")))}
   const act=el("div",{class:"group"});
   if(r.dist&&!r.hidden&&!past)act.append(cellEl({glyph:ico("flag"),title:"Stratégie de course",href:"#strategie",onclick:()=>{stratRace=r.date;store.set("stratRace",r.date)}}),cellEl({glyph:ico("fork"),title:"Plan de nutrition",href:"#calcul",onclick:()=>presetFromRace(r.date)}));
@@ -3977,6 +4083,7 @@ function renderStrategy(){
     hero.append(el("p",{class:"card-meta",text:"Tu pars sur B. Tu ne vises A qu'après la moitié, si tout va bien. C est ta limite pour finir sans te blesser."}))}
   else hero.append(el("p",{class:"card-meta",text:"Ajoute une référence sur route (séance à fond avec distance) pour obtenir des objectifs de temps."}));
   box.append(hero);
+  if(ri.date===PLAN.OBJ_DATE){const m=rtMode();box.append(bannerEl(m?"good":"info",m?"Mode "+RT_MODES[m].label.toLowerCase():"Mode à décider au Hautacam",m?RT_MODES[m].goals+". "+RT_MODES[m].allure:RT_MODE_PENDING))}
   {const tp=taperFor(ri);if(tp&&!tp.far)box.append(bannerEl(tp.ok?"good":"warn","Fraîcheur prévue le jour J : "+(tp.tsb>=0?"+":"")+Math.round(tp.tsb),"Cible +"+tp.tg.lo+" à +"+tp.tg.hi+" (course "+(ri.prio||"C")+"). "+tp.advice));
     else if(tp&&tp.far)box.append(el("p",{class:"section-footer",text:"Fraîcheur : l'estimation sera fiable à moins de 8 semaines de la course. Cible +"+tp.tg.lo+" à +"+tp.tg.hi+"."}))}
   {const g=el("div",{class:"group"});S.phases.forEach(([ph,t])=>g.append(cellEl({title:ph,sub:t,wrap:true})));box.append(sectionEl("Le déroulé",{small:true,kids:[g]}))}
@@ -4070,7 +4177,7 @@ const GRAPHS=[
       chart:{type:"bar",label:"Plus longue sortie par semaine",yFmt:v=>Math.round(v/60)+" h",x1:pp==="saison"?parse(PLAN.OBJ_DATE):null,
         series:[{name:"Plus longue",color:"var(--endurance-fill)",points:W.filter(w=>w.long>0).map(w=>({x:w.x,y:w.long/60,dim:w.current,tip:fmtHM(w.long)}))},{name:"Palier",plan:true,step:true,points:plan.map(w=>({x:parse(PRO.shift(w[1],3)),y:slMinOf(w),tip:fmtHM(slMinOf(w)*60)}))}]},
       sentence:S?S.text:"",
-      about:"La plus longue sortie de chaque semaine (courses exclues), et en pointillé les paliers du plan : 2 h 45 mi-janvier, 3 h 30 en février, 5 h en avril-mai, 6 h de nuit en juin. C'est elle qui compte le plus pour tenir 69 km. En « Saison », la courbe montre toute la montée jusqu'à Corte."}}},
+      about:"La plus longue sortie de chaque semaine (courses exclues), et en pointillé les paliers du plan : 2 h 15 à Noël, 3 h 15 mi-février, 3 h 45 fin mars, randonnées de 5-6 h 30 à La Réunion, 5 h de nuit en mai, 6 h de nuit le 19 juin. C'est elle qui compte le plus pour tenir 69 km. En « Saison », la courbe montre toute la montée jusqu'à Corte."}}},
  {id:"dplus",title:"Dénivelé",icon:"mountain",color:"var(--m-dplus)",tint:"var(--tarbes)",
   sum(M){const W=weeklySeries(PRO.shift(iso(TODAY),-83));return{val:fmtInt(M.dp4.real||0),unit:" m",sub:"par semaine · plan "+fmtInt(M.dp4.plan||0)+" m",spark:W.map(w=>w.dp)}},
   detail(pp,M){const W=weeklySeries(periodFrom(pp));const full=W.filter(w=>!w.current);const pl=full.map(w=>planW(w.mon)).filter(Boolean);const S=M.sentences.find(x=>x.id==="dp");
@@ -4078,7 +4185,7 @@ const GRAPHS=[
       chart:{type:"bar",label:"Dénivelé positif par semaine",yFmt:v=>fmtInt(v)+" m",yW:44,
         series:[{name:"D+",color:"var(--m-dplus)",points:W.map(w=>({x:w.x,y:w.dp,dim:w.current,tip:fmtInt(w.dp)+" m"}))},{name:"Prévu",plan:true,step:true,points:W.map(w=>{const p=planW(w.mon);return p?{x:w.x,y:p[4],tip:fmtInt(p[4])+" m prévus"}:null}).filter(Boolean)}]},
       sentence:S?S.text:"Le RT100K, c'est 57 m de D+ par km : chaque côte compte.",
-      about:"Dénivelé positif cumulé par semaine. Le RT100K fait 3 950 m pour 69 km (108 km-effort). Cibles : 1 500 m par semaine au bloc Côtes, 2 500 à 3 000 m au bloc Spécifique."}}}
+      about:"Dénivelé positif cumulé par semaine. Le RT100K fait 3 950 m pour 69 km (108 km-effort). Cibles : 1 400-1 800 m par semaine au bloc Côtes (8 h maximum), 2 500-3 000 m à La Réunion et au bloc Spécifique."}}}
 ];
 function sparkSvg(vals,color){
   const v=vals.filter(x=>x!=null&&isFinite(x));const s=document.createElementNS(SVGNS,"svg");s.setAttribute("class","spark");s.setAttribute("viewBox","0 0 96 40");s.setAttribute("aria-hidden","true");
@@ -4166,6 +4273,9 @@ function renderReglages(){
     off.onchange=()=>{restDays={def:+off.value};store.setJson("restDays",restDays);uploadIcs();toast("Jour off : "+DOW_FR[+off.value].toLowerCase()+".")};
     const sw=el("input",{type:"checkbox",class:"switch",id:"rg-home"});sw.checked=store.get("gymDefault","salle")==="maison";sw.onchange=()=>{store.set("gymDefault",sw.checked?"maison":"salle");homeDays={};store.setJson("homeDays",homeDays);uploadIcs()};
     const st=el("select",{id:"rg-site",class:"menu"},el("option",{value:"t",text:"Tarbes"}),el("option",{value:"p",text:"Périgueux"}));st.value=site;st.onchange=()=>{site=st.value;store.set("site",site);uploadIcs()};
+    const mr=el("input",{type:"checkbox",class:"switch",id:"rg-morning"});mr.checked=store.get("morningRun","1")!=="0";
+    mr.onchange=()=>{store.set("morningRun",mr.checked?"1":"0");PLAN.setOpt({morningRun:mr.checked});_M=null;uploadIcs();toast(mr.checked?"Footing du matin remis au pic (mai-juin).":"Footing du matin retiré : le pic redescend vers 10 h 45.")};
+    g.append(el("label",{class:"cell",for:"rg-morning"},el("span",{class:"cell-body"},el("span",{class:"cell-title",text:"Footing du matin au pic"}),el("span",{class:"cell-sub",text:"Mercredis du bloc 4 : 45 min avant les cours"})),mr));
     g.append(el("label",{class:"cell",for:"rg-off"},el("span",{class:"cell-body cell-title",text:"Jour off"}),off),el("label",{class:"cell",for:"rg-home"},el("span",{class:"cell-body cell-title",text:"Version maison par défaut"}),sw),el("label",{class:"cell",for:"rg-site"},el("span",{class:"cell-body cell-title",text:"Lieu hors alternance"}),st));
   }
   renderBlocks();
@@ -4190,13 +4300,13 @@ function icsInto(box){
 function renderBlocks(){
   const box=document.getElementById("alt-box");if(!box)return;box.innerHTML="";
   const g=el("div",{class:"group",style:"margin-top:var(--s-3)"});
-  [...blocks].sort((x,y)=>x.from<y.from?-1:1).forEach(b=>{const c=cellEl({tile:b.site==="t"?"tile-tarbes":"tile-perigueux",icon:b.site==="t"?"mountain":"pin",title:SITE[b.site],sub:shortDate(parse(b.from))+" → "+shortDate(parse(b.to))+" "+b.to.slice(0,4)});
-    c.append(el("button",{type:"button",class:"del","aria-label":"Supprimer la période du "+b.from,text:"Supprimer",onclick:()=>{blocks=blocks.filter(x=>x!==b);saveBlocks();renderBlocks()}}));g.append(c)});
+  [...blocks].sort((x,y)=>x.from<y.from?-1:1).forEach(b=>{const c=cellEl({tile:siteStyle(b.site).tile,icon:siteStyle(b.site).icon,title:SITE[b.site]||b.site,sub:shortDate(parse(b.from))+" → "+shortDate(parse(b.to))+" "+b.to.slice(0,4)});
+    c.append(el("button",{type:"button",class:"del","aria-label":"Supprimer la période du "+b.from,text:"Supprimer",onclick:()=>{blocks=blocks.filter(x=>x!==b);saveBlocks();store.set("blocksSeed","user");renderBlocks()}}));g.append(c)});
   const fr0=el("input",{type:"date",id:"alt-from",required:"required"}),to=el("input",{type:"date",id:"alt-to",required:"required"});
-  const sp=el("select",{id:"alt-site",class:"menu"},el("option",{value:"t",text:"Tarbes"}),el("option",{value:"p",text:"Périgueux"}));
+  const sp=el("select",{id:"alt-site",class:"menu"},...Object.entries(SITE).map(([k,t])=>el("option",{value:k,text:t})));
   const f=el("form",{class:"group",style:"margin-top:var(--s-3)"},el("label",{class:"cell",for:"alt-from"},el("span",{class:"cell-body cell-title",text:"Du"}),fr0),el("label",{class:"cell",for:"alt-to"},el("span",{class:"cell-body cell-title",text:"Au"}),to),el("label",{class:"cell",for:"alt-site"},el("span",{class:"cell-body cell-title",text:"Lieu"}),sp),el("button",{class:"cell",type:"submit"},el("span",{class:"cell-body cell-title c-accent",text:"Ajouter la période"})));
-  f.onsubmit=e=>{e.preventDefault();if(!fr0.value||!to.value||to.value<fr0.value)return;blocks.push({from:fr0.value,to:to.value,site:sp.value});saveBlocks();renderBlocks()};
-  box.append(el("div",{class:"section-header small",style:"margin-top:var(--s-4)"},el("h2",{text:"Périodes d'alternance"})),g,f,el("p",{class:"section-footer",text:"Chaque séance prend la version du lieu : Tarbes (montagne) ou Périgueux (volume)."}));
+  f.onsubmit=e=>{e.preventDefault();if(!fr0.value||!to.value||to.value<fr0.value)return;blocks.push({from:fr0.value,to:to.value,site:sp.value});saveBlocks();store.set("blocksSeed","user");renderBlocks()};
+  box.append(el("div",{class:"section-header small",style:"margin-top:var(--s-4)"},el("h2",{text:"Lieux de la saison"})),g,f,el("p",{class:"section-footer",text:"Chaque séance prend la version du lieu : Tarbes (montagne), Périgueux (volume), vacances, La Réunion, Corse."}));
 }
 function renderWeightList(){
   const box=document.getElementById("w-list");if(!box)return;box.innerHTML="";

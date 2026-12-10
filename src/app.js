@@ -26,10 +26,13 @@ const restDowFor=mon=>{const v=restDays[mon];return v!=null?v:(restDays.def!=nul
    if(dow===r)return Object.assign({},a,{text:"Ton jour off cette semaine (à la place du lundi)."});
    return Object.assign({},b,{movedFrom:DOW_FR[r]})}}
 /* ---------- Courses : conseillées (modifiables) + ajoutées ---------- */
-const RACE_INFO={"2027-01-16":{dist:25,dplus:900,terrain:"roulant",prio:"B"},"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C"},
- "2027-03-28":{dist:50,dplus:2000,terrain:"montagne",prio:"B"},
- "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B"},
- "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A"},"2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
+const RACE_INFO={"2027-02-21":{dist:20,dplus:495,terrain:"roulant",est:true,prio:"C",night:true},
+ "2027-03-13":{dist:25,dplus:850,terrain:"montagne",prio:"C"},
+ "2027-05-08":{dist:46,dplus:1400,terrain:"roulant",prio:"B",ctrl:true},
+ "2027-05-29":{dist:45,dplus:2700,terrain:"montagne",prio:"B",jalon:true},
+ "2027-06-12":{dist:25,dplus:800,terrain:"roulant",est:true,prio:"C",ctrl:true},
+ "2027-07-10":{dist:69,dplus:3950,terrain:"technique",prio:"A",night:true},
+ "2027-08-22":{dist:21.8,dplus:530,terrain:"roulant"},
  "2027-09-25":{dist:56,dplus:2800,terrain:"roulant",prio:"B"}};
 let raceEdits=store.json("raceEdits",{});
 let userRaces=store.json("userRaces",[]);
@@ -41,7 +44,9 @@ const saveLogs=()=>{store.setJson("logs",logs);_pmc=null;_dayIdx=null;_M=null};
 const saveWeights=()=>store.setJson("weights",weights);
 let checkins=store.json("checkins",{}),wellness=store.json("wellness",{}),blocks=store.json("blocks",[]),raceResults=store.json("raceResults",{});
 /* Blocs Tarbes/Périgueux : semés une seule fois (installation neuve), jamais réécrits par-dessus ceux de l'utilisateur */
-if(!blocks.length){blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b));store.setJson("blocks",blocks);store.set("blocksSeed","enit2627")}
+/* Lieux : semés à l'installation ; le calendrier v2 (vacances, La Réunion, Corse) remplace l'ancien semis s'il n'a pas été modifié à la main */
+if(!blocks.length||store.get("blocksSeed","")==="enit2627"){blocks=PLAN.ENIT_BLOCKS.map(b=>Object.assign({},b));store.setJson("blocks",blocks);store.set("blocksSeed","enit2627v2")}
+PLAN.setOpt({morningRun:store.get("morningRun","1")!=="0"});
 const saveCheckins=()=>store.setJson("checkins",checkins),saveWell=()=>store.setJson("wellness",wellness),saveBlocks=()=>store.setJson("blocks",blocks),saveResults=()=>store.setJson("raceResults",raceResults);
 function siteFor(date){const k=typeof date==="string"?date:iso(date);const b=blocks.find(x=>x.from<=k&&k<=x.to);return b?b.site:site}
 const ctxFor=date=>Object.assign(ctx(),{site:siteFor(date)});
@@ -93,12 +98,14 @@ let homeDays=store.json("homeDays",{});
 const isHome=date=>{const v=homeDays[iso(date)];return v!=null?v:store.get("gymDefault","salle")==="maison"};
 function setHome(date,v){homeDays[iso(date)]=v;store.setJson("homeDays",homeDays);uploadIcs();show()}
 function applyHome(s){
-  /* version maison : on ne rajoute un footing que si la séance de salle en avait un */
+  /* version maison : on ne rajoute un footing que si la séance de salle en avait un, et on garde sa durée prévue */
   const type=s.gymType||"A";const light=/60 %/.test(s.text);const run=!!s.withRun;
+  const fd=run?((s.text.match(/Footing (\d+ h(?: \d+)?|\d+ min)/)||[])[1]||"30-40 min"):"";
+  const keepTail=(s.text.match(/ Puis 10 min de proprio[^.]*\./)||[""])[0];
   Object.assign(s,{home:true,homeLight:light,salle:{title:s.title,dur:s.dur},
     title:(run?"Footing + renfo maison · ":"Renfo maison · ")+PLAN.GYM_NAMES[type],
-    dur:run?(light?"50 min":"1 h 05"):"30 min",
-    text:(run?"Footing "+(light?"25-30":"30-40")+" min en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité.",
+    dur:run?PLAN.hm((PRO.parseMin(fd)||35)+30):"30 min",
+    text:(run?"Footing "+fd+" en Z2, puis renfo maison ":"Renfo maison ")+(light?"(semaine allégée) ":"")+"(25-30 min). Matériel : une chaise, un sac à dos lesté (livres, bouteilles), un tapis. Puis 5 min de mobilité."+keepTail,
     withRun:run});
 }
 function lastGym(id,beforeKey){const ks=Object.keys(logs).filter(k=>k<beforeKey&&logs[k].gym&&logs[k].gym[id]&&logs[k].gym[id].some(x=>x&&x.r)).sort();
@@ -349,6 +356,7 @@ const keyDay=s=>s&&(s.kind==="hard"||s.kind==="race"||/Sortie longue|Sortie Z2|S
 function bigBefore(date){const y=iso(addDays(date,-1));let best=null;
   for(const[k,v]of (dayIdx()[y]||[])){if(!v.free)continue;const sec=actSec(k,v);if(sec>=9000||(v.load||0)>=150){if(!best||sec>best.sec)best={sec,name:v.title||"Activité"}}}return best}
 function restAdjust(s,date){
+  if(siteFor(date)==="r")return; /* séjour à La Réunion : une rando de famille ne décale pas le plan */
   if(date<TODAY||s.kind==="race")return;
   const k=iso(date);const base=d=>PLAN.sessionFor(d,ctxFor(d));
   /* 1. Activité un jour de repos : le prochain footing ou la prochaine salle des 3 jours suivants devient le repos */
@@ -391,7 +399,7 @@ function raceKe(ri){return ri&&ri.dist?ri.dist+(ri.dplus||0)/100:10}
 /* Récupération après course : durée de base selon le km-effort, ajustée par la montre (VFC, FC repos, sommeil) et le check-in */
 function recoveryState(date){
   const k=iso(date),today=iso(TODAY),asOf=k<today?k:today;let best=null,wl=null;
-  PLAN.activeRaces(ctxFor(date)).forEach(r=>{if(r[0]>=k)return;const i=Math.round((date-parse(r[0]))/864e5);if(i<1||i>42)return;
+  PLAN.activeRaces(ctxFor(date)).forEach(r=>{if(r[0]>=k||r[7]==="ctrl")return; /* sortie contrôlée : pas de récupération imposée */const i=Math.round((date-parse(r[0]))/864e5);if(i<1||i>42)return;
     const ke=raceKe(raceInfo(r[0]));const N0=PRO.recoveryDays(ke);if(i>N0+Math.max(1,Math.ceil(N0*0.5)))return;
     const rp=PRO.recoveryPlan({raceDate:r[0],ke,asOf,well:wl||(wl=wellList()),checkins:liveCheckins()});
     if(i<=rp.N&&(!best||r[0]>best.date))best={date:r[0],name:r[1],i,N:rp.N,rp,note:PRO.recoveryNote(rp)}});
@@ -427,6 +435,8 @@ function effSession(date,noReady){
   restAdjust(s,date);
   if(s.movedFrom)s.banners.push(["good","Séance du "+s.movedFrom.toLowerCase()+", déplacée ici parce que ton jour off est le "+s.movedFrom.toLowerCase()+" cette semaine"]);
   if(date>=TODAY)weatherAdapt(s,date);
+  {const k=iso(date);if(k>="2027-05-30"&&k<="2027-06-02"&&s.kind!=="race"&&!BLOCK_HINTS[k]){const m=rtMode();s.banners.push(["info",m?"Jalon du Hautacam : "+RT_MODES[m].card:RT_MODE_PENDING,"mod"])}}
+  if(s.kind==="race"&&s.raceDate===PLAN.OBJ_DATE){const m=rtMode();s.banners.push(["info",m?RT_MODES[m].card:RT_MODE_PENDING,"mod"])}
   examAdapt(s,date);
   if(!noReady&&iso(date)===iso(TODAY)){const r=readinessFor(TODAY);
     if(r.answered||r.rhr||r.hrv){const ri=s.raceDate?raceInfo(s.raceDate):null;const ad=SCORE.adapt(Object.assign({},s,{prio:ri&&ri.prio}),r.level,r.pain);
@@ -445,12 +455,14 @@ async function postAnswer(date,ans){
   try{await fetch("/api/well",{method:"POST",headers:{"content-type":"application/json","x-app-key":key},body:JSON.stringify(Object.assign({date},ans))})}catch(e){}
 }
 /* ---------- Météo (Open-Meteo, sans clé) ---------- */
-const COORD={t:[43.23,0.08],p:[45.18,0.72]};
+const SITE_LONG={t:"Tarbes (école)",p:"Périgueux (entreprise)",v:"Vacances (maison)",r:"La Réunion (séjour)",c:"Corse (course)"};
+const COORD={t:[43.23,0.08],p:[45.18,0.72],v:[45.83,1.26],r:[-21.13,55.47],c:[42.31,9.15]};
 let meteo=store.json("meteo2",{});
 async function loadMeteo(){
   if(meteo.at&&Date.now()-meteo.at<3*3600e3)return;
   const out={at:Date.now()};
-  for(const [k,[la,lo]] of Object.entries(COORD)){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,weather_code&timezone=Europe%2FParis&forecast_days=14");
+  const need=new Set([...Array(14)].map((_,i)=>siteFor(addDays(TODAY,i))));
+  for(const [k,[la,lo]] of Object.entries(COORD)){if(!need.has(k))continue;try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,weather_code&timezone=Europe%2FParis&forecast_days=14");
     if(r.ok){const j=await r.json();const D=j.daily;out[k]={};(D.time||[]).forEach((d,i)=>out[k][d]={tmax:D.temperature_2m_max[i],tmin:D.temperature_2m_min[i],app:D.apparent_temperature_max[i],rain:D.precipitation_sum[i],snow:D.snowfall_sum[i],wind:D.wind_speed_10m_max[i],gust:D.wind_gusts_10m_max[i],code:D.weather_code[i]})}}catch(e){}}
   meteo=out;store.setJson("meteo2",meteo);
 }
@@ -461,7 +473,7 @@ Chaleur : ~0,4 % plus lent par °C ressenti au-dessus de 18 °C (fractionné). O
 function shiftTargetPaces(text,f){return String(text).replace(/à (\d)'(\d{2})(?:-(\d)'?(\d{2}))?/g,(m,a,b,c,d)=>{const g=(x,y)=>{const p=(+x)*60+(+y);return fmtPace(p+f(p))};return "à "+g(a,b)+(c?"-"+g(c,d):"")})}
 function weatherAdapt(s,date){
   const w=wxFor(date);if(!w||!s||s.cross||!(s.kind==="hard"||s.kind==="easy"||s.kind==="race"))return;
-  const feels=w.app!=null?w.app:w.tmax;const mountain=siteFor(date)==="t"&&(/Sortie|trail|D\+|côte|montagne/i.test(s.title+" "+s.text));
+  const feels=w.app!=null?w.app:w.tmax;const mountain=["t","r","c"].includes(siteFor(date))&&(/Sortie|trail|D\+|côte|montagne/i.test(s.title+" "+s.text));
   const big=s.kind==="hard"||s.kind==="race"||PRO.parseMin(s.dur)>=120;
   if(w.code>=95)s.banners.push(["bad",mountain?"Orage prévu : pas de crête ni d'altitude. Sortie en vallée ou en côtes près d'un abri.":"Orage prévu : cours avant ou après, pas pendant.","safety"]);
   if((w.snow>0||(w.tmin<=0&&w.rain>=0.5))&&mountain)s.banners.push(["warn","Gel ou neige : évite les descentes techniques et les sentiers gelés.","safety"]);
@@ -476,8 +488,8 @@ const tempCat=t=>t==null?"doux":t<10?"frais":t<20?"doux":t<27?"chaud":"tres_chau
 function sessionNutrition(s,date){
   if(!s||s.kind==="rest"||s.kind==="gym"||s.cross||s.dur==="—")return null;
   let min=plannedMinOf(s);if(!min)return null;
-  const isTrail=s.kind==="race"?(s.raceDate&&(raceInfo(s.raceDate)||{}).terrain!=="route"):(/Sortie/.test(s.title)&&siteFor(date)==="t");
-  let kmh=s.kind==="race"&&s.raceDate&&predictRace(raceInfo(s.raceDate))?predictRace(raceInfo(s.raceDate)).kmh:s.kind==="hard"?12.5:isTrail?8:11;
+  const isTrail=s.kind==="race"?(s.raceDate&&(raceInfo(s.raceDate)||{}).terrain!=="route"):(s.sport==="rando"||s.sport==="trail"||(/Sortie/.test(s.title)&&["t","r","c"].includes(siteFor(date))));
+  let kmh=s.sport==="rando"?4:s.kind==="race"&&s.raceDate&&predictRace(raceInfo(s.raceDate))?predictRace(raceInfo(s.raceDate)).kmh:s.kind==="hard"?12.5:isTrail?8:11;
   const dist=kmh*min/60;const t=tempFor(date);
   const r=NUTRI.compute({sport:isTrail?"trail":"route",dist,dplus:0,speedKmh:kmh,effort:s.kind==="race"?"competition":s.kind==="hard"?"tempo":"endurance",temp:tempCat(t),context:s.kind==="race"?"course":"entrainement",gut:(NI&&NI.gut)||"debutant",weight:latestWeight(),sweat:0});
   const W=latestWeight();const parts=[];
@@ -504,7 +516,7 @@ function buildIcs(){
     const s=effSession(d,true);if(!s||s.kind==="rest")continue;
     const w=s.week;const sp=siteFor(d);const n=sessionNutrition(s,d);
     const summary=(s.kind==="race"?"🏁 ":s.kind==="gym"?"💪 ":s.kind==="hard"?"⚡ ":"🏃 ")+s.title+(s.dur&&s.dur!=="—"&&s.kind!=="race"?" ("+s.dur+")":"");
-    let desc=(sp==="t"?"Tarbes (école)":"Périgueux (entreprise)")+" · semaine "+w[0]+" · "+w[2]+"\n"+s.text;
+    let desc=(SITE_LONG[sp]||SITE[sp]||"")+" · semaine "+w[0]+" · "+w[2]+"\n"+s.text;
     (s.banners||[]).forEach(b=>desc+="\n"+b[1]);
     if(s.note)desc+="\n"+s.note;
     if(s.raceDate){const ru=raceInfo(s.raceDate);if(ru&&ru.url&&d>=TODAY)desc+="\n🔗 "+(ru.urlLabel||"Inscription")+" : "+ru.url}
@@ -540,11 +552,12 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 
 /* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
 const BLOCK_HINTS={
- "2026-12-24":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 14 janvier, puis le reste en Z2."],
- "2027-01-14":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 24 décembre."],
+ "2027-01-07":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 11 février, puis le reste en Z2."],
+ "2027-02-11":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 7 janvier."],
  "2027-03-02":["test","Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
- "2027-03-16":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
- "2027-05-11":["test","Côte test, 3e passage : même montée, pour suivre ta progression avant le bloc spécifique."]
+ "2027-03-30":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
+ "2027-04-07":["test","Avant La Réunion : priorité à la descente de marche excentrique (4 × 10 par jambe, 4 s) et aux mollets. Ça protège tes quadriceps pour les descentes du séjour."],
+ "2027-06-01":["test","Jalon du Hautacam : note ton temps dans Mes courses. L'appli fixe le mode du RT100K (performance ou finish solide), et tu peux le changer."]
 };
 /* Rappels du bloc : seulement les jours de test (les conseils de bloc vivent dans la carte du bloc, plus sur chaque séance) */
 function blockAdapt(s,date){
@@ -595,7 +608,7 @@ function examAdapt(s,date){
 const fmtH=h=>{const m=Math.round(h*60/5)*5;const H=Math.floor(m/60),M=m%60;return H+" h"+(M?" "+String(M).padStart(2,"0"):"")};
 function runSecOf(k,v){
   if(!v||!v.done)return 0;
-  if(v.sport&&!isRunSport(v.sport))return 0;
+  if(v.sport&&!isRunSport(v.sport)&&!(v.sport==="rando"&&siteFor(k.slice(0,10))==="r"))return 0;
   if(v.time)return v.time;if(v.pace&&v.dist)return v.pace*v.dist;
   if(k.includes("~"))return 0;
   const d=parse(k);const s=PLAN.sessionFor(d,ctxFor(d));
@@ -619,8 +632,9 @@ const PRESETS=[
   ["Vélo 2 h",{sport:"velo",dist:60,dplus:600,pace:120,effort:"endurance",context:"entrainement"}],
   ["Natation 2 km",{sport:"natation",dist:2,dplus:0,pace:1200,effort:"endurance",context:"entrainement"}]
 ];
-const RACE_PRESET={"2027-01-16":{sport:"trail",dist:25,dplus:900,pace:375},"2027-03-28":{sport:"trail",dist:50,dplus:2000,pace:480},
- "2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:640}};
+const RACE_PRESET={"2027-02-21":{sport:"trail",dist:20,dplus:495,pace:345},"2027-03-13":{sport:"trail",dist:25,dplus:850,pace:400},
+ "2027-05-08":{sport:"trail",dist:46,dplus:1400,pace:430},"2027-05-29":{sport:"trail",dist:45,dplus:2700,pace:560},
+ "2027-06-12":{sport:"trail",dist:25,dplus:800,pace:420},"2027-07-10":{sport:"trail",dist:69,dplus:3950,pace:650}};
 let NI=Object.assign({sport:"trail",dist:24,dplus:1200,pace:450,effort:"endurance",temp:"doux",context:"entrainement",gut:"debutant",sweat:"",unit:"minkm",weight:null},store.json("nutri",{}));
 function presetFromRace(k){const ri=raceInfo(k);if(!ri||!ri.dist)return;const pr=predictRace(ri);
   Object.assign(NI,{sport:ri.terrain==="route"?"route":"trail",dist:ri.dist,dplus:ri.dplus||0,pace:pr?pr.pace:(RACE_PRESET[k]||{}).pace||420,effort:"competition",context:"course",unit:"minkm"});store.setJson("nutri",NI)}
@@ -737,18 +751,37 @@ function taperFor(ri){
 }
 
 /* ---------- Objectifs A/B et UTMB Index visé, recalés sur ton dernier résultat ---------- */
-const GOALS={"2027-01-16":{a:9300,b:9900,idx:[600,650],cat:"20K"},"2027-03-28":{a:23400,b:25200,idx:[530,580],cat:"50K"},
- "2027-05-29":{a:26100,b:27000,idx:[520,570],cat:"50K"},"2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K"}};
+const GOALS={
+ "2027-02-21":{a:6600,b:7200,idx:null,cat:"Prépa"},
+ "2027-03-13":{a:9600,b:10500,idx:null,cat:"Prépa"},
+ "2027-05-08":{a:18600,b:19800,idx:[530,580],cat:"50K",ctrl:true},
+ "2027-05-29":{a:25200,b:27000,idx:[520,570],cat:"50K",jalon:true},
+ "2027-07-10":{a:45000,b:48600,c:"finir fort sous 15 h",idx:[500,550],cat:"100K",
+   modes:{perf:{a:45000,b:48600,label:"Performance"},finish:{a:48600,b:52200,label:"Finish solide"}}}};
 /* facteur = temps réel / objectif B sur le dernier checkpoint couru (borné 0,9-1,15) ; score UTMB réel → Index visé recentré */
 function goalFor(date){
   const g=GOALS[date];if(!g)return null;
-  const done=Object.keys(GOALS).filter(d=>d<date&&raceResults[d]&&raceResults[d].sec).sort();const last=done.at(-1);
-  let f=1,from=null,idx=g.idx.slice();
+  /* recalibration sur la dernière course courue en effort réel (jamais sur une course en contrôle) */
+  const done=Object.keys(GOALS).filter(d=>d<date&&!GOALS[d].ctrl&&raceResults[d]&&raceResults[d].sec).sort();const last=done.at(-1);
+  let f=1,from=null,idx=g.idx?g.idx.slice():null;
   if(last){f=Math.min(1.15,Math.max(0.9,raceResults[last].sec/GOALS[last].b));from=last;
-    const sc=raceResults[last].score;if(sc>0){const d=GOALS[date].idx[0]-GOALS[last].idx[0];idx=[Math.round((sc+d-25)/5)*5,Math.round((sc+d+25)/5)*5]}}
+    const sc=raceResults[last].score;if(sc>0&&idx&&GOALS[last].idx){const d=g.idx[0]-GOALS[last].idx[0];idx=[Math.round((sc+d-25)/5)*5,Math.round((sc+d+25)/5)*5]}}
   const r=x=>Math.round(x*f/300)*300;
-  return{a:r(g.a),b:r(g.b),c:g.c,idx,cat:g.cat,from,f};
+  if(g.modes){const mode=rtMode();const m=g.modes[mode||"perf"];
+    if(mode)return{a:m.a,b:m.b,c:g.c,idx,cat:g.cat,from:null,f:1,mode,modeLabel:m.label,ctrl:g.ctrl,jalon:g.jalon};
+    return{a:r(m.a),b:r(m.b),c:g.c,idx,cat:g.cat,from,f,mode:null,ctrl:g.ctrl,jalon:g.jalon}}
+  return{a:r(g.a),b:r(g.b),c:g.c,idx,cat:g.cat,from,f,ctrl:g.ctrl,jalon:g.jalon};
 }
+/* Mode du RT100K décidé au Hautacam. Choix manuel (raceEdits["2027-07-10"].mode) > règle automatique > null tant que le Hautacam n'est pas couru */
+function rtMode(){
+  const man=(raceEdits["2027-07-10"]||{}).mode;if(man==="perf"||man==="finish")return man;
+  const r=raceResults["2027-05-29"];if(!r||!r.sec)return null;
+  const pain=Object.entries(checkins).some(([d,c])=>d>="2027-05-15"&&d<="2027-05-29"&&c&&!c.deleted&&c.pain>=2);
+  return r.sec<=GOALS["2027-05-29"].b&&!pain?"perf":"finish";
+}
+const RT_MODES={perf:{label:"Performance",goals:"A 12 h 30 · B 13 h 30",allure:"Z2 jusqu'au km 25, relances dans les descentes, Z3 permise dans le dernier tiers.",nutri:"70-80 g/h.",card:"Mode performance : vise 12 h 30. Départ maîtrisé, on attaque dans le dernier tiers."},
+  finish:{label:"Finish solide",goals:"A 13 h 30 · B 14 h 30 (limite 19 h)",allure:"Z2 strict de bout en bout, marche dès 10 % de pente, aucune relance avant le km 50.",nutri:"70 g/h, plus d'eau et de sel (arrivée en pleine chaleur).",card:"Mode finish solide : vise 13 h 30-14 h 30. Régularité, chaleur et descentes : finir fort compte plus que le chrono."}};
+const RT_MODE_PENDING="Mode décidé au Hautacam (29 mai) : performance si tu passes sous 7 h 30 sans douleur, sinon finish solide.";
 /* ---------- Mes courses ---------- */
 
 
@@ -801,22 +834,21 @@ const isFresh=d=>d>=PRO.shift(iso(TODAY),-7);
 /* ---------- Blocs ---------- */
 /* Blocs : chaque critère = un nombre et une date limite ; au moins 2 critères calculés par bloc. « bonus » : ne compte pas dans la validation. */
 const TBLOCKS=[
- {n:0,name:"Tenir",from:"2026-11-23",to:"2026-12-20",where:"Tarbes · révisions et DS",goal:"Ne rien perdre pendant les révisions et les DS.",
-  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Au moins 3 h de course chaque semaine",type:"hoursWeek",min:180}]},
- {n:1,name:"Fondation",from:"2026-12-21",to:"2027-01-17",where:"Périgueux",goal:"Construire le réservoir et apprendre à courir lentement.",
-  crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 2 h 45 (hors course)",type:"longest",min:165},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"Grande Nocturne sous l'objectif B",type:"race",date:"2027-01-16",bonus:true}]},
- {n:2,name:"Volume",from:"2027-01-18",to:"2027-02-21",where:"Périgueux",goal:"Monter à 10 h par semaine sans casse.",
-  crit:[{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"Une sortie longue de 3 h 30 (hors course)",type:"longest",min:210},{t:"Grand Brassac : 2e moitié pas plus lente que la 1re",type:"manual",id:"b2-gb"}]},
- {n:3,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Apprendre à grimper et à descendre, avec les bâtons.",
-  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 500 m D+ ou plus",type:"dplusWeeks",val:1500,min:3},{t:"3 séances avec bâtons, 45 min de montée ou plus",type:"manual",id:"b3-poles"},{t:"Aquaterra sous l'objectif B",type:"race",date:"2027-03-28"}]},
- {n:4,name:"Durée",from:"2027-04-05",to:"2027-05-09",where:"Périgueux",goal:"Accumuler les heures : 12-13 h par semaine, enchaînements.",
-  crit:[{t:"Une sortie longue de 5 h",type:"longest",min:300},{t:"Un week-end de 7 h de course ou plus",type:"weekendMin",min:420},{t:"3 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:3},{t:"3 semaines à 1 400 m D+ ou plus",type:"dplusWeeks",val:1400,min:3},{t:"2 sorties de 4 h ou plus à 60 g de glucides par heure",type:"manual",id:"b4-gut"}]},
- {n:5,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, descentes, longues montées.",
-  crit:[{t:"Hautacam sous l'objectif B",type:"race",date:"2027-05-29"},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de 5 h ou plus partie entre 0 h et 4 h",type:"night",id:"b5-night",min:300},{t:"70 g de glucides par heure tenus sur la sortie de nuit",type:"manual",id:"b5-fuel"},{t:"1 500 m de descente sans courbatures 2 jours après",type:"manual",id:"b5-desc"}]},
- {n:6,name:"Affûtage",from:"2027-06-21",to:"2027-07-10",where:"Périgueux",goal:"Arriver frais et sans surprise à Corte.",
-  crit:[{t:"Semaine du 28 juin entre 40 et 60 % de celle du 14 juin",type:"taperVol",a:"2027-06-28",b:"2027-06-14"},{t:"Fraîcheur positive à J-3",type:"tsbAt",date:"2027-07-07"},{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"b6-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"b6-gear"}]}
+ {n:0,name:"Tenir et relancer",from:"2026-11-23",to:"2027-01-04",where:"Tarbes (DS) puis vacances",goal:"Passer les DS sans rien perdre, puis relancer à 6-7 h par semaine pendant les vacances.",
+  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Une sortie de 2 h 15 pendant les vacances",type:"longest",min:135},{t:"Proprio et chevilles 2 fois par semaine pendant les vacances",type:"manual",id:"v2-b0-proprio"}]},
+ {n:1,name:"Consolidation",from:"2027-01-05",to:"2027-02-21",where:"Périgueux",goal:"Consolider à 9-10 h par semaine et apprendre à courir lentement.",
+  crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 3 h 15 (hors course)",type:"longest",min:195},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"4 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:4},{t:"Grand-Brassac sous l'objectif B",type:"race",date:"2027-02-21"}]},
+ {n:2,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Grimper, descendre et utiliser les bâtons, sans dépasser 8 h par semaine.",
+  crit:[{t:"Côte test courue 2 fois, plus vite la 2e",type:"climb"},{t:"3 semaines à 1 400 m D+ ou plus",type:"dplusWeeks",val:1400,min:3},{t:"Aucune semaine au-delà de 8 h 30 de course",type:"hoursMax",max:510},{t:"3 séances avec bâtons, 45 min de montée ou plus",type:"manual",id:"v2-b2-poles"},{t:"Trail des Écoliers sous l'objectif B",type:"race",date:"2027-03-13"}]},
+ {n:3,name:"Volume et La Réunion",from:"2027-04-05",to:"2027-05-09",where:"Périgueux · La Réunion",goal:"Du temps sur les pieds et du D+ en randonnée-trail, puis 46 km en contrôle.",
+  crit:[{t:"2 semaines à 2 500 m D+ ou plus (randonnée comprise)",type:"dplusWeeksAll",val:2500,min:2},{t:"Une journée de 6 h sur les pieds",type:"longestAny",min:360},{t:"Descentes techniques sans douleur aux genoux",type:"manual",id:"v2-b3-desc"},{t:"PGT fini sous l'objectif B, en contrôle",type:"race",date:"2027-05-08"},{t:"70 g de glucides par heure tenus sur le PGT",type:"manual",id:"v2-b3-fuel"}]},
+ {n:4,name:"Spécifique montagne",from:"2027-05-10",to:"2027-06-20",where:"Tarbes · Pyrénées",goal:"Le terrain du RT100K : nuit, longues montées, descentes. Le Hautacam décide du mode de Corte.",
+  crit:[{t:"Hautacam sous l'objectif B (jalon)",type:"race",date:"2027-05-29"},{t:"2 semaines à 2 500 m D+ ou plus",type:"dplusWeeks",val:2500,min:2},{t:"Sortie de 5 h ou plus partie entre 0 h et 4 h",type:"night",id:"v2-b4-night",min:300},{t:"Marquisat couru sous 170 bpm de moyenne",type:"raceHrMax",date:"2027-06-12",max:170},{t:"1 500 m de descente sans courbatures 2 jours après",type:"manual",id:"v2-b4-desc"}]},
+ {n:5,name:"Affûtage et Corte",from:"2027-06-21",to:"2027-07-10",where:"Périgueux puis Corse",goal:"Arriver frais, acclimaté à la chaleur et sans surprise à Corte.",
+  crit:[{t:"Semaine du 28 juin entre 40 et 60 % de celle du 14 juin",type:"taperVol",a:"2027-06-28",b:"2027-06-14"},{t:"Fraîcheur positive à J-3",type:"tsbAt",date:"2027-07-07"},{t:"2 séances à la chaleur faites",type:"manual",id:"v2-b5-heat"},{t:"Plan de course écrit (passages, nutrition par section)",type:"manual",id:"v2-b5-plan"},{t:"Matériel obligatoire, frontale et nutrition testés",type:"manual",id:"v2-b5-gear"}]}
 ];
 const blockNow=(d=iso(TODAY))=>TBLOCKS.find(b=>d>=b.from&&d<=b.to)||(d<TBLOCKS[0].from?TBLOCKS[0]:null);
+function footList(){return Object.entries(logs).filter(([k,v])=>v&&v.done&&(isRunSport(v.sport)||v.sport==="rando")&&(v.time||(v.pace&&v.dist))).map(([k,v])=>({k,d:k.slice(0,10),v,sec:v.time||v.pace*v.dist,dp:v.dplus||0,hr:v.hr||null}))}
 function evalCrit(b,c){
   const today=iso(TODAY),hi=today<b.to?today:b.to;const runs=runList().filter(r=>r.d>=b.from&&r.d<=hi);
   const monday=d=>iso(addDays(parse(d),-((parse(d).getUTCDay()+6)%7)));
@@ -830,6 +862,11 @@ function evalCrit(b,c){
     case"longest":{const m=runs.filter(r=>!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record du bloc : "+fmtHM(m*60):"—"}}
     case"aero":{const v=aeroAt(hi);return{done:v!=null&&v<=c.max&&hi>=b.from,val:v?fmtPace(v)+"/km":"—"}}
     case"race":{const r=raceResults[c.date];const g=GOALS[c.date];const mx=c.max||(g&&g.b)||Infinity;return{done:!!(r&&r.sec&&r.sec<=mx),val:r&&r.sec?PREDICT.fmt(r.sec):"le "+shortDate(parse(c.date))+(g?" · B "+PREDICT.fmt(g.b):"")}}
+    case"hoursMax":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const over=full.filter(m=>wk(m).reduce((a,r)=>a+r.sec,0)>c.max*60);
+      return{done:full.length>0&&over.length===0&&hi>=b.to,ok:over.length===0,val:full.length?(over.length?over.length+" semaine(s) au-dessus":"respecté sur "+full.length+" semaine(s)"):"en cours"}}
+    case"dplusWeeksAll":{const F=footList().filter(r=>r.d>=b.from&&r.d<=hi);const ok=weeks.filter(m=>F.filter(r=>r.d>=m&&r.d<=PRO.shift(m,6)).reduce((a,r)=>a+r.dp,0)>=c.val).length;return{done:ok>=c.min,val:ok+" semaine"+(ok>1?"s":"")}}
+    case"longestAny":{const m=footList().filter(r=>r.d>=b.from&&r.d<=hi&&!isRaceLog(r)).reduce((a,r)=>Math.max(a,r.sec),0)/60;return{done:m>=c.min,val:m?"record : "+fmtHM(m*60):"—"}}
+    case"raceHrMax":{const r=runs.find(x=>x.d===c.date&&isRaceLog(x));return{done:!!(r&&r.hr&&r.hr<=c.max),val:r&&r.hr?r.hr+" bpm":"le "+shortDate(parse(c.date))}}
     case"hoursWeek":{const full=weeks.filter(m=>PRO.shift(m,6)<today);const ok=full.filter(m=>wk(m).reduce((a,r)=>a+r.sec,0)>=c.min*60).length;
       return{done:full.length>0&&ok===full.length,val:full.length?ok+"/"+full.length+" semaines":"en cours"}}
     case"aeroGain":{const a0=aeroAt(PRO.shift(b.from,6)),a1=aeroAt(hi);const g=a0&&a1?a0-a1:null;return{done:g!=null&&g>=c.min&&hi>PRO.shift(b.from,13),val:g==null?"—":(g>=0?"−":"+")+Math.abs(Math.round(g))+" s/km"}}
@@ -852,7 +889,7 @@ function blockStatus(b){
 const STATE_TXT={avenir:"À venir",encours:"En cours",valide:"Validé",justesse:"Validé de justesse",rate:"Non validé"};
 
 /* ---------- Frise des blocs : où j'en suis, ce qui arrive, les jalons ---------- */
-const MILESTONES=[["2027-01-16","Nocturne"],["2027-03-28","Aquaterra"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
+const MILESTONES=[["2027-02-21","Brassac"],["2027-03-13","Écoliers"],["2027-05-08","Périgord"],["2027-05-29","Hautacam"],["2027-07-10","Corte"]];
 /* ---------- En-tête : objectif toujours visible ---------- */
 function nextCheckpoint(){return Object.keys(GOALS).sort().find(d=>d>=iso(TODAY))}
 /* ---------- Accueil ---------- */
@@ -894,6 +931,7 @@ async function loadEdt(manual){
 const hhmm=t=>{const[h,m]=t.split(":").map(Number);return h+(m?" h "+String(m).padStart(2,"0"):" h")};
 /* Adaptation de la séance au jour de cours (appelée par examAdapt) */
 function edtAdapt(s,date){
+  if(siteFor(date)!=="t")return;
   if(!edt||!edt.days)return;const k=iso(date);const dow=(date.getUTCDay()+6)%7;if(dow>4)return;
   if(edt.until&&k>edt.until)return;
   const day=edt.days[k];const inTarbes=siteFor(date)==="t";
