@@ -790,6 +790,7 @@ a.sumcard:active{opacity:.7}
   <!-- AUJOURD'HUI -->
   <section class="view" id="v-accueil">
     <div id="home-goal"></div>
+    <div id="home-injury"></div>
     <div id="home-session"></div>
     <div id="home-week"></div>
     <div id="home-late"></div>
@@ -970,6 +971,11 @@ a.sumcard:active{opacity:.7}
       <p class="section-footer">Le lien HYPERPLANNING reste sur ce téléphone. L'appli repère tes fins de cours et tes DS.</p>
     </div>
 
+    <div class="section"><div class="section-header small"><h2>Blessure</h2></div>
+      <div class="group" id="rg-injury"></div>
+      <p class="section-footer">Met le plan en pause (cross-training et routine chevilles), puis te guide sur 3 semaines de reprise. Suis l'avis de ton kiné ou de ton médecin.</p>
+    </div>
+
     <div class="section"><div class="section-header small"><h2>Plan</h2></div>
       <div class="group" id="rg-plan"></div>
       <div id="alt-box"></div>
@@ -1036,7 +1042,7 @@ a.sumcard:active{opacity:.7}
 
 <nav class="tabbar" id="nav-main" aria-label="Navigation principale"></nav>
 
-<script>const IS_PWA=true;const APP_VERSION="39";</script>
+<script>const IS_PWA=true;const APP_VERSION="40";</script>
 <script>
 const PLAN=(function(){
 const BASE=[
@@ -1894,7 +1900,7 @@ const DATA=(function(){
     logs:"oui",weights:"oui",checkins:"oui",raceResults:"oui",raceEdits:"oui",userRaces:"oui",raceCP:"oui",raceStart:"oui",
     climbTests:"oui",blockChecks:"oui",blocks:"oui",blocksSeed:"oui",restDays:"oui",homeDays:"oui",gymDefault:"oui",site:"oui",
     why:"oui",nutri:"oui",check:"oui","unit-route":"oui","unit-trail":"oui",stratRace:"oui",strEx:"oui",qType:"oui",recapSeen:"oui",
-    theme:"oui",lastBackup:"cache",
+    theme:"oui",injury:"oui",lastBackup:"cache",
     garminMap:"derive",seeded:"derive","pd.schema":"derive","pd.migration":"cache","pd.legacy.v1":"cache","pd.backup.beforeImport":"cache",
     wellness:"cache",edt:"cache",meteo2:"cache",gLast:"cache",gWin:"cache",gStatus:"cache",icsHash:"cache",icsStatus:"cache",
     appKey:"secret",edtUrl:"secret"
@@ -2728,10 +2734,120 @@ function sortBanners(s){
   out.sort((a,b)=>BAN_RANK[a[2]]-BAN_RANK[b[2]]);s.banners=out;
 }
 /* Séance effective : plan + récup après course + volume ajusté + forme du jour */
+
+/* ---------- Mode blessure / reprise (ex. entorse de cheville) ----------
+   inj = {type, start, resumeFrom|null, crit:{walk,balance,hops}, end|null}
+   Pause : pas de course, cross-training sans impact + routine chevilles. Reprise sur 3 semaines :
+   S1 footings courts sur le plat un jour sur deux, S2 plan à 60 % sans intensité, S3 plan à 80 %, côtes autorisées, pas de descente technique. */
+const INJ_TYPES={cheville:"Entorse de la cheville",genou:"Douleur au genou",autre:"Blessure"};
+const INJ_CRIT=[["walk","Je marche toute une journée sans boiter ni douleur"],["balance","Je tiens 30 s en équilibre sur le pied blessé"],["hops","Je fais 10 sautillements sur ce pied sans douleur"]];
+let injury=store.json("injury",null);
+const saveInjury=()=>{if(injury)store.setJson("injury",injury);else store.del?store.del("injury"):localStorage.removeItem("injury");_M=null;try{uploadIcs()}catch(e){}};
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+function injuryFor(date){
+  const k=typeof date==="string"?date:iso(date);
+  if(!injury||k<injury.start)return null;
+  const end=injury.end||(injury.resumeFrom?PRO.shift(injury.resumeFrom,20):null);
+  if(end&&k>end)return null;
+  if(!injury.resumeFrom||k<injury.resumeFrom)return{phase:"pause",day:daysBetween(injury.start,k)+1};
+  const d=daysBetween(injury.resumeFrom,k);return{phase:"reprise",day:d,week:Math.floor(d/7)+1};
+}
+const injName=()=>INJ_TYPES[injury&&injury.type]||"Blessure";
+function injSess(base,o){const s=Object.assign({},base,{banners:base.banners||[],injury:true,head:o.title,zone:o.zone||"",goal:o.goal||"",dplusTarget:null,gymType:null,withRun:false,raceDate:null,role:null},o);if(!o.run)s.run=false;return s}
+function injurySession(s,date,st){
+  const dow=(date.getUTCDay()+6)%7;const ank=injury.type==="cheville";
+  const proprio=ank?" Puis routine chevilles (5 min) : équilibre sur un pied, montées sur pointes.":"";
+  if(st.phase==="pause"){
+    const day=[
+      {kind:"rest",title:"Repos",dur:"—",text:"Repos complet."+proprio,goal:"Laisser cicatriser."},
+      {kind:"easy",title:"Cross-training sans impact",dur:"40 min",zone:"140-155 bpm",text:"Natation (sans battements qui tirent sur la cheville) ou vélo d'appartement, seulement si c'est indolore."+proprio,goal:"Garder le moteur sans charger la cheville."},
+      {kind:"easy",title:"Renfo sans les jambes",dur:"35 min",zone:"",text:"Gainage, haut du corps, abdos. Pas de saut, pas d'appui forcé sur le pied."+proprio,goal:"Rester solide pendant la pause."},
+      {kind:"easy",title:"Cross-training sans impact",dur:"45 min",zone:"140-155 bpm",text:"Vélo ou natation en endurance facile, sans douleur."+proprio,goal:"Garder le moteur sans charger la cheville."},
+      {kind:"rest",title:"Mobilité",dur:"15 min",text:"Mobilité douce de la cheville (cercles, flexion-extension) dans l'amplitude sans douleur."+proprio,goal:"Retrouver de l'amplitude."},
+      {kind:"easy",title:"Cross-training long",dur:"1 h",zone:"140-155 bpm",text:"Vélo ou natation, 45 min à 1 h tranquille, si c'est indolore."+proprio,goal:"Le volume de la semaine, sans impact."},
+      {kind:"easy",title:"Marche",dur:"45 min",zone:"< 140 bpm",text:"Marche sur terrain plat et régulier si tu marches sans boiter. Sinon repos."+proprio,goal:"Remettre la cheville en charge doucement."}][dow];
+    const s2=injSess(s,Object.assign({sport:"autre"},day));
+    s2.banners=[["warn","Pause blessure · "+injName().toLowerCase()+" · jour "+st.day+" : pas de course. Reprise quand les 3 critères sont validés sur Aujourd'hui."]];
+    return s2;
+  }
+  /* reprise */
+  if(st.week===1){
+    const pat=[["run","20 min"],["x","30 min"],["run","25 min"],["rest"],["run","30 min"],["x","40 min"],["run","35 min"]];
+    const p=pat[Math.min(st.day,6)];let s2;
+    if(p[0]==="run")s2=injSess(s,{kind:"easy",run:true,title:"Footing de reprise",dur:p[1],zone:"< 150 bpm",text:"Sur le plat, sol régulier (route, chemin roulant). Arrête-toi si la cheville fait mal ; si le lendemain elle est gonflée ou douloureuse, reviens à la séance précédente."+proprio,goal:"Remettre la cheville en route, sans douleur."});
+    else if(p[0]==="x")s2=injSess(s,{kind:"easy",sport:"autre",title:"Cross-training",dur:p[1],zone:"140-155 bpm",text:"Vélo ou natation facile."+proprio,goal:"Du volume sans impact entre deux footings."});
+    else if(p[0]==="rest")s2=injSess(s,{kind:"rest",title:"Repos",dur:"—",text:"Repos."+proprio,goal:"Laisser la cheville s'adapter."});
+    else s2=injSess(s,{kind:"rest",title:"Marche",dur:"45 min",text:"Marche tranquille."+proprio,goal:"Bouger sans fatiguer."});
+    s2.banners=[["warn","Reprise semaine 1/3 · jour "+(st.day+1)+" : footings courts sur le plat, un jour sur deux."]];
+    return s2;
+  }
+  /* semaines 2 et 3 : le plan, allégé */
+  const f=st.week===2?0.6:0.8;const s0kind=s.kind;
+  if(s.kind==="race")return s;
+  if(s.kind==="hard"){
+    if(st.week===2){Object.assign(s,{kind:"easy",title:"Footing + lignes droites",dur:"45 min",text:"45 min sur le plat + 6 lignes droites de 20 s en fin de footing, sans changement de direction brusque."+proprio});}
+    else if(!/côte|Côte/.test(s.text||"")){Object.assign(s,{kind:"easy",title:"Footing Z2",dur:"50 min",text:"La qualité revient la semaine prochaine. Footing tranquille."+proprio})}
+  }
+  const replaced=s.kind!==s0kind;
+  if(!replaced&&(s.kind==="easy"||s.kind==="hard")&&s.dur&&s.dur!=="—"){const nd=PRO.scaleText(s.dur,f,20);s.dur=nd;s.text=(s.text||"")+" Durée réduite à "+nd+" (reprise après blessure)."}
+  if(s.kind==="gym"){if(s.withRun&&s.dur&&s.dur!=="—"){const nd=PRO.scaleText(s.dur,f,20);s.dur=nd;s.text=(s.text||"")+" Footing raccourci (reprise) : "+nd+" au total."}s.text=(s.text||"")+" Pas de saut ni de pliométrie pendant la reprise."}
+  s.injury=true;
+  s.banners.push(["warn","Reprise semaine "+st.week+"/3 : plan à "+Math.round(f*100)+" %, terrain roulant"+(ank?", pas de descente technique ni de sentier caillouteux":"")+"."]);
+  return null; /* null = on continue le circuit normal avec ces modifications */
+}
+/* Carte sur Aujourd'hui */
+function renderInjuryHome(){
+  const box=document.getElementById("home-injury");if(!box)return;box.innerHTML="";
+  const st=injury&&injuryFor(TODAY);if(!st)return;
+  const card=el("article",{class:"card"});
+  if(st.phase==="pause"){
+    injury.crit=injury.crit||{};
+    card.append(el("div",{class:"card-head"},ico("heart"),"Pause blessure · jour "+st.day),el("h3",{class:"t-title3",text:injName()}),
+      el("p",{class:"card-meta",text:"Pas de course pour l'instant : cross-training et routine chevilles. Coche les critères quand c'est le cas ; quand les 3 sont validés, tu peux reprendre."}));
+    const g=el("div",{class:"group inset"});
+    INJ_CRIT.forEach(([id,t])=>{const cb=el("input",{type:"checkbox",class:"switch",id:"inj-"+id});cb.checked=!!injury.crit[id];cb.onchange=()=>{injury.crit[id]=cb.checked;saveInjury();renderHome()};
+      g.append(el("label",{class:"cell",for:"inj-"+id},el("span",{class:"cell-body cell-title wrap",text:t}),cb))});
+    card.append(g);
+    const ok=INJ_CRIT.every(([id])=>injury.crit[id]);
+    const b=el("button",{type:"button",class:"btn primary",text:ok?"Je reprends la course aujourd'hui":"Les 3 critères d'abord"});b.disabled=!ok;
+    b.onclick=()=>{injury.resumeFrom=iso(TODAY);saveInjury();toast("Reprise lancée : 3 semaines progressives.");renderHome()};
+    card.append(el("div",{class:"actions one"},b));
+  } else {
+    const p=Math.min(100,(st.day+1)/21*100);
+    card.append(el("div",{class:"card-head"},ico("heart"),"Reprise · semaine "+st.week+"/3"),el("h3",{class:"t-title3",text:injName()}),
+      el("p",{class:"card-meta",text:st.week===1?"Footings courts sur le plat, un jour sur deux. Si la cheville gonfle ou fait mal le lendemain, refais la séance précédente.":st.week===2?"Le plan revient à 60 %, sans intensité, terrain roulant.":"Le plan à 80 %, côtes autorisées, toujours pas de descente technique."}),
+      meterEl(p,"var(--accent)","Avancement de la reprise"));
+    const b=el("button",{type:"button",class:"btn",text:"Douleur revenue : repasser en pause"});
+    b.onclick=()=>{injury.resumeFrom=null;injury.crit={};saveInjury();toast("Retour en pause. Écoute ta cheville.");renderHome()};
+    card.append(el("div",{class:"actions one"},b));
+  }
+  box.append(sectionEl("Blessure",{kids:[card]}));
+}
+/* Réglages : déclarer / terminer */
+function renderInjurySettings(){
+  const g=document.getElementById("rg-injury");if(!g)return;g.innerHTML="";
+  const st=injury&&injuryFor(TODAY);
+  if(!injury||(!st&&iso(TODAY)>(injury.end||PRO.shift(injury.resumeFrom||injury.start,20)))){
+    const ty=el("select",{class:"menu",id:"inj-type"});Object.entries(INJ_TYPES).forEach(([k,v])=>ty.append(el("option",{value:k,text:v})));
+    const dt=el("input",{type:"date",id:"inj-date",value:iso(TODAY),max:iso(TODAY)});
+    const go=el("button",{type:"button",class:"cell"},el("span",{class:"cell-body cell-title c-accent",text:"Déclarer une blessure"}));
+    go.onclick=()=>{injury={type:ty.value,start:dt.value||iso(TODAY),resumeFrom:null,crit:{}};saveInjury();toast("Plan mis en pause. Prends soin de toi.");renderReglages();};
+    g.append(el("label",{class:"cell",for:"inj-type"},el("span",{class:"cell-body cell-title",text:"Type"}),ty),el("label",{class:"cell",for:"inj-date"},el("span",{class:"cell-body cell-title",text:"Depuis le"}),dt),go);
+  } else {
+    g.append(cellEl({title:injName(),sub:st?(st.phase==="pause"?"En pause depuis le "+shortDate(parse(injury.start)):"Reprise, semaine "+st.week+"/3"):"Pas encore commencée"}));
+    const end=el("button",{type:"button",class:"cell"},el("span",{class:"cell-body cell-title c-accent",text:"Reprise terminée : plan normal"}));
+    end.onclick=()=>{injury.end=PRO.shift(iso(TODAY),-1);saveInjury();toast("Plan normal rétabli.");renderReglages()};
+    const del=el("button",{type:"button",class:"cell"},el("span",{class:"cell-body cell-title",style:"color:var(--danger,#d33)",text:"Supprimer (déclarée par erreur)"}));
+    del.onclick=()=>{injury=null;saveInjury();toast("Blessure supprimée.");renderReglages()};
+    g.append(end,del);
+  }
+}
+
 function effSession(date,noReady){
   const s0=PLAN.sessionFor(date,ctxFor(date));if(!s0)return s0;
   let s=Object.assign({},s0);s.banners=[];
   if(s.kind==="gym"&&s.gymType&&(s.forceHome||isHome(date))){applyHome(s);PLAN.describe(s)}
+  {const ist=injuryFor(date);if(ist){const r=injurySession(s,date,ist);if(r){examAdapt(r,date);sortBanners(r);return r}}}
   const rec=recoveryState(date);
   if(rec&&s.kind!=="race"&&s.kind!=="rest"){
     const early=rec.i<=Math.ceil(rec.N/2);
@@ -3483,7 +3599,7 @@ function show(){
    ===================================================================== */
 function renderHome(){
   _pmc=null;
-  [renderGoalCard,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
+  [renderGoalCard,renderInjuryHome,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
 }
 const MILES=[["2027-02-21","Brassac","Grand-Brassac"],["2027-03-13","Écoliers","Trail des Écoliers"],["2027-05-08","PGT","Périgord Grand Trail"],["2027-05-29","Hautacam","Hautacam · jalon"],["2027-06-12","Marquisat","Marquisat · contrôlé"]];
 function renderGoalCard(){
@@ -3516,6 +3632,7 @@ function markDone(date,s,on){
   if(on===false){if(logs[k]){logs[k].done=false;if(logs[k].loadEst&&!logs[k].time){delete logs[k].load;delete logs[k].loadEst;delete logs[k].estWhy}}saveLogs();uploadIcs();return}
   const prev=logs[k]||{};const rec=Object.assign({},prev,{done:true,title:prev.title||s.title});
   if(s.kind==="gym"&&!rec.sport)rec.sport="renfo";
+  if(s.injury&&s.sport==="autre"&&!rec.sport)rec.sport="autre";
   /* charge estimée UNE fois et figée (le passé ne bouge plus si le plan change) ; aucune allure inventée */
   if(!(rec.load>0)){const pm=s.kind==="gym"?Math.min(PRO.parseMin(s.dur)||60,60):plannedMinOf(s);const ld=PRO.loadOf(rec.time?{time:rec.time,rpe:rec.rpe}:null,s.kind,pm);if(ld>0){rec.load=ld;rec.loadEst=true;rec.estWhy="estimée depuis la durée prévue ("+Math.round(pm)+" min)"}}
   logs[k]=rec;saveLogs();uploadIcs();
@@ -4289,6 +4406,7 @@ function renderReglages(){
     g.append(el("label",{class:"cell",for:"rg-off"},el("span",{class:"cell-body cell-title",text:"Jour off"}),off),el("label",{class:"cell",for:"rg-home"},el("span",{class:"cell-body cell-title",text:"Version maison par défaut"}),sw),el("label",{class:"cell",for:"rg-site"},el("span",{class:"cell-body cell-title",text:"Lieu hors alternance"}),st));
   }
   renderBlocks();
+  try{renderInjurySettings()}catch(e){console.warn(e)}
   /* thème */
   {const cur=store.get("theme","");document.querySelectorAll("#theme-seg button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.t===cur));b.onclick=()=>{store.set("theme",b.dataset.t);if(b.dataset.t)document.documentElement.dataset.theme=b.dataset.t;else delete document.documentElement.dataset.theme;renderReglages()}})}
   /* poids */

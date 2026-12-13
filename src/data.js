@@ -11,7 +11,7 @@ const DATA=(function(){
     logs:"oui",weights:"oui",checkins:"oui",raceResults:"oui",raceEdits:"oui",userRaces:"oui",raceCP:"oui",raceStart:"oui",
     climbTests:"oui",blockChecks:"oui",blocks:"oui",blocksSeed:"oui",restDays:"oui",homeDays:"oui",gymDefault:"oui",site:"oui",
     why:"oui",nutri:"oui",check:"oui","unit-route":"oui","unit-trail":"oui",stratRace:"oui",strEx:"oui",qType:"oui",recapSeen:"oui",
-    theme:"oui",lastBackup:"cache",
+    theme:"oui",injury:"oui",lastBackup:"cache",
     garminMap:"derive",seeded:"derive","pd.schema":"derive","pd.migration":"cache","pd.legacy.v1":"cache","pd.backup.beforeImport":"cache",
     wellness:"cache",edt:"cache",meteo2:"cache",gLast:"cache",gWin:"cache",gStatus:"cache",icsHash:"cache",icsStatus:"cache",
     appKey:"secret",edtUrl:"secret"

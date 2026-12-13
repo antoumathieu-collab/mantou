@@ -221,7 +221,7 @@ function show(){
    ===================================================================== */
 function renderHome(){
   _pmc=null;
-  [renderGoalCard,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
+  [renderGoalCard,renderInjuryHome,renderTodaySession,renderWeekCard,renderLate,renderMonday,renderBlockHome,renderFeel,renderLastRun,renderWhy,renderSeason].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
 }
 const MILES=[["2027-02-21","Brassac","Grand-Brassac"],["2027-03-13","Écoliers","Trail des Écoliers"],["2027-05-08","PGT","Périgord Grand Trail"],["2027-05-29","Hautacam","Hautacam · jalon"],["2027-06-12","Marquisat","Marquisat · contrôlé"]];
 function renderGoalCard(){
@@ -254,6 +254,7 @@ function markDone(date,s,on){
   if(on===false){if(logs[k]){logs[k].done=false;if(logs[k].loadEst&&!logs[k].time){delete logs[k].load;delete logs[k].loadEst;delete logs[k].estWhy}}saveLogs();uploadIcs();return}
   const prev=logs[k]||{};const rec=Object.assign({},prev,{done:true,title:prev.title||s.title});
   if(s.kind==="gym"&&!rec.sport)rec.sport="renfo";
+  if(s.injury&&s.sport==="autre"&&!rec.sport)rec.sport="autre";
   /* charge estimée UNE fois et figée (le passé ne bouge plus si le plan change) ; aucune allure inventée */
   if(!(rec.load>0)){const pm=s.kind==="gym"?Math.min(PRO.parseMin(s.dur)||60,60):plannedMinOf(s);const ld=PRO.loadOf(rec.time?{time:rec.time,rpe:rec.rpe}:null,s.kind,pm);if(ld>0){rec.load=ld;rec.loadEst=true;rec.estWhy="estimée depuis la durée prévue ("+Math.round(pm)+" min)"}}
   logs[k]=rec;saveLogs();uploadIcs();
@@ -1027,6 +1028,7 @@ function renderReglages(){
     g.append(el("label",{class:"cell",for:"rg-off"},el("span",{class:"cell-body cell-title",text:"Jour off"}),off),el("label",{class:"cell",for:"rg-home"},el("span",{class:"cell-body cell-title",text:"Version maison par défaut"}),sw),el("label",{class:"cell",for:"rg-site"},el("span",{class:"cell-body cell-title",text:"Lieu hors alternance"}),st));
   }
   renderBlocks();
+  try{renderInjurySettings()}catch(e){console.warn(e)}
   /* thème */
   {const cur=store.get("theme","");document.querySelectorAll("#theme-seg button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.t===cur));b.onclick=()=>{store.set("theme",b.dataset.t);if(b.dataset.t)document.documentElement.dataset.theme=b.dataset.t;else delete document.documentElement.dataset.theme;renderReglages()}})}
   /* poids */
