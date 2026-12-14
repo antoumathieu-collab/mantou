@@ -449,14 +449,15 @@ function injurySession(s,date,st){
   const dow=(date.getUTCDay()+6)%7;const ank=injury.type==="cheville";
   const proprio=ank?" Puis routine chevilles (5 min) : équilibre sur un pied, montées sur pointes.":"";
   if(st.phase==="pause"){
+    const alt=" Si le vélo réveille la douleur : même durée en piscine (pull-buoy).";
     const day=[
-      {kind:"rest",title:"Repos",dur:"—",text:"Repos complet."+proprio,goal:"Laisser cicatriser."},
-      {kind:"easy",title:"Piscine",dur:"45 min",zone:"140-155 bpm",text:"Crawl avec pull-buoy (pas de battements de jambes, pas de brasse), en endurance : par ex. 4 × 300 m tranquille, 30 s de récup."+proprio,goal:"Garder le moteur sans charger la cheville."},
-      {kind:"easy",title:"Salle · haut du corps et gainage",dur:"50 min",zone:"",text:"Tractions ou tirage, développé, rowing, pompes ; gainage face et côtés ; pont fessier, abduction de hanche. Rien en appui sur le pied blessé, pas de saut."+proprio,goal:"Rester solide pendant la pause."},
-      {kind:"easy",title:"Piscine",dur:"45 min",zone:"140-155 bpm",text:"Crawl avec pull-buoy, plus soutenu : par ex. 6 × 200 m un peu vite, 30 s de récup."+proprio,goal:"Un peu d'intensité sans impact."},
-      {kind:"easy",title:"Salle · jambes sans appui",dur:"50 min",zone:"",text:"Leg extension, leg curl, presse légère si indolore, pont fessier, abduction ; vélo 15-20 min si c'est indolore. Pas de saut ni de fente."+proprio,goal:"Garder des cuisses solides pour la reprise."},
-      {kind:"easy",title:"Piscine longue",dur:"1 h",zone:"140-155 bpm",text:"Crawl pull-buoy en continu ou 3 × 15 min, tranquille."+proprio,goal:"Le volume de la semaine, sans impact."},
-      {kind:"rest",title:"Marche ou repos",dur:"45 min",text:"Marche sur terrain plat si tu marches sans boiter, sinon repos."+proprio,goal:"Remettre la cheville en charge doucement."}][dow];
+      {kind:"easy",title:"Piscine récup + mobilité",dur:"40 min",zone:"Z1",text:"Crawl pull-buoy très facile 30 min, puis 10 min de mobilité de cheville."+proprio,goal:"Récupérer en bougeant."},
+      {kind:"easy",title:"Vélo · seuil",dur:"1 h",zone:"Effort 7/10 · ~160-170 bpm",text:"Vélo d'appartement ou spinning : 15 min d'échauffement, 3 × 10 min au seuil (tu peux dire quelques mots), 3 min de récup, 10 min de retour au calme. À vélo, la FC est ~10 bpm plus basse qu'en course."+alt+proprio,goal:"Monter ton seuil : l'allure que tu tiens longtemps."},
+      {kind:"easy",title:"Salle haut du corps + piscine",dur:"1 h 30",zone:"",text:"50 min de salle (tirage, développé, rowing, pompes, gainage face et côtés, pont fessier, abduction), puis 40 min de crawl pull-buoy en endurance (par ex. 4 × 400 m)."+proprio,goal:"Rester solide et garder du volume."},
+      {kind:"easy",title:"Vélo · VO2 max",dur:"1 h",zone:"Effort 8-9/10",text:"15 min d'échauffement progressif, 6 × 3 min très dur (tu ne peux plus parler), 3 min de récup facile, 10 min de retour au calme."+alt+proprio,goal:"Agrandir le moteur : ta consommation d'oxygène max."},
+      {kind:"easy",title:"Salle jambes sans appui + vélo",dur:"1 h 15",zone:"",text:"45 min de salle : leg extension, leg curl, presse légère si indolore, pont fessier, abduction, mollets assis. Puis 30 min de vélo en Z2. Pas de saut ni de fente."+proprio,goal:"Garder des cuisses solides pour la reprise."},
+      {kind:"easy",title:"Vélo long",dur:"2 h",zone:"Z2 · ~130-150 bpm",text:"2 h en endurance, avec 4 × 5 min un peu plus soutenu dans la 2e heure. Mange et bois comme en sortie longue (30-40 g de glucides par heure)."+alt+proprio,goal:"La sortie longue de la semaine, sans impact."},
+      {kind:"easy",title:"Piscine endurance + marche",dur:"1 h 30",zone:"Z2",text:"1 h de crawl pull-buoy (par ex. 3 × 15 min), puis 30 min de marche sur le plat si tu marches sans boiter."+proprio,goal:"Du volume facile pour finir la semaine."}][dow];
     const s2=injSess(s,Object.assign({sport:"autre"},day));
     s2.banners=[["warn","Pause blessure · "+injName().toLowerCase()+" · jour "+st.day+" : pas de course"+(injury.resumeFrom?" jusqu'au "+shortDate(parse(injury.resumeFrom))+" (reprise autorisée par tes kinés).":". Reprise quand les 3 critères sont validés sur Aujourd'hui.")]];
     return s2;
