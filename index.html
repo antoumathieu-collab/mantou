@@ -2742,6 +2742,8 @@ function sortBanners(s){
 const INJ_TYPES={cheville:"Entorse de la cheville",genou:"Douleur au genou",autre:"Blessure"};
 const INJ_CRIT=[["walk","Je marche toute une journée sans boiter ni douleur"],["balance","Je tiens 30 s en équilibre sur le pied blessé"],["hops","Je fais 10 sautillements sur ce pied sans douleur"]];
 let injury=store.json("injury",null);
+/* Entorse de cheville du 12 déc. 2026 : reprise de la course autorisée le 27 déc. (avis kinés). Posée une seule fois. */
+if(!injury&&!store.get("injurySeed2612","")){injury={type:"cheville",start:"2026-12-12",resumeFrom:"2026-12-27",crit:{walk:true,balance:true,hops:true},note:"Reprise autorisée le 27 déc."};store.setJson("injury",injury);store.set("injurySeed2612","1")}
 const saveInjury=()=>{if(injury)store.setJson("injury",injury);else store.del?store.del("injury"):localStorage.removeItem("injury");_M=null;try{uploadIcs()}catch(e){}};
 const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 function injuryFor(date){
@@ -2760,14 +2762,14 @@ function injurySession(s,date,st){
   if(st.phase==="pause"){
     const day=[
       {kind:"rest",title:"Repos",dur:"—",text:"Repos complet."+proprio,goal:"Laisser cicatriser."},
-      {kind:"easy",title:"Cross-training sans impact",dur:"40 min",zone:"140-155 bpm",text:"Natation (sans battements qui tirent sur la cheville) ou vélo d'appartement, seulement si c'est indolore."+proprio,goal:"Garder le moteur sans charger la cheville."},
-      {kind:"easy",title:"Renfo sans les jambes",dur:"35 min",zone:"",text:"Gainage, haut du corps, abdos. Pas de saut, pas d'appui forcé sur le pied."+proprio,goal:"Rester solide pendant la pause."},
-      {kind:"easy",title:"Cross-training sans impact",dur:"45 min",zone:"140-155 bpm",text:"Vélo ou natation en endurance facile, sans douleur."+proprio,goal:"Garder le moteur sans charger la cheville."},
-      {kind:"rest",title:"Mobilité",dur:"15 min",text:"Mobilité douce de la cheville (cercles, flexion-extension) dans l'amplitude sans douleur."+proprio,goal:"Retrouver de l'amplitude."},
-      {kind:"easy",title:"Cross-training long",dur:"1 h",zone:"140-155 bpm",text:"Vélo ou natation, 45 min à 1 h tranquille, si c'est indolore."+proprio,goal:"Le volume de la semaine, sans impact."},
-      {kind:"easy",title:"Marche",dur:"45 min",zone:"< 140 bpm",text:"Marche sur terrain plat et régulier si tu marches sans boiter. Sinon repos."+proprio,goal:"Remettre la cheville en charge doucement."}][dow];
+      {kind:"easy",title:"Piscine",dur:"45 min",zone:"140-155 bpm",text:"Crawl avec pull-buoy (pas de battements de jambes, pas de brasse), en endurance : par ex. 4 × 300 m tranquille, 30 s de récup."+proprio,goal:"Garder le moteur sans charger la cheville."},
+      {kind:"easy",title:"Salle · haut du corps et gainage",dur:"50 min",zone:"",text:"Tractions ou tirage, développé, rowing, pompes ; gainage face et côtés ; pont fessier, abduction de hanche. Rien en appui sur le pied blessé, pas de saut."+proprio,goal:"Rester solide pendant la pause."},
+      {kind:"easy",title:"Piscine",dur:"45 min",zone:"140-155 bpm",text:"Crawl avec pull-buoy, plus soutenu : par ex. 6 × 200 m un peu vite, 30 s de récup."+proprio,goal:"Un peu d'intensité sans impact."},
+      {kind:"easy",title:"Salle · jambes sans appui",dur:"50 min",zone:"",text:"Leg extension, leg curl, presse légère si indolore, pont fessier, abduction ; vélo 15-20 min si c'est indolore. Pas de saut ni de fente."+proprio,goal:"Garder des cuisses solides pour la reprise."},
+      {kind:"easy",title:"Piscine longue",dur:"1 h",zone:"140-155 bpm",text:"Crawl pull-buoy en continu ou 3 × 15 min, tranquille."+proprio,goal:"Le volume de la semaine, sans impact."},
+      {kind:"rest",title:"Marche ou repos",dur:"45 min",text:"Marche sur terrain plat si tu marches sans boiter, sinon repos."+proprio,goal:"Remettre la cheville en charge doucement."}][dow];
     const s2=injSess(s,Object.assign({sport:"autre"},day));
-    s2.banners=[["warn","Pause blessure · "+injName().toLowerCase()+" · jour "+st.day+" : pas de course. Reprise quand les 3 critères sont validés sur Aujourd'hui."]];
+    s2.banners=[["warn","Pause blessure · "+injName().toLowerCase()+" · jour "+st.day+" : pas de course"+(injury.resumeFrom?" jusqu'au "+shortDate(parse(injury.resumeFrom))+" (reprise autorisée par tes kinés).":". Reprise quand les 3 critères sont validés sur Aujourd'hui.")]];
     return s2;
   }
   /* reprise */
@@ -2775,7 +2777,7 @@ function injurySession(s,date,st){
     const pat=[["run","20 min"],["x","30 min"],["run","25 min"],["rest"],["run","30 min"],["x","40 min"],["run","35 min"]];
     const p=pat[Math.min(st.day,6)];let s2;
     if(p[0]==="run")s2=injSess(s,{kind:"easy",run:true,title:"Footing de reprise",dur:p[1],zone:"< 150 bpm",text:"Sur le plat, sol régulier (route, chemin roulant). Arrête-toi si la cheville fait mal ; si le lendemain elle est gonflée ou douloureuse, reviens à la séance précédente."+proprio,goal:"Remettre la cheville en route, sans douleur."});
-    else if(p[0]==="x")s2=injSess(s,{kind:"easy",sport:"autre",title:"Cross-training",dur:p[1],zone:"140-155 bpm",text:"Vélo ou natation facile."+proprio,goal:"Du volume sans impact entre deux footings."});
+    else if(p[0]==="x")s2=injSess(s,{kind:"easy",sport:"autre",title:"Piscine ou vélo",dur:p[1],zone:"140-155 bpm",text:"Piscine (pull-buoy) ou vélo, facile."+proprio,goal:"Du volume sans impact entre deux footings."});
     else if(p[0]==="rest")s2=injSess(s,{kind:"rest",title:"Repos",dur:"—",text:"Repos."+proprio,goal:"Laisser la cheville s'adapter."});
     else s2=injSess(s,{kind:"rest",title:"Marche",dur:"45 min",text:"Marche tranquille."+proprio,goal:"Bouger sans fatiguer."});
     s2.banners=[["warn","Reprise semaine 1/3 · jour "+(st.day+1)+" : footings courts sur le plat, un jour sur deux."]];
@@ -2800,6 +2802,14 @@ function renderInjuryHome(){
   const box=document.getElementById("home-injury");if(!box)return;box.innerHTML="";
   const st=injury&&injuryFor(TODAY);if(!st)return;
   const card=el("article",{class:"card"});
+  if(st.phase==="pause"&&injury.resumeFrom){
+    const n=daysBetween(iso(TODAY),injury.resumeFrom);
+    card.append(el("div",{class:"card-head"},ico("heart"),"Pause blessure · jour "+st.day),el("h3",{class:"t-title3",text:injName()}),
+      el("p",{class:"card-meta",text:"Reprise de la course le "+shortDate(parse(injury.resumeFrom))+(n>0?" (dans "+n+" j)":"")+". D'ici là : salle et piscine, routine chevilles chaque jour. Si ça ne va pas mieux d'ici là, repousse la date."}));
+    const b=el("button",{type:"button",class:"btn",text:"Repousser la reprise d'une semaine"});
+    b.onclick=()=>{injury.resumeFrom=PRO.shift(injury.resumeFrom,7);saveInjury();toast("Reprise repoussée au "+shortDate(parse(injury.resumeFrom))+".");renderHome()};
+    card.append(el("div",{class:"actions one"},b));box.append(sectionEl("Blessure",{kids:[card]}));return;
+  }
   if(st.phase==="pause"){
     injury.crit=injury.crit||{};
     card.append(el("div",{class:"card-head"},ico("heart"),"Pause blessure · jour "+st.day),el("h3",{class:"t-title3",text:injName()}),
@@ -2983,7 +2993,7 @@ function uploadIcs(force){clearTimeout(icsTimer);icsTimer=setTimeout(async()=>{
 
 /* Rappels liés au bloc en cours : tests, bâtons, nutrition, côte test */
 const BLOCK_HINTS={
- "2027-01-07":["test","Test aérobie : 45 min à 150 bpm sur un parcours plat que tu referas le 11 février, puis le reste en Z2."],
+ "2027-01-21":["test","Test aérobie (décalé après ta reprise) : 45 min à 150 bpm sur un parcours plat que tu referas le 11 février, puis le reste en Z2."],
  "2027-02-11":["test","Test aérobie de fin de bloc : même parcours, 45 min à 150 bpm. Objectif : 10 s/km plus vite que le 7 janvier."],
  "2027-03-02":["test","Côte test : une montée de 15-20 min, au chrono, à fond mais régulier. Note ton temps dans Plan › Blocs."],
  "2027-03-30":["test","Côte test, 2e passage : même montée, même échauffement. Plus vite que le 2 mars = critère validé."],
@@ -3265,8 +3275,8 @@ const isFresh=d=>d>=PRO.shift(iso(TODAY),-7);
 /* ---------- Blocs ---------- */
 /* Blocs : chaque critère = un nombre et une date limite ; au moins 2 critères calculés par bloc. « bonus » : ne compte pas dans la validation. */
 const TBLOCKS=[
- {n:0,name:"Tenir et relancer",from:"2026-11-23",to:"2027-01-04",where:"Tarbes (DS) puis vacances",goal:"Passer les DS sans rien perdre, puis relancer à 6-7 h par semaine pendant les vacances.",
-  crit:[{t:"Au moins 3 sorties chaque semaine",type:"runsWeek",min:3},{t:"Une sortie de 2 h 15 pendant les vacances",type:"longest",min:135},{t:"Proprio et chevilles 2 fois par semaine pendant les vacances",type:"manual",id:"v2-b0-proprio"}]},
+ {n:0,name:"Tenir et relancer",from:"2026-11-23",to:"2027-01-04",where:"Tarbes (DS) puis vacances",goal:"Passer les DS, soigner l'entorse (salle et piscine), puis reprendre la course le 27 déc. sans douleur.",
+  crit:[{t:"Entorse soignée : salle et piscine pendant la pause",type:"manual",id:"v2-b0-cross"},{t:"Reprise sans douleur le 27 déc. (footings courts sur le plat)",type:"manual",id:"v2-b0-reprise"},{t:"Routine chevilles chaque jour pendant la pause",type:"manual",id:"v2-b0-proprio"}]},
  {n:1,name:"Consolidation",from:"2027-01-05",to:"2027-02-21",where:"Périgueux",goal:"Consolider à 9-10 h par semaine et apprendre à courir lentement.",
   crit:[{t:"80 % des footings à 155 bpm de moyenne ou moins",type:"z2share",min:0.8},{t:"Une sortie longue de 3 h 15 (hors course)",type:"longest",min:195},{t:"Allure à 150 bpm : 10 s/km plus vite qu'au début du bloc",type:"aeroGain",min:10},{t:"4 semaines à 85 % du volume prévu ou plus",type:"weeksPlan",min:4},{t:"Grand-Brassac sous l'objectif B",type:"race",date:"2027-02-21"}]},
  {n:2,name:"Côtes et montagne",from:"2027-02-22",to:"2027-04-04",where:"Tarbes · week-ends dans les Pyrénées",goal:"Grimper, descendre et utiliser les bâtons, sans dépasser 8 h par semaine.",
