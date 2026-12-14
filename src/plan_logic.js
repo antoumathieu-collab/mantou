@@ -15,6 +15,23 @@ const ENIT_BLOCKS=[{from:"2026-08-31",to:"2026-09-20",site:"p"},{from:"2026-09-2
  {from:"2027-04-26",to:"2027-05-09",site:"p"},{from:"2027-05-10",to:"2027-06-20",site:"t"},{from:"2027-06-21",to:"2027-07-06",site:"p"},
  {from:"2027-07-07",to:"2027-07-11",site:"c"},{from:"2027-07-12",to:"2027-08-29",site:"p"}];
 const GYM={
+  /* Blessure (entorse) : rien en appui sur le pied blessé */
+  IU:[{id:"tirage",name:"Tirage vertical (ou tractions)",sets:4,lo:8,hi:10,unit:"rép",start:40,inc:2.5,tip:"Assis, omoplates serrées"},
+      {id:"dch",name:"Développé couché haltères",sets:3,lo:8,hi:10,unit:"rép",start:14,inc:2,tip:"Allongé sur le banc, pieds posés sans forcer"},
+      {id:"rowassis",name:"Rowing assis à la poulie",sets:3,lo:10,hi:12,unit:"rép",start:35,inc:2.5,tip:"Pieds calés sans pousser, tire vers le nombril"},
+      {id:"devmil",name:"Développé épaules assis (haltères)",sets:3,lo:8,hi:10,unit:"rép",start:10,inc:2,tip:"Assis, dos contre le dossier"},
+      {id:"facepull",name:"Face pull (poulie)",sets:3,lo:15,hi:15,unit:"rép",start:10,inc:2,tip:"Assis ou à genoux, coudes hauts"},
+      {id:"planchegen",name:"Planche sur les genoux",sets:3,lo:45,hi:60,unit:"s",start:0,inc:0,tip:"Genoux au sol : les pieds ne portent rien"},
+      {id:"planchelatg",name:"Planche latérale sur le genou",sets:3,lo:30,hi:45,unit:"s/côté",start:0,inc:0,tip:"Genou au sol, hanche haute"},
+      {id:"deadbug",name:"Dead bug",sets:3,lo:10,hi:10,unit:"rép/côté",start:0,inc:0,tip:"Lombaires collées au sol"}],
+  IJ:[{id:"legext",name:"Leg extension (machine)",sets:3,lo:12,hi:15,unit:"rép",start:25,inc:2.5,tip:"Le boudin sur le tibia, au-dessus de la cheville"},
+      {id:"legcurl",name:"Leg curl assis ou allongé",sets:3,lo:10,hi:12,unit:"rép",start:25,inc:2.5,tip:"Boudin au-dessus du talon, sans douleur"},
+      {id:"abduct",name:"Abduction de hanche (machine)",sets:3,lo:15,hi:15,unit:"rép",start:30,inc:5,tip:"Assis, ouvre les genoux"},
+      {id:"adduct",name:"Adduction de hanche (machine)",sets:3,lo:15,hi:15,unit:"rép",start:30,inc:5,tip:"Assis, serre les genoux"},
+      {id:"pontsol",name:"Pont fessier au sol",sets:3,lo:12,hi:15,unit:"rép",start:0,inc:0,tip:"Talons posés, appui léger ; si ça tire, appuie sur le pied sain"},
+      {id:"kickback",name:"Kickback fessier à la poulie (jambe blessée)",sets:3,lo:12,hi:12,unit:"rép/jambe",start:5,inc:2.5,tip:"Debout sur le pied SAIN, sangle au-dessus du genou"},
+      {id:"presse1",name:"Presse à une jambe · jambe saine",sets:3,lo:10,hi:12,unit:"rép",start:40,inc:5,tip:"Entraîner la jambe saine entretient aussi un peu l'autre"},
+      {id:"relevejb",name:"Relevé de jambes allongé",sets:3,lo:12,hi:15,unit:"rép",start:0,inc:0,tip:"Lombaires au sol, descente lente"}],
   A:[{id:"squat",name:"Squat (barre ou goblet)",sets:4,lo:6,hi:8,unit:"rép",start:40,inc:2.5,tip:"Descente en 3 s"},
      {id:"bulgare",name:"Fente bulgare",sets:3,lo:8,hi:8,unit:"rép/jambe",start:16,inc:2,tip:"Charge = total des 2 haltères"},
      {id:"stepup",name:"Step-up lesté",sets:3,lo:10,hi:10,unit:"rép/jambe",start:16,inc:2,tip:"Box à hauteur du genou, total des 2 haltères"},

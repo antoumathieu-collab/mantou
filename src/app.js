@@ -444,21 +444,29 @@ function injuryFor(date){
   const d=daysBetween(injury.resumeFrom,k);return{phase:"reprise",day:d,week:Math.floor(d/7)+1};
 }
 const injName=()=>INJ_TYPES[injury&&injury.type]||"Blessure";
-function injSess(base,o){const s=Object.assign({},base,{banners:base.banners||[],injury:true,head:o.title,zone:o.zone||"",goal:o.goal||"",dplusTarget:null,gymType:null,withRun:false,raceDate:null,role:null},o);if(!o.run)s.run=false;return s}
+function injSess(base,o){const s=Object.assign({},base,{banners:base.banners||[],injury:true,head:o.title,zone:o.zone||"",goal:o.goal||"",dplusTarget:null,gymType:null,withRun:false,raceDate:null,role:null,home:false,homeLight:false,noLegs:false,forceHome:false,steps:null,note:null,planned:null},o);if(!o.run)s.run=false;return s}
 function injurySession(s,date,st){
   const dow=(date.getUTCDay()+6)%7;const ank=injury.type==="cheville";
   const proprio=ank?" Puis routine chevilles (5 min) : équilibre sur un pied, montées sur pointes.":"";
   if(st.phase==="pause"){
-    const aq=" Aquajogging (course en eau profonde avec ceinture, pied qui ne touche pas le fond) si ton kiné l'autorise ; sinon crawl pull-buoy.";
+    const aq="Aquajogging = course en eau profonde avec ceinture, pied qui ne touche pas le fond, seulement si ton kiné l'autorise ; sinon la même chose en crawl pull-buoy.";
+    const pb="Tout en crawl avec pull-buoy entre les cuisses (pas de battements, pas de brasse). Repères tirés de tes séances : Z2 ≈ 2'20-2'30/100 m, seuil ≈ 2'05/100 m, très vite ≈ 1'50/100 m.";
     const day=[
-      {kind:"easy",title:"Piscine récup + mobilité",dur:"40 min",zone:"Z1",text:"Crawl pull-buoy très facile 30 min, puis 10 min de mobilité de cheville."+proprio,goal:"Récupérer en bougeant."},
-      {kind:"easy",title:"Piscine · seuil",dur:"1 h",zone:"Effort 7/10",text:"10 min d'échauffement, 5 × 200 m au seuil (tu tiens, mais c'est soutenu), 30 s de récup, puis 3 × 5 min d'aquajogging au même effort, 10 min faciles."+aq+proprio,goal:"Monter ton seuil sans impact."},
-      {kind:"easy",title:"Salle haut du corps + ergomètre à bras",dur:"1 h 30",zone:"",text:"50 min de salle (tirage, développé, rowing, pompes, gainage face et côtés, pont fessier, abduction), puis 30 min d'ergomètre à bras (le « vélo à bras » de la salle) en endurance, ou 40 min de crawl pull-buoy."+proprio,goal:"Rester solide et garder du volume cardio."},
-      {kind:"easy",title:"Piscine · VO2 max",dur:"1 h",zone:"Effort 8-9/10",text:"10 min d'échauffement, 8 × 100 m très vite (récup 45 s), 400 m facile, puis 6 × 2 min d'aquajogging très dur (récup 1 min), 10 min faciles."+aq+proprio,goal:"Agrandir le moteur : ta consommation d'oxygène max."},
-      {kind:"easy",title:"Salle jambes sans appui + piscine",dur:"1 h 30",zone:"",text:"45 min de salle : leg extension, leg curl, presse légère si indolore, pont fessier, abduction, mollets assis. Puis 40 min de crawl pull-buoy en Z2. Pas de saut ni de fente."+proprio,goal:"Garder des cuisses solides pour la reprise."},
-      {kind:"easy",title:"Piscine longue",dur:"1 h 30",zone:"Z2",text:"La sortie longue de la semaine dans l'eau : 3 × 20 min de crawl pull-buoy ou d'aquajogging en endurance, 2 min de récup. Mange un petit quelque chose avant."+aq+proprio,goal:"Du temps d'effort continu, sans impact."},
-      {kind:"easy",title:"Ergomètre à bras + marche",dur:"1 h 15",zone:"Z2",text:"30 min d'ergomètre à bras ou de crawl pull-buoy en endurance, puis 45 min de marche sur le plat si tu marches sans boiter."+proprio,goal:"Du volume facile pour finir la semaine."}][dow];
-    const s2=injSess(s,Object.assign({sport:"autre"},day));
+      {kind:"easy",title:"Piscine · récup",dur:"40 min",zone:"Z1 · très facile",text:pb+proprio,goal:"Récupérer en bougeant.",
+       steps:["Échauffement · 200 m crawl souple","Corps · 4 × 200 m pull-buoy très facile, récup 20 s","Technique · 4 × 50 m (rattrapé ou respiration 3 temps), récup 20 s","Retour au calme · 200 m dos, bras seulement","Après · 10 min de mobilité de cheville (alphabet, cercles)"]},
+      {kind:"easy",title:"Piscine · seuil",dur:"1 h",zone:"Effort 7/10 · ≈ 2'05/100 m",text:pb+" "+aq+proprio,goal:"Monter ton seuil sans impact.",
+       steps:["Échauffement · 300 m progressif, puis 4 × 50 m de plus en plus vite (récup 15 s)","Bloc 1 · 5 × 200 m au seuil, régulier (≈ 2'05/100 m), récup 30 s","Récup · 100 m souple","Bloc 2 · 3 × 5 min d'aquajogging au même effort, récup 1 min (ou 3 × 200 m pull-buoy au seuil)","Retour au calme · 200 m souple"]},
+      {kind:"gym",gymType:"IU",title:"Salle · haut du corps + ergomètre à bras",dur:"1 h 30",zone:"",text:"Tous les exercices assis, allongés ou à genoux : le pied blessé ne porte rien."+proprio,goal:"Rester solide et garder du cardio.",
+       steps:["Échauffement · 5 min d'ergomètre à bras facile + rotations d'épaules","Renfo · les 8 exercices ci-dessous, 1 min 30 de récup entre les séries","Cardio · ergomètre à bras 3 × 8 min en Z2 (récup 1 min), ou 40 min de crawl pull-buoy"]},
+      {kind:"easy",title:"Piscine · VO2 max",dur:"1 h",zone:"Effort 8-9/10 · ≈ 1'50/100 m",text:pb+" "+aq+proprio,goal:"Agrandir le moteur : ta consommation d'oxygène max.",
+       steps:["Échauffement · 300 m progressif, puis 4 × 50 m de plus en plus vite (récup 15 s)","Bloc 1 · 8 × 100 m très vite (≈ 1'50/100 m), récup 45 s","Récup · 200 m souple","Bloc 2 · 6 × 2 min d'aquajogging à fond, récup 1 min (ou 6 × 50 m très vite)","Retour au calme · 200 m souple"]},
+      {kind:"gym",gymType:"IJ",title:"Salle · jambes sans appui + piscine",dur:"1 h 30",zone:"",text:"Machines assises ou allongées, ou debout sur le pied sain seulement. Pas de saut, pas de fente, pas de mollets debout."+proprio,goal:"Garder des cuisses solides pour la reprise.",
+       steps:["Renfo · les 8 exercices ci-dessous, 1 min 30 de récup entre les séries","Piscine · 300 m échauffement, 4 × 300 m pull-buoy en Z2 (≈ 2'25/100 m), récup 30 s, 100 m souple"]},
+      {kind:"easy",title:"Piscine · longue",dur:"1 h 30",zone:"Z2 · ≈ 2'20-2'30/100 m",text:pb+" "+aq+" Mange un petit quelque chose avant."+proprio,goal:"Du temps d'effort continu, sans impact.",
+       steps:["Échauffement · 300 m souple","Bloc 1 · 20 min continu pull-buoy en Z2","Récup · 2 min","Bloc 2 · 20 min d'aquajogging en Z2 (ou pull-buoy)","Récup · 2 min","Bloc 3 · 20 min pull-buoy, les 5 dernières un peu plus vite","Retour au calme · 200 m souple"]},
+      {kind:"easy",title:"Ergomètre à bras + marche",dur:"1 h 15",zone:"Z2",text:"Ergomètre à bras à la salle (ou 30 min de crawl pull-buoy), puis marche sur le plat si tu marches sans boiter."+proprio,goal:"Du volume facile pour finir la semaine.",
+       steps:["Ergomètre à bras · 3 × 10 min en Z2, récup 1 min (ou 1 200 m pull-buoy)","Marche · 45 min sur terrain plat et régulier"]}][dow];
+    const s2=injSess(s,Object.assign(day.kind==="gym"?{sport:"renfo"}:{sport:"autre"},day));
     s2.banners=[["warn","Pause blessure · "+injName().toLowerCase()+" · jour "+st.day+" : pas de course"+(injury.resumeFrom?" jusqu'au "+shortDate(parse(injury.resumeFrom))+" (reprise autorisée par tes kinés).":". Reprise quand les 3 critères sont validés sur Aujourd'hui.")]];
     return s2;
   }
@@ -726,6 +734,7 @@ function examAdapt(s,date){
   const k=iso(date),nx=iso(addDays(date,1));
   if(EXAMS[k]){
     if(s.kind==="hard")s.banners.push(["warn",""+EXAMS[k]+" : séance en fin de journée, une fois le DS passé. Si tu es vidé, remplace-la par 1 h Z2."]);
+    else if(s.kind==="easy"&&s.injury)s.banners.push(["warn",""+EXAMS[k]+" : fais ta séance après le DS, sans forcer."]);
     else if(s.kind==="easy")s.banners.push(["warn",""+EXAMS[k]+" : sors après le DS"+(s.planned?", "+s.dur+" tranquille.":", 1 h Z2 tranquille pour décompresser.")]);
     else if(s.kind==="gym")s.banners.push(["warn",""+EXAMS[k]+" : salle légère après le DS, ou rien."]);
     else s.banners.push(["warn",""+EXAMS[k]+" : jour de repos."]);

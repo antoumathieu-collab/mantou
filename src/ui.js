@@ -55,6 +55,7 @@ function kindInfo(s){
   if(s.kind==="hard")return{tile:"tile-quality",icon:"bolt",label:"Qualité",c:"var(--quality-fill)",soft:"var(--quality-soft)",tint:"var(--quality)",pill:"quality"};
   if(s.kind==="gym")return{tile:"tile-gym",icon:s.home?"home":"dumbbell",label:s.withRun?"Footing · renfo":"Salle · renfo",c:"var(--gym-fill)",soft:"var(--gym-soft)",tint:"var(--gym)",pill:"gym"};
   if(s.kind==="rest")return{tile:"tile-rest",icon:"moon",label:"Repos",c:"var(--rest-fill)",soft:"var(--rest-soft)",tint:"var(--label-2)",pill:"neutral"};
+  if(s.injury&&s.sport==="autre")return{tile:"tile-endurance",icon:/Piscine/.test(s.title)?"drop":"heart",label:/Piscine/.test(s.title)?"Piscine":"Sans impact",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
   if(s.sport==="rando")return{tile:"tile-tarbes",icon:"mountain",label:"Randonnée",c:"var(--tarbes-fill)",soft:"var(--tarbes-soft)",tint:"var(--tarbes)",pill:"tarbes"};
   if(s.daySpec==="TRAIL")return{tile:"tile-endurance",icon:"mountain",label:"Trail",c:"var(--endurance-fill)",soft:"var(--endurance-soft)",tint:"var(--endurance)",pill:"endurance"};
   const long=/Sortie longue/.test(s.title);
@@ -420,7 +421,9 @@ function renderSeance(date){
       el("button",{type:"button","aria-pressed":String(!h),text:"Salle",onclick:()=>{setHome(date,false)}}),
       el("button",{type:"button","aria-pressed":String(h),text:"Course + maison",onclick:()=>{setHome(date,true)}})))}}
   /* déroulé */
-  const det=el("div",{class:"d-body",style:"padding-top:12px"},el("p",{class:"detail-text",text:nb(s.text)}));
+  const det=el("div",{class:"d-body",style:"padding-top:12px"});
+  if(s.steps&&s.steps.length){const ol=el("ol",{class:"steps"});s.steps.forEach(t=>{const m=t.split(" · ");ol.append(el("li",{},m.length>1?el("b",{text:m[0]}):null,el("span",{text:m.length>1?m.slice(1).join(" · "):t})))});det.append(ol)}
+  det.append(el("p",{class:s.steps?"detail-text c-2":"detail-text",text:nb(s.text)}));
   if(s.note)det.append(el("p",{class:"c-2",text:s.note}));
   host.append(sectionEl("Déroulé",{small:true,kids:[el("div",{class:"group"},det)]}));
   /* exercices de salle */
